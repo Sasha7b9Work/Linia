@@ -18,7 +18,7 @@ PageSTM32 *PageSTM32::self = nullptr;
 
 
 PageSTM32::PageSTM32(wxNotebook *notebook) :
-    PageChip(notebook, "stm32")
+    PageChip(notebook, L("stm32"))
 {
     self = this;
 

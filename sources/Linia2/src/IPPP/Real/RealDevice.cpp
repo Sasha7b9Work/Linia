@@ -121,7 +121,7 @@ void RealDevice::FuncOnKeyStart(bool state)
 
     Application::self->CallAfter([state]()
         {
-            PageDebug::self->labelButtonStart->SetLabel(state ? "ИЗМЕРЕНИЕ \"ВКЛ\"" : "ИЗМЕРЕНИЕ \"ОТКЛ\"");
+            PageDebug::self->labelButtonStart->SetLabel(state ? L("ИЗМЕРЕНИЕ \"ВКЛ\"") : L("ИЗМЕРЕНИЕ \"ОТКЛ\""));
         });
 }
 
@@ -132,7 +132,7 @@ void RealDevice::FuncOnKeyStop(bool state)
 
     Application::self->CallAfter([state]()
         {
-            PageDebug::self->labelButtonStop->SetLabel(state ? "СТОП \"ВКЛ\"" : "СТОП \"ОТКЛ\"");
+            PageDebug::self->labelButtonStop->SetLabel(state ? L("СТОП \"ВКЛ\"") : L("СТОП \"ОТКЛ\""));
         });
 }
 

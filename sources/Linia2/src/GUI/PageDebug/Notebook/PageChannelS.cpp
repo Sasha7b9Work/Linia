@@ -16,7 +16,7 @@ PageChannelS *PageChannelS::self = nullptr;
 
 
 PageChannelS::PageChannelS(wxNotebook *notebook) :
-    PageChip(notebook, "Канал S")
+    PageChip(notebook, L("Канал S"))
 {
     self = this;
 
