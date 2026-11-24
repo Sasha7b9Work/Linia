@@ -1,4 +1,4 @@
-// 2026/04/23 11:53:12 (c) Aleksandr Shevchenko e-mail : Sasha7b9@gmail.com
+﻿// 2026/04/23 11:53:12 (c) Aleksandr Shevchenko e-mail : Sasha7b9@gmail.com
 #pragma once
 #include "GUI/Controls/StaticBox.h"
 #pragma warning(push, 0)

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <libssh/sftp.h>
 #pragma warning(push, 0)
     #include <wx/arrstr.h>

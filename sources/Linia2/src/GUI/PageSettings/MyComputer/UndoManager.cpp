@@ -1,4 +1,4 @@
-#include "defines.h"
+﻿#include "defines.h"
 #include "GUI/PageSettings/MyComputer/UndoManager.h"
 #include <stdexcept>
 

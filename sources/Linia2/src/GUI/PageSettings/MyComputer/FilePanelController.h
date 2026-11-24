@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #pragma warning(push, 0)
     #include <wx/arrstr.h>
     #include <wx/filename.h>

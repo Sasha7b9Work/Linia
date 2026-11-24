@@ -1,4 +1,4 @@
-#include "defines.h"
+﻿#include "defines.h"
 #include "GUI/PageSettings/MyComputer/FilePanelController.h"
 #include "GUI/PageSettings/MyComputer/FilePanel.h"
 #include "GUI/PageSettings/MyComputer/FileOperations.h"

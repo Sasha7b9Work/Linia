@@ -1,4 +1,4 @@
-// 2025/10/23 12:29:08 (c) Aleksandr Shevchenko e-mail : Sasha7b9@gmail.com
+﻿// 2025/10/23 12:29:08 (c) Aleksandr Shevchenko e-mail : Sasha7b9@gmail.com
 #include "defines.h"
 #include "IPPP/SCPI/SCPI.h"
 #include "Utils/StringUtils.h"

@@ -1,4 +1,4 @@
-/*
+﻿/*
  * This file is part of the SSH Library
  *
  * Copyright (c) 2020 by Heiko Thiery

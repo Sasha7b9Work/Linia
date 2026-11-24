@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "Settings/Tests/SettingsTests.h"
 #include "Settings/Tests/Ranges.h"
 

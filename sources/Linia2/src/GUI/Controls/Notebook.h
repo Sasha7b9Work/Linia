@@ -1,4 +1,4 @@
-// 2026/04/08 15:30:46 (c) Aleksandr Shevchenko e-mail : Sasha7b9@gmail.com
+﻿// 2026/04/08 15:30:46 (c) Aleksandr Shevchenko e-mail : Sasha7b9@gmail.com
 #pragma once
 #include "GUI/Controls/Panel.h"
 #include "GUI/Controls/Button.h"

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "GUI/Controls/Button.h"
 #pragma warning(push, 0)
     #include <wx/dialog.h>

@@ -1,4 +1,4 @@
-// 2025/09/11 14:47:22 (c) Aleksandr Shevchenko e-mail : Sasha7b9@gmail.com
+﻿// 2025/09/11 14:47:22 (c) Aleksandr Shevchenko e-mail : Sasha7b9@gmail.com
 #include "defines.h"
 #include "Settings/DeviceSettings.h"
 

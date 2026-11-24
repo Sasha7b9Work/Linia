@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "GUI/PageSettings/MyComputer/ClipboardManager.h"
 #pragma warning(push, 0)
     #include <wx/event.h>

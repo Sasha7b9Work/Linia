@@ -1,4 +1,4 @@
-#include "defines.h"
+﻿#include "defines.h"
 #include "GUI/PageSettings/MyComputer/FTPController.h"
 #include "GUI/PageSettings/MyComputer/FilePanel.h"
 #pragma warning(push, 0)

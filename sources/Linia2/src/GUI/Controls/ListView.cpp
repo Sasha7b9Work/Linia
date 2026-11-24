@@ -1,4 +1,4 @@
-// 2026/09/02 13:38:54 (c) Aleksandr Shevchenko e-mail : Sasha7b9@gmail.com
+﻿// 2026/09/02 13:38:54 (c) Aleksandr Shevchenko e-mail : Sasha7b9@gmail.com
 #include "defines.h"
 #include "GUI/Controls/ListView.h"
 

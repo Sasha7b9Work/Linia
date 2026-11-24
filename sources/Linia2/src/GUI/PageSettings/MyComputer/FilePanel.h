@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "GUI/PageSettings/MyComputer/FilePanelController.h"
 #include "GUI/PageSettings/MyComputer/FilePanelEvents.h"
 #include "GUI/PageSettings/MyComputer/ClipboardManager.h"

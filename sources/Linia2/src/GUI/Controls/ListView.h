@@ -1,4 +1,4 @@
-// 2026/09/02 13:37:58 (c) Aleksandr Shevchenko e-mail : Sasha7b9@gmail.com
+﻿// 2026/09/02 13:37:58 (c) Aleksandr Shevchenko e-mail : Sasha7b9@gmail.com
 #pragma once
 #include <map>
 #pragma warning(push, 0)

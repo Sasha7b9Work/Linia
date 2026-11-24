@@ -1,4 +1,4 @@
-#include "defines.h"
+﻿#include "defines.h"
 #include "GUI/PageSettings/MyComputer/ClipboardManager.h"
 #pragma warning(push, 0)
     #include <wx/filename.h>

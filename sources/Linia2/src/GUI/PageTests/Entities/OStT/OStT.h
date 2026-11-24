@@ -1,4 +1,4 @@
-// 2026/09/29 11:03:29 (c) Aleksandr Shevchenko e-mail : Sasha7b9@gmail.com
+﻿// 2026/09/29 11:03:29 (c) Aleksandr Shevchenko e-mail : Sasha7b9@gmail.com
 #pragma once
 #include "Utils/AutoBufferedPaintDC.h"
 #include "Settings/Tests/Library/Library.h"

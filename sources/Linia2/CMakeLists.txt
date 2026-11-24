@@ -1,7 +1,7 @@
 ﻿# 2023/07/04 15:47:47 (c) Aleksandr Shevchenko e-mail : Sasha7b9@tut.by
 project (Linia2)
 
-set(CMAKE_UNITY_BUILD ON)
+set(CMAKE_UNITY_BUILD OFF)
 
 set(CMAKE_UNITY_BUILD_BATCH_SIZE 20)
 
@@ -208,6 +208,57 @@ add_executable(${PROJECT_NAME}
     ${PLUGS_ARM64}
     ${PLUGS_LINUX}
 )
+
+
+# --- Проверка наличия UTF-8 BOM во всех исходниках ---
+get_target_property(ALL_SOURCES ${PROJECT_NAME} SOURCES)
+
+set(SOURCE_EXTS ".c" ".cc" ".cpp" ".cxx" ".h" ".hh" ".hpp" ".hxx")
+
+# Файлы/пути, которые НЕ проверяются (resource.h несовместим с rc.exe в UTF-8 BOM)
+set(SKIP_NAMES "resource.h")
+set(SKIP_EXTS  ".rc" ".rc2" ".rc3")
+
+set(FILES_TO_CHECK "")
+foreach(src ${ALL_SOURCES})
+    get_filename_component(ext  "${src}" EXT)
+    get_filename_component(name "${src}" NAME)
+
+    if(NOT ext IN_LIST SOURCE_EXTS)
+        continue()
+    endif()
+
+    if(name IN_LIST SKIP_NAMES)
+        continue()
+    endif()
+
+    if(ext IN_LIST SKIP_EXTS)
+        continue()
+    endif()
+
+    list(APPEND FILES_TO_CHECK "${src}")
+endforeach()
+
+# Проверяем каждый файл на BOM (EF BB BF)
+foreach(src ${FILES_TO_CHECK})
+    get_filename_component(abs_src "${src}" ABSOLUTE)
+    if(NOT EXISTS "${abs_src}")
+        message(FATAL_ERROR "Файл не существует: ${abs_src}")
+    endif()
+
+    file(READ "${abs_src}" FIRST_BYTES LIMIT 3 HEX)
+    string(TOUPPER "${FIRST_BYTES}" FIRST_BYTES_UPPER)
+
+    if(NOT FIRST_BYTES_UPPER STREQUAL "EFBBBF")
+        message(FATAL_ERROR
+            "Файл не в UTF-8 with signature (BOM отсутствует): ${abs_src}\n"
+            "Все исходники должны быть сохранены как 'UTF-8 with signature (BOM)'.\n"
+            "Исключения: resource.h, *.rc."
+        )
+    endif()
+endforeach()
+# --- Конец проверки ---
+
 
 set_source_files_properties(
     src/version.cpp
