@@ -1,0 +1,50 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./doc/**)",
+      "Read(./files/**)",
+      "Read(./old/**)",
+      "Read(./sources/_Linia_old/**)",
+      
+      "Read(**/ThirdParty/**)",
+      "Read(**/generated/**)",
+      "Read(**/Debug/**)",
+      "Read(**/Release/**)",
+      "Read(**/DebugConfig/**)",
+      "Read(**/Listings/**)",
+      "Read(**/Listings-Debug/**)",
+      "Read(**/Objects/**)",
+      "Read(**/Objects-Debug/**)",
+      "Read(**/RTE/**)",
+      
+      "Read(**/*.Sasha)",
+      "Read(**/*.uvoptx)",
+      "Read(**/*.png)",
+      "Read(**/*.png)",
+      "Read(**/*.png)",
+      
+      
+      
+      "Read(**/*.png)",
+      "Read(**/*.bmp)",
+      "Read(**/*.ico)",
+
+      "Read(**/*.o)",
+      "Read(**/*.bin)",
+      "Read(**/*.obj)",
+      "Read(**/*.lib)",
+      "Read(**/*.pdb)",
+      "Read(**/*.dll)",
+      "Read(**/*.exe)",
+      "Read(**/*.idb)",
+      "Read(**/*.ilk)",
+      "Read(**/*.exp)",
+      "Read(**/*.pch)",
+      "Read(**/*.ipch)",
+      "Read(**/*.sdf)",
+      "Read(**/*.suo)",
+      "Read(**/*.user)",
+      "Read(**/*.ncb)"
+    ]
+  }
+}
