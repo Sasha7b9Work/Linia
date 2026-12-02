@@ -4,7 +4,7 @@
 - В репозитории 3 проекта:
     - source/Device - компилируется Keil, выполняется на stm32
     - source/Loader - компилируется Keyl, выполняется на stm32
-    - source/Linia2 - кроссплатформенное приложение. Компилируется и выполняется на Linux (в том числе Orange Pi 5 Plus) и Windows. Скрипты сборки находятся в sources/scripts. Окружение под Windows (инструменты сборки) находится в sources/scripts/promt.bat.
+    - source/Linia2 - кроссплатформенное приложение. Компилируется и выполняется на Linux (в том числе Orange Pi 5 Plus) и Windows. Скрипты сборки находятся в sources/scripts. Окружение под Windows (инструменты сборки) находится в sources/scripts/promt.bat. Сборка под Windows запускается скриптом sources/scripts/win/build.bat
 
 ## Действия при старте сессии
 - В начале каждого сеанса проверяй, синхронизирован ли репозиторий с github.com. Выводи сообщение об этом на экран.
