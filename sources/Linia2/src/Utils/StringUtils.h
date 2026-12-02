@@ -92,7 +92,7 @@ namespace SU
     uint64 UInt64FromString(pchar string);
 
     // Оставить number последних символов от in. Если строка меньше, то в начале добавить пробелы
-    pchar LeaveTheLastOnes(pchar in, int number);
+    wxString LeaveTheLastOnes(pchar in, int number);
 
     double ASCIItoFloat(pchar);
 

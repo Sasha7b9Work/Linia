@@ -219,13 +219,13 @@ void Log::WriteTrace(pchar file, int line, pchar function, pchar format, ...)
 }
 
 
-pchar SU::LeaveTheLastOnes(pchar in, int number)
+wxString SU::LeaveTheLastOnes(pchar in, int number)
 {
     int size = (int)std::strlen(in);
 
     if (size >= number)
     {
-        return in + size - number;
+        return wxString(in + size - number);
     }
 
     static char buffer[1024];
@@ -243,7 +243,7 @@ pchar SU::LeaveTheLastOnes(pchar in, int number)
 
     std::strcat(buffer, in);
 
-    return buffer;
+    return wxString(buffer);
 }
 
 

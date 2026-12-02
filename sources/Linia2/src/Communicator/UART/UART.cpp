@@ -38,7 +38,7 @@ namespace UART
     static void (*recv_callback)(uint8 *, int) = nullptr;
 
     static pthread_t id_thread = (pthread_t)-1;
-    static bool need_stop_reading = false;          // С помощью этого флага будем останавливать поток
+    static std::atomic<bool> need_stop_reading = false;          // С помощью этого флага будем останавливать поток
 
     static int GetBaudrateConstant(int baudrate);
     static bool ConfigurePort();
