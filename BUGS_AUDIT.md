@@ -29,53 +29,6 @@ std::vsprintf(message, format, args);  // переполнение стека п
 
 ---
 
-### 2. 🟡 `Communicator/ComPort/rs232.cpp:327-348` — `close()` перед `flock()` на Linux (8/10)
-
-```cpp
-void RS232_CloseComport(int comport_number)
-{
-    ioctl(Cport[n], TIOCMGET, &status);        // строка 331
-    status &= ~TIOCM_DTR;                      // строка 336
-    ioctl(Cport[n], TIOCMSET, &status);        // строка 339
-    tcsetattr(Cport[n], ...);                  // строка 344
-    close(Cport[n]);                           // строка 345 ← ЗАКРЫТИЕ
-    flock(Cport[n], LOCK_UN);                  // строка 347 ← USE-AFTER-CLOSE
-}
-```
-
-Дескриптор закрывается (строка 345), потом разблокируется (строка 347). Разблокировка по закрытому fd — неопределённое поведение. Порядок операций должен быть:
-`ioctl → tcsetattr → flock(LOCK_UN) → close()`.
-
-Этот же паттерн найден в `BUGS_AUDIT_example.md` для проекта CIC (`rs232.cpp:464-467`) — аналогичная проблема.
-
-**Исправление:** переставить `flock(LOCK_UN)` ДО `close()`.
-
----
-
-### 3. 🟠 `Communicator/UART/UART.cpp:41,132,328` — гонка данных на `need_stop_reading` (7/10)
-
-```cpp
-// UART.cpp:41
-static bool need_stop_reading = false;  // plain bool, не atomic
-
-// UART.cpp:328 — ReaderThreadFunc
-while (!need_stop_reading) {   // чтение без синхронизации
-    ...
-    select(fd + 1, ...);
-    read(fd, buffer, sizeof(buffer));
-}
-
-// UART.cpp:132 — Close
-need_stop_reading = true;             // запись без атомарности
-pthread_join(id_thread, nullptr);     // поток мог читать fd до этого
-```
-
-`need_stop_reading` — plain `bool`, читаемый из потока чтения и записываемый из GUI-потока. Это data race по стандартам C++ (undefined behavior). Кроме того, `Close()` устанавливает флаг, делает `pthread_join`, но затем продолжает работать с `fd` (строки 139-147) — потенциально после того как поток чтения уже завершён, однако `read()` внутри потока может обращаться к тому же fd параллельно.
-
-**Исправление:** объявить как `static std::atomic<bool> need_stop_reading;`. Убедиться, что fd закрывается строго после `pthread_join`.
-
----
-
 ### 4. 🟠 `Utils/Log.cpp:222-247` — `static char buffer[1024]` в `LeaveTheLastOnes` (7/10)
 
 ```cpp

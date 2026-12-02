@@ -127,7 +127,10 @@ bool UART::Open()
 
 void UART::Close()
 {
-    if (!IsReady()) return;
+    if (!IsReady())
+    {
+        return;
+    }
 
     need_stop_reading = true;
     if (id_thread != (pthread_t)-1)
@@ -137,6 +140,7 @@ void UART::Close()
     }
 
     int status;
+
     if (ioctl(fd, TIOCMGET, &status) != -1)
     {
         status &= ~(TIOCM_DTR | TIOCM_RTS);
