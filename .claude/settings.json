@@ -4,8 +4,8 @@
       "Read(./doc/**)",
       "Read(./files/**)",
       "Read(./old/**)",
-      "Read(./sources/_Linia_old/**)",
-      
+
+      "Read(**/_Linia_old/**)",
       "Read(**/ThirdParty/**)",
       "Read(**/generated/**)",
       "Read(**/Debug/**)",
