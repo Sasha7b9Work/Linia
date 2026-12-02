@@ -18,13 +18,6 @@
       "Read(**/RTE/**)",
       
       "Read(**/*.Sasha)",
-      "Read(**/*.uvoptx)",
-      "Read(**/*.png)",
-      "Read(**/*.png)",
-      "Read(**/*.png)",
-      
-      
-      
       "Read(**/*.png)",
       "Read(**/*.bmp)",
       "Read(**/*.ico)",
