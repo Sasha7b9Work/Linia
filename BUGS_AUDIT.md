@@ -29,31 +29,10 @@ std::vsprintf(message, format, args);  // переполнение стека п
 
 ---
 
-### 4. 🟠 `Utils/Log.cpp:222-247` — `static char buffer[1024]` в `LeaveTheLastOnes` (7/10)
-
-```cpp
-pchar SU::LeaveTheLastOnes(pchar in, int number)
-{
-    static char buffer[1024];
-
-    // ... заполнение ...
-    return buffer;  // возвращает указатель на статический буфер
-}
-```
-
-Вызывается внутри `Log::Error()` и `Log::Write()` — обе функции удерживают `std::lock_guard<std::mutex>`. Поскольку метод вызывается внутри строки форматирования (например `wxString::Format("... %s : %s", ..., SU::LeaveTheLastOnes(...))`), вложенный макрос `LOG_ERROR()` вызовет `LeaveTheLastOnes` → `Error()` → повторную попытку захватить тот же mutex → dead lock.
-
-`std::lock_guard` не реентерабельный — повторный захват приводит к deadlock (на Pthreads: `EDEADLK`).
-
-**Исправление:** убрать `static char buffer[]`, использовать локальный буфер размером `number` на стеке каждого вызывающего.
-
----
-
 ## 2. Мелкие (2-4/10)
 
 | Файл:строка | Суть | Исправлено? |
 |---|---|---|
-| `Application.cpp:188-219` | мьютекс в таймере защищает только чтение `g_signal_received`; `IDevice::impl->ApplicationTask()` и `Log::PeriodicTask()` вызываются БЕЗ блокировки на Windows. На Linux тоже: если таймер прерывается повторно пока лок держится — следующий тик тихо пропадает, что маскирует пропуски PeriodicTask/ApplicationTask. | ⚠️ пока нет |
 | `Communicator/ClientHTTP/ClientHTTP.cpp:33` | В деструкторе `running = false` ставится без `memory_order_release`, а вордthread читает его без `memory_order_acquire`. Потенциально воркертред увидит старый `running == true` и зациклится. Хоть `running` — `std::atomic<bool>`, ordering не задан (по умолчанию sequenced, но завязка «деструктор → воркер» зависит от порядка операций). | ⚠️ пока нет |
 | `Communicator/ComPort/rs232.cpp:517` | `char mode_str[128]` используется с `strcpy`/`strcat`. Текущие вызовы (`"8N1"` или 3-байтный mode) помещаются в 128 байт (~76 макс.), но код не гарантирует этого — любой будущий вызов с длинным baudrate string + flowctrl может переполнить. Отсутствие defensive-проверок. | ⚠️ пока нет |
 | `Data/Data.cpp` | Проверить наличие аналогичных `vsprintf`-паттернов. Если их нет — удалить этот пункт. | — |

@@ -34,7 +34,14 @@ ClientHTTP::~ClientHTTP()
     queue_cv.notify_all();
     if (worker.joinable())
     {
-        worker.join();
+        if (std::this_thread::get_id() == worker.get_id())
+        {
+            worker.detach(); // Отсоединяем, если удаляем изнутри
+        }
+        else
+        {
+            worker.join();
+        }
     }
 }
 

@@ -57,6 +57,11 @@ public:
 
 private:
 
+    ClientHTTP(const ClientHTTP &) = delete;
+    ClientHTTP &operator=(const ClientHTTP &) = delete;
+    ClientHTTP(ClientHTTP &&) = delete;
+    ClientHTTP &operator=(ClientHTTP &&) = delete;
+
     void WorkerThread();
     bool SendHttpRequest(const std::string &body);
     std::string CreateJsonMessage(const std::string &level, const std::string &message, const std::map<std::string, std::string> &additional_data);

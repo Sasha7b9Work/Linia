@@ -219,34 +219,6 @@ void Log::WriteTrace(pchar file, int line, pchar function, pchar format, ...)
 }
 
 
-wxString SU::LeaveTheLastOnes(pchar in, int number)
-{
-    int size = (int)std::strlen(in);
-
-    if (size >= number)
-    {
-        return wxString(in + size - number);
-    }
-
-    static char buffer[1024];
-
-    char *pointer = buffer;
-
-    int num_spaces = number - size;
-
-    for (int i = 0; i < num_spaces; i++)
-    {
-        *pointer++ = ' ';
-    }
-
-    *pointer = '\0';
-
-    std::strcat(buffer, in);
-
-    return wxString(buffer);
-}
-
-
 wxString Log::GetTime()
 {
     wxDateTime now = wxDateTime::Now();
