@@ -3,7 +3,7 @@
 *
 * Author: Teunis van Beelen
 *
-* Copyright (C) 2005 - 2019 Teunis van Beelen
+* Copyright (C) 2005 - 2023 Teunis van Beelen
 *
 * Email: teuniz@protonmail.com
 *
@@ -11,8 +11,7 @@
 *
 * This program is free software: you can redistribute it and/or modify
 * it under the terms of the GNU General Public License as published by
-* the Free Software Foundation, either version 3 of the License, or
-* (at your option) any later version.
+* the Free Software Foundation, either version 3 of the License.
 *
 * This program is distributed in the hope that it will be useful,
 * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -25,8 +24,6 @@
 ***************************************************************************
 */
 
-/* Last revision: May 31, 2019 */
-
 /* For more info and how to use this library, visit: http://www.teuniz.net/RS-232/ */
 
 
@@ -37,12 +34,10 @@
 extern "C" {
 #endif
 
-
-#pragma warning(push, 0)
-#pragma warning(disable:4255)
-
 #include <stdio.h>
 #include <string.h>
+
+
 
 #if defined(__linux__) || defined(__FreeBSD__)
 
@@ -62,8 +57,6 @@ extern "C" {
 
 #endif
 
-#pragma warning(pop)
-
 int RS232_OpenComport(int, int, const char *, int);
 int RS232_PollComport(int, unsigned char *, int);
 int RS232_SendByte(int, unsigned char);
@@ -78,6 +71,8 @@ void RS232_enableDTR(int);
 void RS232_disableDTR(int);
 void RS232_enableRTS(int);
 void RS232_disableRTS(int);
+void RS232_enableBREAK(int);
+void RS232_disableBREAK(int);
 void RS232_flushRX(int);
 void RS232_flushTX(int);
 void RS232_flushRXTX(int);
