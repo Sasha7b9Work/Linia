@@ -250,7 +250,7 @@ bool Application::OnInit()
 
     IDevice::impl->Init();
 
-#ifndef _WIN32
+#ifdef ARM64
 
     CheckHardwareResourcesAndRebootIfNeed();
 
