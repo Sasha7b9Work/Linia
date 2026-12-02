@@ -324,6 +324,8 @@ int RS232_SendBuf(int comport_number, unsigned char *buf, int size)
 
 void RS232_CloseComport(int comport_number)
 {
+    static const int MAX_PORTS = 32;
+
     int status;
 
     if (comport_number < 0 || comport_number >= MAX_PORTS)
