@@ -1,21 +1,38 @@
 @echo off
+setlocal
+cd /d "%~dp0"
 
 @echo.
-@echo %TIME%   Building VS-GUI version ...
+@echo %TIME%   Building Debug and Release ...
+set RESULT=0
 
-MSBuild.exe ..\..\generated\Linia\Linia2-GUI.slnx -clp:ErrorsOnly;WarningsOnly -nologo /m
-set BUILD_STATUS=%ERRORLEVEL%
-if %BUILD_STATUS%==0 goto Succsess
+call :BUILD_CONFIG Debug
+if errorlevel 1 set RESULT=1
+call :BUILD_CONFIG Release
+if errorlevel 1 set RESULT=1
 
-:Failed
+if "%RESULT%"=="0" goto SUCCESS
 @echo %TIME%   !!!!!!!!!!!!!!! Error !!!!!!!!!!!!!!! Build Failed !!!!!!!!!!!!!
-goto Exit
+exit /b 1
 
-:Succsess
+:SUCCESS
 @echo %TIME%   Complete
+exit /b 0
 
-:Exit
+:BUILD_CONFIG
+@echo.
+@echo %TIME%   Building %1 ...
+MSBuild.exe ..\..\generated\Linia\Linia2-GUI.slnx /p:Configuration=%1 -clp:ErrorsOnly;WarningsOnly -nologo /m
+if errorlevel 1 exit /b 1
 
-rmdir ..\..\generated\Linia\Linia2\resources /S /Q
-mkdir ..\..\generated\Linia\Linia2\resources
-robocopy ..\..\..\files\resources ..\..\generated\Linia\Linia2\resources /E /MT:32 /NFL
+if not exist "..\..\generated\Linia\Linia2\%1\Linia2.exe" (
+    @echo %TIME%   %1: Linia2.exe not found in output directory
+    exit /b 1
+)
+@echo %TIME%   %1: ..\..\generated\Linia\Linia2\%1\Linia2.exe
+
+set "DST=..\..\generated\Linia\Linia2\%1\resources"
+if exist "%DST%" rmdir "%DST%" /s /q
+robocopy ..\..\..\files\resources "%DST%" /E /MT:32 /NFL
+if errorlevel 8 exit /b 1
+exit /b 0
