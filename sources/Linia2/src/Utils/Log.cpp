@@ -133,7 +133,7 @@ void Log::Error(pchar file, int line, pchar format, ...)
 
     std::va_list args;
     va_start(args, format);
-    std::vsprintf(message, format, args);
+    std::vsnprintf(message, sizeof(message), format, args);
     va_end(args);
 
     String text_string(wxString::Format("!!! ERROR !!! %3d : %s:%3d : %s : %s", counter++, SU::LeaveTheLastOnes(file, 17), line, GetTime().c_str(), message).c_str());
@@ -152,7 +152,7 @@ void Log::ErrorTrace(pchar file, int line, pchar function, pchar format, ...)
 
     std::va_list args;
     va_start(args, format);
-    std::vsprintf(message, format, args);
+    std::vsnprintf(message, sizeof(message), format, args);
     va_end(args);
 
     String text_string(wxString::Format("!!! ERROR !!! %3d : %s:%3d : %s() : %s : %s", counter++, SU::LeaveTheLastOnes(file, 17), line, function, GetTime().c_str(), message).c_str());
@@ -171,7 +171,7 @@ void Log::Write(pchar file, int line, pchar format, ...)
 
     std::va_list args;
     va_start(args, format);
-    std::vsprintf(message, format, args);
+    std::vsnprintf(message, sizeof(message), format, args);
     va_end(args);
 
     String text_string(wxString::Format("Log %3d : %s:%3d : %s : %s", counter++, SU::LeaveTheLastOnes(file, 27), line, GetTime().c_str(), message).c_str());
@@ -191,7 +191,7 @@ void Log::LogMCU(pchar message)
 
     char buffer[1024];
 
-    std::sprintf(buffer, "%s : %s", GetTime().ToUTF8().data(), message);
+    std::snprintf(buffer, sizeof(buffer), "%s : %s", GetTime().ToUTF8().data(), message);
 
     WriteLine(buffer);
 }
@@ -205,7 +205,7 @@ void Log::WriteTrace(pchar file, int line, pchar function, pchar format, ...)
 
     std::va_list args;
     va_start(args, format);
-    std::vsprintf(message, format, args);
+    std::vsnprintf(message, sizeof(message), format, args);
     va_end(args);
 
     String text_string(wxString::Format("Log %3d : %s:%3d : %s() : %s : %s", counter++, SU::LeaveTheLastOnes(file, 27), line, function, GetTime().c_str(), message).c_str());
