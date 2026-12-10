@@ -12,6 +12,11 @@ for CONFIG in debug release; do
 done
 
 for CONFIG in debug release; do
-    rm -rf ../../generated/Linia/$CONFIG/Linia2/resources
-    cp -r ../../../files/resources ../../generated/Linia/$CONFIG/Linia2/resources
+    DST=../../generated/Linia/$CONFIG/Linia2
+    rm -rf $DST/resources
+    cp -r ../../../files/resources $DST/resources
+    if [ ! -f $DST/library_std.json ]; then
+        echo "=== Copying library_std.json to $CONFIG ==="
+        cp ../../../files/library_std.json $DST/library_std.json
+    fi
 done

@@ -35,4 +35,9 @@ set "DST=..\..\generated\Linia\Linia2\%1\resources"
 if exist "%DST%" rmdir "%DST%" /s /q
 robocopy ..\..\..\files\resources "%DST%" /E /MT:32 /NFL
 if errorlevel 8 exit /b 1
+
+if not exist "..\..\generated\Linia\Linia2\%1\library_std.json" (
+    @echo %TIME%   %1: copying library_std.json
+    copy ..\..\..\files\library_std.json "..\..\generated\Linia\Linia2\%1\" >nul
+)
 exit /b 0
