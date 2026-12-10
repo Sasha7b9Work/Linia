@@ -66,7 +66,7 @@ bool SCPI::FuncLog(pchar command)
 
 bool SCPI::FuncPing(pchar)
 {
-    LOG_WRITE("Ping");
+    LOG_WRITE("Пинг");
 
     return true;
 }
@@ -123,3 +123,4 @@ bool SCPI::FuncInfo(pchar command)
 
     return true;
 }
+

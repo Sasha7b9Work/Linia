@@ -1,6 +1,8 @@
 ﻿// 2026/12/10 17:05:01 (c) Aleksandr Shevchenko e-mail : Sasha7b9@gmail.com
 #include "defines.h"
 #include "Tests/TestFramework.h"
+#include "Tests/Data/DataTests.h"
+#include "Tests/SCPI/SCPITests.h"
 #include "Tests/Units/UnitsTests.h"
 
 
@@ -9,6 +11,8 @@ const std::vector<const Tests::TestGroup *> &Tests::AllGroups()
     static const std::vector<const TestGroup *> groups
     {
         &UnitsTests::Group(),
+        &DataTests::Group(),
+        &SCPITests::Group(),
     };
 
     return groups;
@@ -29,5 +33,38 @@ std::vector<Tests::TestResult> Tests::RunGroup(const TestGroup &group)
     }
 
     return results;
+}
+
+
+bool Tests::RunAtStartup()
+{
+    bool passed = true;
+
+    const TestGroup *groups[] =
+    {
+        &DataTests::Group(),
+        &SCPITests::Group(),
+    };
+
+    for (const TestGroup *group : groups)
+    {
+        for (const TestResult &result : RunGroup(*group))
+        {
+            if (!result.passed)
+            {
+                passed = false;
+
+                LOG_ERROR("Тест не пройден: %s (группа: %s)",
+                    result.name.ToUTF8().data(), group->name.ToUTF8().data());
+            }
+        }
+    }
+
+    if (passed)
+    {
+        LOG_WRITE("Все программные тесты пройдены");
+    }
+
+    return passed;
 }
 

@@ -33,5 +33,8 @@ namespace Tests
 
     // Последовательный запуск всех тестов группы
     std::vector<TestResult> RunGroup(const TestGroup &);
+
+    // Запуск программных тестов при старте приложения. false, если хоть один тест не пройден
+    bool RunAtStartup();
 }
 

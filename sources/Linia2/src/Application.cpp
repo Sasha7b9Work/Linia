@@ -7,7 +7,7 @@
 #include "Communicator/SPI/SPI.h"
 #include "Communicator/GPIO/GPIO.h"
 #include "GUI/Dialogs/AutoRebootDialog.h"
-#include "SoftTests/SoftTests.h"
+#include "Tests/TestFramework.h"
 #include "IPPP/Real/Chips.h"
 #include "Windows/ConsoleRS232.h"
 #include "Settings/FileJSON.h"
@@ -161,7 +161,7 @@ bool Application::OnInit()
 
     timer.Start(10);
 
-    if (!SoftTests::RunAll())
+    if (!Tests::RunAtStartup())
     {
         wxMessageBox(wxString::Format(L("Во время выполнения тестов произошли ошибки.\nДополнительная информация в файле %s."),
             Log::FileName().wc_str()), L("Ошибка"), wxOK | wxCENTRE | wxICON_ERROR);

@@ -15,4 +15,10 @@ namespace SCPI
     void OnEventCallback(uint8 *, int);
 
     bool ApplicationTask();
+
+    // Обрабатывает одну команду напрямую, минуя буфер приёма. Только для тестов.
+    // Строка должна быть в верхнем регистре и завершаться '\0'.
+    // Не подавать INFO/UPGRADE/LOG: они обращаются к GUI и логу.
+    bool ProcessMessage(pchar);
 }
+

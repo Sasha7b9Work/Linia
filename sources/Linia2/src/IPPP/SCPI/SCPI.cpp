@@ -72,6 +72,12 @@ bool SCPI::ApplicationTask()
 }
 
 
+bool SCPI::ProcessMessage(pchar message)
+{
+    return ApplicationTask(message, head);
+}
+
+
 void SCPI::BufferSCPI::Push(uint8 byte)
 {
     if (pointer >= SIZE)
@@ -216,3 +222,4 @@ bool SCPI::ApplicationTask(pchar message, StructSCPI *handler)
 
     return false;
 }
+
