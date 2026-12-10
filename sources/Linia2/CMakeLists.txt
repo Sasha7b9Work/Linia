@@ -102,6 +102,8 @@ file(GLOB SETTINGS                      src/Settings/*.*)
 file(GLOB SETTINGS_TESTS                src/Settings/Tests/*.*)
 file(GLOB SETTINGS_TESTS_LIBRARY        src/Settings/Tests/Library/*.*)
 file(GLOB SOFTTESTS                     src/SoftTests/*.*)
+file(GLOB TESTS                         src/Tests/*.*)
+file(GLOB TESTS_UNITS                   src/Tests/Units/*.*)
 file(GLOB STORAGE                       src/Storage/*.*)
 file(GLOB SYSTEM                        src/System/*.*)
 file(GLOB UTILS                         src/Utils/*.*)
@@ -154,6 +156,8 @@ source_group(Settings                         FILES ${SETTINGS})
 source_group(Settings/Tests                   FILES ${SETTINGS_TESTS})
 source_group(Settings/Tests/Library           FILES ${SETTINGS_TESTS_LIBRARY})
 source_group(SoftTests                        FILES ${SOFTTESTS})
+source_group(Tests                            FILES ${TESTS})
+source_group(Tests/Units                      FILES ${TESTS_UNITS})
 source_group(Storage                          FILES ${STORAGE})
 source_group(System                           FILES ${SYSTEM})
 source_group(Utils                            FILES ${UTILS})
@@ -201,6 +205,8 @@ add_executable(${PROJECT_NAME}
     ${SETTINGS_TESTS}
     ${SETTINGS_TESTS_LIBRARY}
     ${SOFTTESTS}
+    ${TESTS}
+    ${TESTS_UNITS}
     ${STORAGE}
     ${SYSTEM}
     ${UTILS}

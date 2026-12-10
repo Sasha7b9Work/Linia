@@ -2,6 +2,7 @@
 #include "defines.h"
 #include "GUI/PageSettings/PageSettings.h"
 #include "GUI/Controls/Sizers.h"
+#include "GUI/Dialogs/TestsWindow.h"
 
 
 PageSettings *PageSettings::self = nullptr;
@@ -31,6 +32,15 @@ PageSettings::PageSettings(Notebook *board) :
         btn->Bind(wxEVT_BUTTON, [](wxCommandEvent &)
             {
 
+            });
+    }
+
+    {
+        Button *btn = new Button(this, L("Тесты"));
+        sizer1->AddWidget(btn);
+        btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
+            {
+                TestsWindow::Open(this);
             });
     }
 
