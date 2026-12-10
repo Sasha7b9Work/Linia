@@ -30,7 +30,7 @@ PanelRight::PanelRight(wxWindow *parent) :
     SetMinSize({ 250, -1 });
 
     {
-        btnStart = new Button{ this, "Старт", size_button };
+        btnStart = new Button{ this, L("Старт"), size_button };
 
         btnStart->SetToolTip(L("Запуск развёртки"));
 
