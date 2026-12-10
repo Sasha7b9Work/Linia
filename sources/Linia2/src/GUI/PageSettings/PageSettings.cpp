@@ -15,11 +15,12 @@ PageSettings::PageSettings(Notebook *board) :
 
     BoxSizerVert *sizer_main = new BoxSizerVert();
 
-    BoxSizerHor *sizer1 = new BoxSizerHor();
+    wxFlexGridSizer *sizer_buttons = new wxFlexGridSizer(1, 3, 10, 0);
+    sizer_buttons->AddGrowableCol(0);
 
     {
         Button *btn = new Button(this, L("Мой компьютер"));
-        sizer1->AddWidget(btn);
+        sizer_buttons->Add(btn, 0, wxEXPAND);
         btn->Bind(wxEVT_BUTTON, [](wxCommandEvent &)
             {
 
@@ -28,7 +29,7 @@ PageSettings::PageSettings(Notebook *board) :
 
     {
         Button *btn = new Button(this, L("Калибровка"));
-        sizer1->AddWidget(btn);
+        sizer_buttons->Add(btn, 0, wxEXPAND);
         btn->Bind(wxEVT_BUTTON, [](wxCommandEvent &)
             {
 
@@ -37,14 +38,15 @@ PageSettings::PageSettings(Notebook *board) :
 
     {
         Button *btn = new Button(this, L("Тесты"));
-        sizer1->AddWidget(btn);
+        sizer_buttons->Add(btn, 0, wxEXPAND);
         btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
             {
                 TestsWindow::Open(this);
             });
     }
 
-    sizer_main->AddSizer(sizer1);
+    sizer_main->AddSpacer(10);
+    sizer_main->Add(sizer_buttons, 0, wxLEFT | wxRIGHT, 10);
     sizer_main->AddStretchSpacer(1);
 
     SetSizer(sizer_main);
