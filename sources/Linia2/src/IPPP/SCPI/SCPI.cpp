@@ -74,6 +74,12 @@ bool SCPI::ApplicationTask()
 
 void SCPI::BufferSCPI::Push(uint8 byte)
 {
+    if (pointer >= SIZE)
+    {
+        // Буфер заполнен без завершённого сообщения - отбрасываем накопленные данные
+        Clear();
+    }
+
     buffer[pointer++] = byte;
 }
 
