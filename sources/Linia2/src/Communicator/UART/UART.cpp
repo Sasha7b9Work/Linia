@@ -190,18 +190,62 @@ bool UART::SendBuffer(const void *_buffer, int size)
         return false;
     }
 
-    int n = write(fd, buffer, size);
+    int written = 0;
 
-    if (n < 0)
+    while (written < size)
     {
-        if (errno == EAGAIN || errno == EWOULDBLOCK)
+        int n = write(fd, buffer + written, size - written);
+
+        if (n > 0)
         {
-            LOG_ERROR("Failed to send buffer, errno: %d", errno);
-            return false;
+            written += n;
+
+            continue;
         }
+
+        if (n < 0 && errno == EINTR)
+        {
+            continue;
+        }
+
+        if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK))
+        {
+            // Порт занят - ждём, когда освободится место в буфере передачи
+            fd_set write_fds;
+            FD_ZERO(&write_fds);
+            FD_SET(fd, &write_fds);
+
+            struct timeval timeout;
+            timeout.tv_sec = 1;
+            timeout.tv_usec = 0;
+
+            int result = select(fd + 1, nullptr, &write_fds, nullptr, &timeout);
+
+            if (result > 0)
+            {
+                continue;
+            }
+
+            if (result == 0)
+            {
+                LOG_ERROR("Таймаут ожидания готовности UART к записи");
+                return false;
+            }
+
+            if (errno != EINTR)
+            {
+                LOG_ERROR("Ошибка select при ожидании записи: %s", strerror(errno));
+                return false;
+            }
+
+            continue;
+        }
+
+        LOG_ERROR("Ошибка отправки буфера, errno: %d", errno);
+        return false;
     }
 
-    return (n == size);
+    return true;
 }
 
 

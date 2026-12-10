@@ -86,7 +86,7 @@ void ComPort::WaitWord(int num_word, pchar word)
     {
         if (!IsConnected() || (Timer::CurrentTimeMS() - time_start) >= TIMEOUT_MS)
         {
-            LOG_ERROR("Timeout waiting word \"%s\"", word);
+            LOG_ERROR("Таймаут ожидания слова \"%s\"", word);
 
             break;
         }
@@ -151,4 +151,75 @@ String command("%s", line->GetLineText(0).ToUTF8().data());
 **Исправление:** готовый текст передаётся аргументом `%s`, а не подставляется в строку формата. В `Log.cpp` также `c_str()` заменён на `ToUTF8().data()`, чтобы явно получать `char *` для varargs.
 
 **Проверка:** сборка Debug и Release под Windows — успешно, ошибок нет.
+
+## 17. ✅ `Communicator/UART/UART.cpp:193-204` — потеря данных при частичной записи в UART (было 6/10)
+
+Исправлено: 10.12.2026
+
+```cpp
+int written = 0;
+
+while (written < size)
+{
+    int n = write(fd, buffer + written, size - written);
+
+    if (n > 0)
+    {
+        written += n;
+
+        continue;
+    }
+
+    if (n < 0 && errno == EINTR)
+    {
+        continue;
+    }
+
+    if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK))
+    {
+        // Порт занят - ждём, когда освободится место в буфере передачи
+        fd_set write_fds;
+        FD_ZERO(&write_fds);
+        FD_SET(fd, &write_fds);
+
+        struct timeval timeout;
+        timeout.tv_sec = 1;
+        timeout.tv_usec = 0;
+
+        int result = select(fd + 1, nullptr, &write_fds, nullptr, &timeout);
+
+        if (result > 0)
+        {
+            continue;
+        }
+
+        if (result == 0)
+        {
+            LOG_ERROR("Таймаут ожидания готовности UART к записи");
+            return false;
+        }
+
+        if (errno != EINTR)
+        {
+            LOG_ERROR("Ошибка select при ожидании записи: %s", strerror(errno));
+            return false;
+        }
+
+        continue;
+    }
+
+    LOG_ERROR("Ошибка отправки буфера, errno: %d", errno);
+    return false;
+}
+
+return true;
+```
+
+**Файлы:** `Communicator/UART/UART.cpp:193-248` (`SendBuffer`), `Communicator/UART/UART.h:26` (устаревший комментарий «порциями по 32 байта» заменён на описание фактического поведения).
+
+**Причина:** порт открыт в неблокирующем режиме (`O_NDELAY`, `:89`). Для tty возможна короткая запись `0 < n < size`: остаток не дописывался, функция просто возвращала `false`. Результат `SendBuffer` игнорируется в `IPPP/Real/RealDevice.cpp:103` (`SendCommand`) и `:113` (`SendBinaryData`). Следствие — обрезанные команды и частично переданный блок прошивки (несовпадение CRC в `PageSTM32`, повторный запуск обновления).
+
+**Исправление:** запись выполняется в цикле до передачи всех байт; остаток дописывается с `buffer + written`. При `EAGAIN`/`EWOULDBLOCK` вызывается `select` на готовность к записи с таймаутом 1 с; при ошибке, таймауте или другом `errno` функция пишет ошибку в лог и возвращает `false`. `EINTR` повторяется без потери данных.
+
+**Проверка:** сборка Debug и Release под Windows — успешно, ошибок нет (файл `UART.cpp` компилируется в обеих конфигурациях).
 

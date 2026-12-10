@@ -259,7 +259,7 @@ void ComPort::WaitWord(int num_word, pchar word)
     {
         if (!IsConnected() || (Timer::CurrentTimeMS() - time_start) >= TIMEOUT_MS)
         {
-            LOG_ERROR("Timeout waiting word \"%s\"", word);
+            LOG_ERROR("Таймаут ожидания слова \"%s\"", word);
 
             break;
         }

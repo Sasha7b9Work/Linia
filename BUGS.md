@@ -11,29 +11,6 @@
 
 ## Существенные (6-8/10)
 
-### 17. 🔴 `Communicator/UART/UART.cpp:193-204` — потеря данных при частичной записи в UART (6/10)
-
-```cpp
-int n = write(fd, buffer, size);
-
-if (n < 0)
-{
-    if (errno == EAGAIN || errno == EWOULDBLOCK)
-    {
-        LOG_ERROR("Failed to send buffer, errno: %d", errno);
-        return false;
-    }
-}
-
-return (n == size);
-```
-
-Порт открыт в неблокирующем режиме (`O_NDELAY`, `:89`). Для tty возможна короткая запись `0 < n < size`: остаток не дописывается, функция просто возвращает `false`. Результат `SendBuffer` игнорируется в `IPPP/Real/RealDevice.cpp:103` (`SendCommand`) и `:113` (`SendBinaryData`). Следствие — обрезанные команды и частично переданный блок прошивки (несовпадение CRC в `PageSTM32`, повторный запуск обновления).
-
-**Исправление:** дописывать остаток в цикле, при `EAGAIN` ждать готовности через `poll`/`select`, а вызывающим проверять результат.
-
----
-
 ### 18. 🔴 `Windows/ConsoleRS232.cpp:142-150` — обращение к `wxTextCtrl` из рабочего потока (6/10)
 
 ```cpp
