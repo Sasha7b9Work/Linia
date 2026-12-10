@@ -4,6 +4,7 @@
 #include "Communicator/ComPort/rs232.h"
 #include "Utils/String.h"
 #include "Utils/StringUtils.h"
+#include "Utils/Timer.h"
 #include "Settings/Settings.h"
 #include "Windows/ConsoleRS232.h"
 
@@ -249,8 +250,20 @@ wxString ComPort::ExtractMessage(char *buffer)
 
 void ComPort::WaitWord(int num_word, pchar word)
 {
+    // Ограничение ожидания, чтобы не зависнуть навсегда при отсутствии ответа устройства
+    static const int64 TIMEOUT_MS = 3000;
+
+    int64 time_start = Timer::CurrentTimeMS();
+
     while (lastAnswer.GetWord(num_word, " ") != word)
     {
+        if (!IsConnected() || (Timer::CurrentTimeMS() - time_start) >= TIMEOUT_MS)
+        {
+            LOG_ERROR("Timeout waiting word \"%s\"", word);
+
+            break;
+        }
+
         UpdateConnected();
     }
 

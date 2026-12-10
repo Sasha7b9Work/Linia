@@ -70,3 +70,39 @@ if (it != document.MemberEnd() && it->value.IsObject())
 
 **Проверка:** сборка Debug и Release под Windows — успешно, ошибок нет.
 
+## 4. ✅ `Communicator/ComPort/ComPort.cpp:250-258` — `WaitWord()` зацикливается навсегда, если слово не пришло (было 7/10)
+
+Исправлено: 10.12.2026
+
+```cpp
+void ComPort::WaitWord(int num_word, pchar word)
+{
+    // Ограничение ожидания, чтобы не зависнуть навсегда при отсутствии ответа устройства
+    static const int64 TIMEOUT_MS = 3000;
+
+    int64 time_start = Timer::CurrentTimeMS();
+
+    while (lastAnswer.GetWord(num_word, " ") != word)
+    {
+        if (!IsConnected() || (Timer::CurrentTimeMS() - time_start) >= TIMEOUT_MS)
+        {
+            LOG_ERROR("Timeout waiting word \"%s\"", word);
+
+            break;
+        }
+
+        UpdateConnected();
+    }
+
+    lastAnswer.Set("");
+}
+```
+
+**Файлы:** `Communicator/ComPort/ComPort.cpp:250-270` (`WaitWord`). Добавлен `#include "Utils/Timer.h"`.
+
+**Причина:** `lastAnswer` обновляется только при приёме данных (`:171`). Если устройство не отвечает, отключено или ответ не содержит ожидаемого слова, цикл не завершается: `UpdateConnected()` при `IsConnected() == false` сразу выходит (`:145-147`), `lastAnswer` не меняется — вечный холостой цикл в потоке GUI (приложение «зависает»).
+
+**Исправление:** ожидание ограничено таймаутом 3000 мс (как в сетевом коде проекта) и прерывается при разрыве соединения; при срабатывании условия в лог пишется ошибка. После выхода `lastAnswer` по-прежнему очищается.
+
+**Проверка:** сборка Debug и Release под Windows — успешно, ошибок нет.
+
