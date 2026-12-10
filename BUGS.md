@@ -11,22 +11,6 @@
 
 ## Существенные (6-8/10)
 
-### 3. 🔴 `Settings/FileJSON.cpp:145,187,212` — результат `FindMember()` разыменовывается без проверки на `MemberEnd()` (7/10)
-
-```cpp
-rapidjson::Value::ConstMemberIterator it = document.FindMember(key1);
-
-if (it->value.GetType() == rapidjson::Type::kObjectType)   // it может быть MemberEnd()
-```
-
-**Файлы:** `Settings/FileJSON.cpp:145-147` (`GetIntValue(key1, key2)`), `:187-189` (`GetStringValue(key1, key2)`), `:212-218` (`GetStringValue(key1, key2, key3)`; там же на `:216` не проверяется результат `FindMember(key2)`).
-
-В отличие от одноуровневых версий (`:85`, `:170`), где есть сравнение с `document.MemberEnd()`, здесь разыменование идёт сразу. Если в JSON-файле нет ключа `key1` (или `key2`), итератор указывает за последний элемент, и чтение `it->value` выходит за пределы массива — неопределённое поведение, вплоть до падения при загрузке конфигурации.
-
-**Исправление:** во всех ветках проверять `it != document.MemberEnd()` (а для вложенного — `it != it->value.MemberEnd()`) до обращения к `it->value`.
-
----
-
 ### 4. 🔴 `Communicator/ComPort/ComPort.cpp:250-258` — `WaitWord()` зацикливается навсегда, если слово не пришло (7/10)
 
 ```cpp

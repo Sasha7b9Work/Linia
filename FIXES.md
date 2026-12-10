@@ -44,3 +44,29 @@ void SCPI::BufferSCPI::Push(uint8 byte)
 
 **Проверка:** сборка Debug и Release под Windows — успешно, ошибок нет (логи содержат только прежние предупреждения C4710 «function not inlined»).
 
+## 3. ✅ `Settings/FileJSON.cpp:145,187,212` — результат `FindMember()` разыменовывался без проверки на `MemberEnd()` (было 7/10)
+
+Исправлено: 10.12.2026
+
+```cpp
+rapidjson::Value::ConstMemberIterator it = document.FindMember(key1);
+
+if (it != document.MemberEnd() && it->value.IsObject())
+{
+    rapidjson::Value::ConstMemberIterator member = it->value.FindMember(key2);
+
+    if (member != it->value.MemberEnd() && member->value.IsInt())
+    {
+        return member->value.GetInt();
+    }
+}
+```
+
+**Файлы:** `Settings/FileJSON.cpp:141-163` (`GetIntValue(key1, key2)`), `:183-205` (`GetStringValue(key1, key2)`), `:208-235` (`GetStringValue(key1, key2, key3)`).
+
+**Причина:** в отличие от одноуровневых версий (`:81`, `:166`), где результат `FindMember` сравнивается с `MemberEnd()`, здесь итератор разыменовывался сразу. Если ключа `key1` (или `key2`) в файле нет, итератор указывает за последний элемент и чтение `it->value` выходит за пределы массива — неопределённое поведение вплоть до падения при загрузке конфигурации.
+
+**Исправление:** перед каждым разыменованием добавлено сравнение с `MemberEnd()`; вложенные итераторы вынесены в отдельные переменные `member`/`member2`/`member3`, чтобы `MemberEnd()` всегда брался у соответствующего объекта. Проверки `HasMember` заменены эквивалентными проверками результата `FindMember`.
+
+**Проверка:** сборка Debug и Release под Windows — успешно, ошибок нет.
+

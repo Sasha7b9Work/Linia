@@ -144,16 +144,13 @@ int FileJSON::GetIntValue(pchar key1, pchar key2)
 
     rapidjson::Value::ConstMemberIterator it = document.FindMember(key1);
 
-    if (it->value.GetType() == rapidjson::Type::kObjectType)
+    if (it != document.MemberEnd() && it->value.IsObject())
     {
-        if (it->value.HasMember(key2))
-        {
-            it = it->value.FindMember(key2);
+        rapidjson::Value::ConstMemberIterator member = it->value.FindMember(key2);
 
-            if (it->value.IsInt())
-            {
-                return it->value.GetInt();
-            }
+        if (member != it->value.MemberEnd() && member->value.IsInt())
+        {
+            return member->value.GetInt();
         }
     }
 
@@ -186,16 +183,13 @@ pchar FileJSON::GetStringValue(pchar key1, pchar key2)
 
     rapidjson::Value::ConstMemberIterator it = document.FindMember(key1);
 
-    if (it->value.GetType() == rapidjson::Type::kObjectType)
+    if (it != document.MemberEnd() && it->value.IsObject())
     {
-        if (it->value.HasMember(key2))
-        {
-            it = it->value.FindMember(key2);
+        rapidjson::Value::ConstMemberIterator member = it->value.FindMember(key2);
 
-            if (it->value.IsString())
-            {
-                return it->value.GetString();
-            }
+        if (member != it->value.MemberEnd() && member->value.IsString())
+        {
+            return member->value.GetString();
         }
     }
 
@@ -211,20 +205,17 @@ pchar FileJSON::GetStringValue(pchar key1, pchar key2, pchar key3)
 
     rapidjson::Value::ConstMemberIterator it = document.FindMember(key1);
 
-    if (it->value.GetType() == rapidjson::Type::kObjectType)
+    if (it != document.MemberEnd() && it->value.IsObject())
     {
-        it = it->value.FindMember(key2);
+        rapidjson::Value::ConstMemberIterator member2 = it->value.FindMember(key2);
 
-        if (it->value.GetType() == rapidjson::Type::kObjectType)
+        if (member2 != it->value.MemberEnd() && member2->value.IsObject())
         {
-            if (it->value.HasMember(key3))
-            {
-                it = it->value.FindMember(key3);
+            rapidjson::Value::ConstMemberIterator member3 = member2->value.FindMember(key3);
 
-                if (it->value.IsString())
-                {
-                    return it->value.GetString();
-                }
+            if (member3 != member2->value.MemberEnd() && member3->value.IsString())
+            {
+                return member3->value.GetString();
             }
         }
     }
