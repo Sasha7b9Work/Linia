@@ -136,7 +136,7 @@ void Log::Error(pchar file, int line, pchar format, ...)
     std::vsnprintf(message, sizeof(message), format, args);
     va_end(args);
 
-    String text_string(wxString::Format("!!! ERROR !!! %3d : %s:%3d : %s : %s", counter++, SU::LeaveTheLastOnes(file, 17), line, GetTime().c_str(), message).c_str());
+    String text_string("%s", wxString::Format("!!! ERROR !!! %3d : %s:%3d : %s : %s", counter++, SU::LeaveTheLastOnes(file, 17), line, GetTime().c_str(), message).ToUTF8().data());
 
     ConsoleRS232::self->AddLine(text_string.c_str());
 
@@ -155,7 +155,7 @@ void Log::ErrorTrace(pchar file, int line, pchar function, pchar format, ...)
     std::vsnprintf(message, sizeof(message), format, args);
     va_end(args);
 
-    String text_string(wxString::Format("!!! ERROR !!! %3d : %s:%3d : %s() : %s : %s", counter++, SU::LeaveTheLastOnes(file, 17), line, function, GetTime().c_str(), message).c_str());
+    String text_string("%s", wxString::Format("!!! ERROR !!! %3d : %s:%3d : %s() : %s : %s", counter++, SU::LeaveTheLastOnes(file, 17), line, function, GetTime().c_str(), message).ToUTF8().data());
 
     ConsoleRS232::self->AddLine(text_string.c_str());
 
@@ -174,7 +174,7 @@ void Log::Write(pchar file, int line, pchar format, ...)
     std::vsnprintf(message, sizeof(message), format, args);
     va_end(args);
 
-    String text_string(wxString::Format("Log %3d : %s:%3d : %s : %s", counter++, SU::LeaveTheLastOnes(file, 27), line, GetTime().c_str(), message).c_str());
+    String text_string("%s", wxString::Format("Log %3d : %s:%3d : %s : %s", counter++, SU::LeaveTheLastOnes(file, 27), line, GetTime().c_str(), message).ToUTF8().data());
 
     if (ConsoleRS232::self)
     {
@@ -208,7 +208,7 @@ void Log::WriteTrace(pchar file, int line, pchar function, pchar format, ...)
     std::vsnprintf(message, sizeof(message), format, args);
     va_end(args);
 
-    String text_string(wxString::Format("Log %3d : %s:%3d : %s() : %s : %s", counter++, SU::LeaveTheLastOnes(file, 27), line, function, GetTime().c_str(), message).c_str());
+    String text_string("%s", wxString::Format("Log %3d : %s:%3d : %s() : %s : %s", counter++, SU::LeaveTheLastOnes(file, 27), line, function, GetTime().c_str(), message).ToUTF8().data());
 
     if (ConsoleRS232::self)
     {

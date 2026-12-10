@@ -132,3 +132,23 @@ void SU::SplitToWords(const wxString &str, Words &words, pchar delimiters)
 
 **Проверка:** сборка Debug и Release под Windows — успешно, ошибок нет. Первая попытка с `token.c_str()` не собралась (`wxCStrData` не конвертируется в `std::string`) — использован `ToUTF8().data()`, как в `Words::At`.
 
+## 6. ✅ `Utils/Log.cpp:139,158,177,211`, `Windows/ConsoleRS232.cpp:81` — динамические данные передаются как строка формата (было 6/10)
+
+Исправлено: 10.12.2026
+
+```cpp
+String text_string("%s", wxString::Format("!!! ERROR !!! %3d : %s:%3d : %s : %s", counter++, SU::LeaveTheLastOnes(file, 17), line, GetTime().c_str(), message).ToUTF8().data());
+```
+
+```cpp
+String command("%s", line->GetLineText(0).ToUTF8().data());
+```
+
+**Файлы:** `Utils/Log.cpp:139` (`Error`), `:158` (`ErrorTrace`), `:177` (`Write`), `:211` (`WriteTrace`), `Windows/ConsoleRS232.cpp:81` (`OnEnterKey`).
+
+**Причина:** конструктор `String(pchar format, ...)` (`Utils/String.h:13`) трактует аргумент как формат для `vsnprintf`. Сюда попадали сообщение из `wxString::Format`, содержащее лог-сообщение/данные устройства, и строка, введённая пользователем в консоль. Любой символ `%` в этих данных (например, `100%` или `%s`) превращался в спецификацию формата без соответствующих аргументов — неопределённое поведение, чтение мусора со стека, возможное падение.
+
+**Исправление:** готовый текст передаётся аргументом `%s`, а не подставляется в строку формата. В `Log.cpp` также `c_str()` заменён на `ToUTF8().data()`, чтобы явно получать `char *` для varargs.
+
+**Проверка:** сборка Debug и Release под Windows — успешно, ошибок нет.
+

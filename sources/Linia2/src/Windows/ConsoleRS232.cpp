@@ -78,7 +78,7 @@ void ConsoleRS232::Create()
 
 void ConsoleRS232::OnEnterKey(wxCommandEvent &)
 {
-    String command(line->GetLineText(0).c_str());
+    String command("%s", line->GetLineText(0).ToUTF8().data());
 
     history.Add(command.c_str());
 
