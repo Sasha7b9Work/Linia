@@ -15,38 +15,47 @@ PageSettings::PageSettings(Notebook *board) :
 
     BoxSizerVert *sizer_main = new BoxSizerVert();
 
-    wxFlexGridSizer *sizer_buttons = new wxFlexGridSizer(1, 3, 10, 0);
-    sizer_buttons->AddGrowableCol(0);
+    Button *btn_computer = new Button(this, L("Мой компьютер"));
+    btn_computer->Bind(wxEVT_BUTTON, [](wxCommandEvent &)
+        {
 
+        });
+
+    Button *btn_calibration = new Button(this, L("Калибровка"));
+    btn_calibration->Bind(wxEVT_BUTTON, [](wxCommandEvent &)
+        {
+
+        });
+
+    Button *btn_tests = new Button(this, L("Тесты"));
+    btn_tests->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
+        {
+            TestsWindow::Open(this);
+        });
+
+    Button *buttons[] = { btn_computer, btn_calibration, btn_tests };
+
+    int width = 0;
+
+    for (Button *btn : buttons)
     {
-        Button *btn = new Button(this, L("Мой компьютер"));
-        sizer_buttons->Add(btn, 0, wxEXPAND);
-        btn->Bind(wxEVT_BUTTON, [](wxCommandEvent &)
-            {
+        int best_width = btn->GetBestSize().x;
 
-            });
-    }
-
-    {
-        Button *btn = new Button(this, L("Калибровка"));
-        sizer_buttons->Add(btn, 0, wxEXPAND);
-        btn->Bind(wxEVT_BUTTON, [](wxCommandEvent &)
-            {
-
-            });
-    }
-
-    {
-        Button *btn = new Button(this, L("Тесты"));
-        sizer_buttons->Add(btn, 0, wxEXPAND);
-        btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
-            {
-                TestsWindow::Open(this);
-            });
+        if (best_width > width)
+        {
+            width = best_width;
+        }
     }
 
     sizer_main->AddSpacer(10);
-    sizer_main->Add(sizer_buttons, 0, wxLEFT | wxRIGHT, 10);
+
+    for (Button *btn : buttons)
+    {
+        btn->SetMinSize({ width, btn->GetBestSize().y });
+
+        sizer_main->Add(btn, 0, wxLEFT | wxRIGHT | wxBOTTOM, 10);
+    }
+
     sizer_main->AddStretchSpacer(1);
 
     SetSizer(sizer_main);
