@@ -130,8 +130,8 @@ private:
 
     struct Desc
     {
-        pchar values[RowRange::Count];      // Значения без единиц измерения
-        pchar units[2];                     // Единицы измерения - сначала на английском, а потом на русском
+        wxString values[RowRange::Count];   // Значения без единиц измерения
+        wxString units[2];                  // Единицы измерения - сначала на английском, а потом на русском
         double max_abs[RowRange::Count];    // Значение в абсолютном виде
     };
 
@@ -215,8 +215,8 @@ private:
 
     struct Desc
     {
-        pchar values[RowRange::Count];      // Значения без единиц измерения
-        pchar units[2];                     // Единицы измерения - сначала на английском, а потом на русском
+        wxString values[RowRange::Count];   // Значения без единиц измерения
+        wxString units[2];                  // Единицы измерения - сначала на английском, а потом на русском
         double max_abs[RowRange::Count];    // Значение в абсолютном виде
     };
 

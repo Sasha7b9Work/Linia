@@ -28,7 +28,7 @@ PanelErrors::PanelErrors(wxWindow *parent) :
     text_ctrl->SetDoubleBuffered(true);
 
     wxSize size_button{ 90, 22 };
-    btnCollapse = new Button(this, "Свернуть", size_button);
+    btnCollapse = new Button(this, L("Свернуть"), size_button);
 
     wxBoxSizer *sizer = new wxBoxSizer(wxHORIZONTAL);
     sizer->Add(text_ctrl, 1, wxEXPAND | wxALL, 0);
@@ -45,16 +45,16 @@ PanelErrors::PanelErrors(wxWindow *parent) :
 
     timer.SetOwner(this, timer.GetId());
 
-    AppendError(Error::_1, "Мало памяти");
-    AppendError(Error::_2, "Много памяти");
+    AppendError(Error::_1, L("Мало памяти"));
+    AppendError(Error::_2, L("Много памяти"));
 
 //    for (int i = 0; i < 10; i++)
 //    {
 //        AppendError(Error::_1, wxString::Format("Ошибка %d", i));
 //    }
 
-    RemoveError(Error::_1, "Мало памяти");
-    RemoveError(Error::_2, "Много памяти");
+    RemoveError(Error::_1, L("Мало памяти"));
+    RemoveError(Error::_2, L("Много памяти"));
 }
 
 

@@ -136,12 +136,12 @@ int FTPController::VerifyKnownHost()
         return 0;
 
     case SSH_KNOWN_HOSTS_CHANGED:
-        last_error = "Внимание: ключ хоста изменился! Возможна атака MITM!";
+        last_error = L("Внимание: ключ хоста изменился! Возможна атака MITM!");
         ssh_clean_pubkey_hash(&hash);
         return -1;
 
     case SSH_KNOWN_HOSTS_OTHER:
-        last_error = "Хост найден, но тип ключа изменился";
+        last_error = L("Хост найден, но тип ключа изменился");
         ssh_clean_pubkey_hash(&hash);
         return -1;
 
@@ -149,18 +149,18 @@ int FTPController::VerifyKnownHost()
     case SSH_KNOWN_HOSTS_UNKNOWN:
     {
         hexa = ssh_get_hexa(hash, hlen);
-        wxString message = wxString::Format("Хост неизвестен. Отпечаток ключа:\n%s\n\nДоверяете этому хосту?", wxString(hexa));
+        wxString message = wxString::Format(L("Хост неизвестен. Отпечаток ключа:\n%s\n\nДоверяете этому хосту?"), wxString(hexa));
         ssh_string_free_char(hexa);
         ssh_clean_pubkey_hash(&hash);
 
-        int answer = wxMessageBox(message, "Неизвестный хост", wxYES_NO | wxICON_QUESTION);
+        int answer = wxMessageBox(message, L("Неизвестный хост"), wxYES_NO | wxICON_QUESTION);
 
         if (answer == wxYES)
         {
             rc = ssh_session_update_known_hosts(session_ssh);
             if (rc < 0)
             {
-                last_error = wxString::Format("Ошибка обновления known_hosts: %s", wxString(ssh_get_error(session_ssh)));
+                last_error = wxString::Format(L("Ошибка обновления known_hosts: %s"), wxString(ssh_get_error(session_ssh)));
                 return -1;
             }
             return 0;
@@ -169,7 +169,7 @@ int FTPController::VerifyKnownHost()
     }
 
     case SSH_KNOWN_HOSTS_ERROR:
-        last_error = wxString::Format("Ошибка проверки known_hosts: %s", wxString(ssh_get_error(session_ssh)));
+        last_error = wxString::Format(L("Ошибка проверки known_hosts: %s"), wxString(ssh_get_error(session_ssh)));
         ssh_clean_pubkey_hash(&hash);
         return -1;
     }
@@ -189,7 +189,7 @@ bool FTPController::Connect(const wxString &host, const wxString &user, const wx
     session_ssh = ssh_new();
     if (!session_ssh)
     {
-        last_error = "Не удалось создать SSH сессию";
+        last_error = L("Не удалось создать SSH сессию");
         return false;
     }
 
@@ -206,7 +206,7 @@ bool FTPController::Connect(const wxString &host, const wxString &user, const wx
     int rc = ssh_connect(session_ssh);
     if (rc != SSH_OK)
     {
-        last_error = wxString::Format("Не удалось подключиться: %s", wxString(ssh_get_error(session_ssh)));
+        last_error = wxString::Format(L("Не удалось подключиться: %s"), wxString(ssh_get_error(session_ssh)));
         ssh_free(session_ssh);
         session_ssh = nullptr;
         return false;
@@ -225,7 +225,7 @@ bool FTPController::Connect(const wxString &host, const wxString &user, const wx
     rc = ssh_userauth_password(session_ssh, nullptr, _password.utf8_str().data());
     if (rc != SSH_AUTH_SUCCESS)
     {
-        last_error = wxString::Format("Ошибка аутентификации: %s", wxString(ssh_get_error(session_ssh)));
+        last_error = wxString::Format(L("Ошибка аутентификации: %s"), wxString(ssh_get_error(session_ssh)));
         ssh_disconnect(session_ssh);
         ssh_free(session_ssh);
         session_ssh = nullptr;
@@ -236,7 +236,7 @@ bool FTPController::Connect(const wxString &host, const wxString &user, const wx
     session_sftp = sftp_new(session_ssh);
     if (!session_sftp)
     {
-        last_error = wxString::Format("Не удалось создать FTP сессию: %s", wxString(ssh_get_error(session_ssh)));
+        last_error = wxString::Format(L("Не удалось создать FTP сессию: %s"), wxString(ssh_get_error(session_ssh)));
         ssh_disconnect(session_ssh);
         ssh_free(session_ssh);
         session_ssh = nullptr;
@@ -246,7 +246,7 @@ bool FTPController::Connect(const wxString &host, const wxString &user, const wx
     rc = sftp_init(session_sftp);
     if (rc != SSH_OK)
     {
-        last_error = wxString::Format("Ошибка инициализации FTP: %s", wxString(ssh_get_error(session_ssh)));
+        last_error = wxString::Format(L("Ошибка инициализации FTP: %s"), wxString(ssh_get_error(session_ssh)));
         sftp_free(session_sftp);
         session_sftp = nullptr;
         ssh_disconnect(session_ssh);
@@ -315,7 +315,7 @@ bool FTPController::ChangeDirectory(const wxString &path)
 {
     if (!is_connected || !session_sftp)
     {
-        last_error = "Нет подключения к FTP";
+        last_error = L("Нет подключения к FTP");
         return false;
     }
 
@@ -326,7 +326,7 @@ bool FTPController::ChangeDirectory(const wxString &path)
     if (!path.StartsWith(initialPath))
     {
         wxLogDebug("  -> BLOCKED: path does not start with initial directory");
-        last_error = "Навигация за пределы начального каталога запрещена";
+        last_error = L("Навигация за пределы начального каталога запрещена");
         return false;
     }
 
@@ -334,7 +334,7 @@ bool FTPController::ChangeDirectory(const wxString &path)
     if (path.Length() < initialPath.Length())
     {
         wxLogDebug("  -> BLOCKED: path is shorter than initial directory");
-        last_error = "Навигация за пределы начального каталога запрещена";
+        last_error = L("Навигация за пределы начального каталога запрещена");
         return false;
     }
 
@@ -342,7 +342,7 @@ bool FTPController::ChangeDirectory(const wxString &path)
     sftp_dir dir = sftp_opendir(session_sftp, path.utf8_str().data());
     if (!dir)
     {
-        last_error = wxString::Format("Не удалось открыть директорию: %s", wxString(ssh_get_error(session_ssh)));
+        last_error = wxString::Format(L("Не удалось открыть директорию: %s"), wxString(ssh_get_error(session_ssh)));
         wxLogDebug("  -> FAILED: %s", last_error);
         return false;
     }
@@ -364,14 +364,14 @@ wxArrayString FTPController::ListFiles()
 
     if (!is_connected || !session_sftp)
     {
-        last_error = "Нет подключения к FTP";
+        last_error = L("Нет подключения к FTP");
         return files;
     }
 
     sftp_dir dir = sftp_opendir(session_sftp, currentPath.utf8_str().data());
     if (!dir)
     {
-        last_error = wxString::Format("Не удалось открыть директорию: %s", wxString(ssh_get_error(session_ssh)));
+        last_error = wxString::Format(L("Не удалось открыть директорию: %s"), wxString(ssh_get_error(session_ssh)));
         return files;
     }
 
@@ -391,7 +391,7 @@ wxArrayString FTPController::ListFiles()
 
     if (!sftp_dir_eof(dir))
     {
-        last_error = "Ошибка чтения директории";
+        last_error = L("Ошибка чтения директории");
     }
 
     sftp_closedir(dir);
@@ -404,14 +404,14 @@ wxArrayString FTPController::ListDirectories()
 
     if (!is_connected || !session_sftp)
     {
-        last_error = "Нет подключения к FTP";
+        last_error = L("Нет подключения к FTP");
         return dirs;
     }
 
     sftp_dir dir = sftp_opendir(session_sftp, currentPath.utf8_str().data());
     if (!dir)
     {
-        last_error = wxString::Format("Не удалось открыть директорию: %s", wxString(ssh_get_error(session_ssh)));
+        last_error = wxString::Format(L("Не удалось открыть директорию: %s"), wxString(ssh_get_error(session_ssh)));
         return dirs;
     }
 
@@ -436,7 +436,7 @@ wxArrayString FTPController::ListDirectories()
 
     if (!sftp_dir_eof(dir))
     {
-        last_error = "Ошибка чтения директории";
+        last_error = L("Ошибка чтения директории");
     }
 
     sftp_closedir(dir);
@@ -447,7 +447,7 @@ bool FTPController::DownloadFile(const wxString &remoteFile, const wxString &loc
 {
     if (!is_connected || !session_sftp)
     {
-        last_error = "Нет подключения к FTP";
+        last_error = L("Нет подключения к FTP");
         return false;
     }
 
@@ -456,7 +456,7 @@ bool FTPController::DownloadFile(const wxString &remoteFile, const wxString &loc
     sftp_file file = sftp_open(session_sftp, fullPath.utf8_str().data(), O_RDONLY, 0);
     if (!file)
     {
-        last_error = wxString::Format("Не удалось открыть удаленный файл: %s", wxString(ssh_get_error(session_ssh)));
+        last_error = wxString::Format(L("Не удалось открыть удаленный файл: %s"), wxString(ssh_get_error(session_ssh)));
         return false;
     }
 
@@ -464,7 +464,7 @@ bool FTPController::DownloadFile(const wxString &remoteFile, const wxString &loc
     wxFileOutputStream output(localFile);
     if (!output.IsOk())
     {
-        last_error = "Не удалось создать локальный файл";
+        last_error = L("Не удалось создать локальный файл");
         sftp_close(file);
         return false;
     }
@@ -479,7 +479,7 @@ bool FTPController::DownloadFile(const wxString &remoteFile, const wxString &loc
         output.Write(buffer, (size_t)nbytes);
         if (!output.IsOk())
         {
-            last_error = "Ошибка записи в локальный файл";
+            last_error = L("Ошибка записи в локальный файл");
             success = false;
             break;
         }
@@ -487,7 +487,7 @@ bool FTPController::DownloadFile(const wxString &remoteFile, const wxString &loc
 
     if (nbytes < 0)
     {
-        last_error = wxString::Format("Ошибка чтения удаленного файла: %s", wxString(ssh_get_error(session_ssh)));
+        last_error = wxString::Format(L("Ошибка чтения удаленного файла: %s"), wxString(ssh_get_error(session_ssh)));
         success = false;
     }
 
@@ -499,7 +499,7 @@ bool FTPController::UploadFile(const wxString &localFile, const wxString &remote
 {
     if (!is_connected || !session_sftp)
     {
-        last_error = "Нет подключения к FTP";
+        last_error = L("Нет подключения к FTP");
         return false;
     }
 
@@ -507,7 +507,7 @@ bool FTPController::UploadFile(const wxString &localFile, const wxString &remote
     wxFileInputStream input(localFile);
     if (!input.IsOk())
     {
-        last_error = "Не удалось открыть локальный файл";
+        last_error = L("Не удалось открыть локальный файл");
         return false;
     }
 
@@ -517,7 +517,7 @@ bool FTPController::UploadFile(const wxString &localFile, const wxString &remote
 
     if (!file)
     {
-        last_error = wxString::Format("Не удалось создать удаленный файл: %s", wxString(ssh_get_error(session_ssh)));
+        last_error = wxString::Format(L("Не удалось создать удаленный файл: %s"), wxString(ssh_get_error(session_ssh)));
         return false;
     }
 
@@ -535,7 +535,7 @@ bool FTPController::UploadFile(const wxString &localFile, const wxString &remote
             ssize_t nwritten = sftp_write(file, buffer, bytesRead);
             if (nwritten != (ssize_t)bytesRead)
             {
-                last_error = wxString::Format("Ошибка записи в удаленный файл: %s", wxString(ssh_get_error(session_ssh)));
+                last_error = wxString::Format(L("Ошибка записи в удаленный файл: %s"), wxString(ssh_get_error(session_ssh)));
                 success = false;
                 break;
             }
@@ -550,7 +550,7 @@ bool FTPController::DeleteFile(const wxString &remoteFile)
 {
     if (!is_connected || !session_sftp)
     {
-        last_error = "Нет подключения к FTP";
+        last_error = L("Нет подключения к FTP");
         return false;
     }
 
@@ -558,7 +558,7 @@ bool FTPController::DeleteFile(const wxString &remoteFile)
     int rc = sftp_unlink(session_sftp, fullPath.utf8_str().data());
     if (rc != SSH_OK)
     {
-        last_error = wxString::Format("Не удалось удалить файл: %s", wxString(ssh_get_error(session_ssh)));
+        last_error = wxString::Format(L("Не удалось удалить файл: %s"), wxString(ssh_get_error(session_ssh)));
         return false;
     }
 
@@ -569,7 +569,7 @@ bool FTPController::RenameFile(const wxString &oldName, const wxString &newName)
 {
     if (!is_connected || !session_sftp)
     {
-        last_error = "Нет подключения к FTP";
+        last_error = L("Нет подключения к FTP");
         return false;
     }
 
@@ -578,7 +578,7 @@ bool FTPController::RenameFile(const wxString &oldName, const wxString &newName)
     int rc = sftp_rename(session_sftp, fullOld.utf8_str().data(), fullNew.utf8_str().data());
     if (rc != SSH_OK)
     {
-        last_error = wxString::Format("Не удалось переименовать: %s", wxString(ssh_get_error(session_ssh)));
+        last_error = wxString::Format(L("Не удалось переименовать: %s"), wxString(ssh_get_error(session_ssh)));
         return false;
     }
 
@@ -589,7 +589,7 @@ bool FTPController::MakeDirectory(const wxString &dirName)
 {
     if (!is_connected || !session_sftp)
     {
-        last_error = "Нет подключения к FTP";
+        last_error = L("Нет подключения к FTP");
         return false;
     }
 
@@ -597,7 +597,7 @@ bool FTPController::MakeDirectory(const wxString &dirName)
     int rc = sftp_mkdir(session_sftp, fullPath.utf8_str().data(), S_IRWXU);
     if (rc != SSH_OK)
     {
-        last_error = wxString::Format("Не удалось создать директорию: %s", wxString(ssh_get_error(session_ssh)));
+        last_error = wxString::Format(L("Не удалось создать директорию: %s"), wxString(ssh_get_error(session_ssh)));
         return false;
     }
 
@@ -608,7 +608,7 @@ bool FTPController::RemoveDirectory(const wxString &dirName)
 {
     if (!is_connected || !session_sftp)
     {
-        last_error = "Нет подключения к FTP";
+        last_error = L("Нет подключения к FTP");
         return false;
     }
 
@@ -616,7 +616,7 @@ bool FTPController::RemoveDirectory(const wxString &dirName)
     int rc = sftp_rmdir(session_sftp, fullPath.utf8_str().data());
     if (rc != SSH_OK)
     {
-        last_error = wxString::Format("Не удалось удалить директорию: %s", wxString(ssh_get_error(session_ssh)));
+        last_error = wxString::Format(L("Не удалось удалить директорию: %s"), wxString(ssh_get_error(session_ssh)));
         return false;
     }
 

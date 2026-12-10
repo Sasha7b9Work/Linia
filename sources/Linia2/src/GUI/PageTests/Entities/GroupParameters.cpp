@@ -829,7 +829,7 @@ void GroupParameters::CreateParametersScanner()
             "200"
         };
 
-        wxArrayString tooltips{ "Количество точек в ВАХ" };
+        wxArrayString tooltips{ L("Количество точек в ВАХ") };
 
         CREATE_BUTTONS_COMBO(bcScanNumberPoints, L("Кол-во точек"), 1, OnChangedScanNumberPoints, 10, SD::Y_SB(20 + 30));
 
@@ -1146,9 +1146,9 @@ void SourceVoltage::FillAllControls()
 
             if (PanelViewTest::self->com_controls.commutator->Is3kV())
             {
-                choices.push_back("30 В");
-                choices.push_back("300 В");
-                choices.push_back("3000 В");
+                choices.push_back(L("30 В"));
+                choices.push_back(L("300 В"));
+                choices.push_back(L("3000 В"));
 
                 combo->SetButtonsInRow(1);
             }

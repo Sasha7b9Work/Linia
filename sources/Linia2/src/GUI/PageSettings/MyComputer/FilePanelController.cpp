@@ -81,13 +81,13 @@ void FilePanelController::PopulateLocalFileList()
     }
     catch (const std::exception &e)
     {
-        wxLogError("Ошибка доступа к каталогу '%s': %s", currentPath, wxString(e.what()));
-        view->UpdateStatus(wxString::Format("Ошибка доступа: %s", wxString(e.what())));
+        wxLogError(L("Ошибка доступа к каталогу '%s': %s"), currentPath, wxString(e.what()));
+        view->UpdateStatus(wxString::Format(L("Ошибка доступа: %s"), wxString(e.what())));
     }
     catch (...)
     {
-        wxLogError("Неизвестная ошибка при чтении каталога '%s'", currentPath);
-        view->UpdateStatus("Ошибка чтения каталога");
+        wxLogError(L("Неизвестная ошибка при чтении каталога '%s'"), currentPath);
+        view->UpdateStatus(L("Ошибка чтения каталога"));
     }
     fileList->Thaw();
 }
@@ -105,7 +105,7 @@ void FilePanelController::PopulateFTPFileList()
     FTPController *ftpCtrl = view->GetFTPController();
     if (!ftpCtrl || !ftpCtrl->IsConnected())
     {
-        view->UpdateStatus("Нет подключения к FTP");
+        view->UpdateStatus(L("Нет подключения к FTP"));
         fileList->Thaw();
         return;
     }
@@ -141,7 +141,7 @@ void FilePanelController::PopulateFTPFileList()
         }
     }
 
-    view->UpdateStatus(wxString::Format("Каталог FTP: %s", currentDir));
+    view->UpdateStatus(wxString::Format(L("Каталог FTP: %s"), currentDir));
     fileList->Thaw();
 }
 
@@ -258,7 +258,7 @@ void FilePanelController::AddFileItem(const wxFileName &file)
         fileList->SetItem(item, 1, FileOperations::FormatSize(size));
 
         wxString ext = file.GetExt();
-        fileList->SetItem(item, 2, ext.IsEmpty() ? _("Файл") : ext.Upper());
+        fileList->SetItem(item, 2, ext.IsEmpty() ? L("Файл") : ext.Upper());
 
         wxDateTime modTime;
         file.GetTimes(nullptr, &modTime, nullptr);
@@ -279,7 +279,7 @@ wxArrayString FilePanelController::GetSelectedFiles() const
         item = fileList->GetNextItem(item, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
     }
 
-    wxLogDebug("GetSelectedFiles: найдено %d файлов", (int)files.size()); // Отладка
+    wxLogDebug(L("GetSelectedFiles: найдено %d файлов"), (int)files.size()); // Отладка
     return files;
 }
 
@@ -335,7 +335,7 @@ void FilePanelController::OnItemActivated(long itemIndex)
                 if (currentDir == initialDir || currentDir.Length() <= initialDir.Length())
                 {
                     wxLogDebug("  -> Already at or above initial directory, navigation blocked");
-                    view->UpdateStatus("Невозможно подняться выше начального каталога");
+                    view->UpdateStatus(L("Невозможно подняться выше начального каталога"));
                     return;
                 }
 
@@ -356,7 +356,7 @@ void FilePanelController::OnItemActivated(long itemIndex)
                     if (newPath.Length() < initialDir.Length())
                     {
                         wxLogDebug("  -> New path '%s' would be above initial '%s', blocked", newPath, initialDir);
-                        view->UpdateStatus("Невозможно подняться выше начального каталога");
+                        view->UpdateStatus(L("Невозможно подняться выше начального каталога"));
                         return;
                     }
 
@@ -364,7 +364,7 @@ void FilePanelController::OnItemActivated(long itemIndex)
                     if (!newPath.StartsWith(initialDir))
                     {
                         wxLogDebug("  -> New path '%s' does not start with initial '%s', blocked", newPath, initialDir);
-                        view->UpdateStatus("Невозможно подняться выше начального каталога");
+                        view->UpdateStatus(L("Невозможно подняться выше начального каталога"));
                         return;
                     }
                 }
@@ -452,7 +452,7 @@ void FilePanelController::UpdateStatusForSelection() const
     // Для FTP не пытаемся обращаться к локальной файловой системе
     if (view->GetSourceType() == FilePanel::SOURCE_FTP)
     {
-        status = wxString::Format("Выбран: %s", filename);
+        status = wxString::Format(L("Выбран: %s"), filename);
         view->UpdateStatus(status);
         return;
     }
@@ -461,17 +461,17 @@ void FilePanelController::UpdateStatusForSelection() const
 
     if (wxDirExists(fullPathStr))
     {
-        status = wxString::Format("Выбрана папка: %s", filename);
+        status = wxString::Format(L("Выбрана папка: %s"), filename);
     }
     else if (wxFileExists(fullPathStr))
     {
         wxFileName fn(fullPathStr);
         wxULongLong size = fn.GetSize();
-        status = wxString::Format("Выбран файл: %s (%s)", filename, FileOperations::FormatSize(size));
+        status = wxString::Format(L("Выбран файл: %s (%s)"), filename, FileOperations::FormatSize(size));
     }
     else
     {
-        status = wxString::Format("Выбран: %s", filename);
+        status = wxString::Format(L("Выбран: %s"), filename);
     }
 
     view->UpdateStatus(status);
@@ -503,7 +503,7 @@ void FilePanelController::AddFTPItem(const wxString &name, bool isDir, wxULongLo
         }
         else
         {
-            ext = "Файл";
+            ext = L("Файл");
         }
         fileList->SetItem(item, 2, ext);
         fileList->SetItem(item, 3, "");  // Дата не доступна

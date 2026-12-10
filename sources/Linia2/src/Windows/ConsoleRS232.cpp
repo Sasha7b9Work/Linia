@@ -92,9 +92,9 @@ void ConsoleRS232::OnEnterKey(wxCommandEvent &)
 
         if (first_word == "HELP")
         {
-            AddLine("Команды:");
-            AddLine("\tCtrl-K - открыть/закрыть консоль");
-            AddLine("\tclear - очистить консоль");
+            AddLine(L("Команды:"));
+            AddLine(L("\tCtrl-K - открыть/закрыть консоль"));
+            AddLine(L("\tclear - очистить консоль"));
             //AddLine("\tpages - показать дополнительные вкладки");
         }
         else

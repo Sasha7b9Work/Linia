@@ -49,13 +49,13 @@ const Tests::TestGroup &SCPITests::Group()
 {
     static const Tests::TestGroup group
     {
-        L("Тесты SCPI"),
+        wxT("Тесты SCPI"),
         {
-            { L("PININ state 0"),           SCPITest_PinInState0 },
-            { L("PININ state 1"),           SCPITest_PinInState1 },
-            { L("PING"),                    SCPITest_Ping },
-            { L("Unknown rejected"),        SCPITest_UnknownRejected },
-            { L("PININ invalid rejected"),  SCPITest_PinInInvalidRejected },
+            { wxT("PININ state 0"),           SCPITest_PinInState0 },
+            { wxT("PININ state 1"),           SCPITest_PinInState1 },
+            { wxT("PING"),                    SCPITest_Ping },
+            { wxT("Unknown rejected"),        SCPITest_UnknownRejected },
+            { wxT("PININ invalid rejected"),  SCPITest_PinInInvalidRejected },
         }
     };
 

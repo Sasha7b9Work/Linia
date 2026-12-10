@@ -34,7 +34,7 @@ PageFPGA::PageFPGA(wxNotebook *notebook) :
         std::vector<StructDescription::CommandStruct> commandsTypeElem; //-V826
         commandsTypeElem.emplace_back(StructDescription::CommandStruct{ 0, L("Диод") });
         commandsTypeElem.emplace_back(StructDescription::CommandStruct{ 1, L("Транзистор") });
-        desc0.emplace_back(StructDescription{ 4, 1, "з", L("запуск"), { true, commandsTypeElem } });
+        desc0.emplace_back(StructDescription{ 4, 1, L("з"), L("запуск"), { true, commandsTypeElem } });
 
         std::vector<StructDescription::CommandStruct> commandsCurvers; //-V827 //-V826
         for (int i = 0; i < 16; i++)

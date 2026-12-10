@@ -223,8 +223,8 @@ void PageMeasures::OnEventButton(wxCommandEvent &event)
 
     if (id == btnHelp->GetId())
     {
-        wxMessageBox(_("Левая Кнопка Мыши - перемещение графика.\nКолёсико - масштаб графика.\n") +
-            _("ЛКМ+Ctrl - перемещение сетки.\nКолёсико+Ctrl - масштаб сетки."), " ");
+        wxMessageBox(L("Левая Кнопка Мыши - перемещение графика.\nКолёсико - масштаб графика.\n") +
+            L("ЛКМ+Ctrl - перемещение сетки.\nКолёсико+Ctrl - масштаб сетки."), " ");
     }
     else if (id == btnLessX->GetId())
     {

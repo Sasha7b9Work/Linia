@@ -154,7 +154,7 @@ FilePanel::FilePanel(wxWindow *parent, DisplayMode mode):
                     event.Skip(); return;
                 }
 
-                wxTextEntryDialog dlg(this, "Новое имя:", "Переименование", oldName);
+                wxTextEntryDialog dlg(this, L("Новое имя:"), L("Переименование"), oldName);
                 if (dlg.ShowModal() != wxID_OK) return;
 
                 wxString newName = dlg.GetValue().Trim().Trim(false);
@@ -170,7 +170,7 @@ FilePanel::FilePanel(wxWindow *parent, DisplayMode mode):
                 if (RenameFileInternal(oldPath, newPath))
                 {
                     controller->RefreshFileList();
-                    UpdateStatus(L("Переименовано: ") + oldName + " → " + newName);
+                    UpdateStatus(L("Переименовано: ") + oldName + L(" → ") + newName);
                 }
                 else
                 {
@@ -355,11 +355,11 @@ void FilePanel::CreateControls()
                     if (sourceType == SOURCE_FTP && ftpController)
                     {
                         ftpController.reset();  // Уничтожаем контроллер, это закроет соединение
-                        UpdateStatus("FTP соединение закрыто");
+                        UpdateStatus(L("FTP соединение закрыто"));
                     }
                     else
                     {
-                        UpdateStatus("Возврат к выбору источника");
+                        UpdateStatus(L("Возврат к выбору источника"));
                     }
 
                     sourceType = SOURCE_LOCAL;  // Сбрасываем тип источника
@@ -389,7 +389,7 @@ void FilePanel::CreateControls()
     {
         browseBtn = new ButtonBitmap(this, wxDefaultSize, "directory_open.bmp", "");
 
-        browseBtn->SetToolTip("Выбрать папку");
+        browseBtn->SetToolTip(L("Выбрать папку"));
 
         browseBtn->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
             {
@@ -455,28 +455,28 @@ void FilePanel::CreateControls()
                             }, id);
                     };
 
-                appendWithIcon(menu, "Копировать (Ctrl+C)", "edit-copy.bmp", [this](wxCommandEvent &event)
+                appendWithIcon(menu, L("Копировать (Ctrl+C)"), "edit-copy.bmp", [this](wxCommandEvent &event)
                     {
                         HandleCopyOperation(event);
                     });
-                appendWithIcon(menu, "Вырезать (Ctrl+X)", "edit-cut.bmp", [this](wxCommandEvent &event)
+                appendWithIcon(menu, L("Вырезать (Ctrl+X)"), "edit-cut.bmp", [this](wxCommandEvent &event)
                     {
                         HandleMoveOperation(event);
                     });
-                appendWithIcon(menu, "Вставить (Ctrl+V)", "edit-paste.bmp", [this](wxCommandEvent &event)
+                appendWithIcon(menu, L("Вставить (Ctrl+V)"), "edit-paste.bmp", [this](wxCommandEvent &event)
                     {
                         HandlePasteOperation(event);
                     });
-                appendWithIcon(menu, "Удалить (Del)", "edit-delete.bmp", [this](wxCommandEvent &event)
+                appendWithIcon(menu, L("Удалить (Del)"), "edit-delete.bmp", [this](wxCommandEvent &event)
                     {
                         HandleDeleteOperation(event);
                     });
                 menu.AppendSeparator();
-                appendWithIcon(menu, "Создать папку", "folder-new.bmp", [this](wxCommandEvent &event)
+                appendWithIcon(menu, L("Создать папку"), "folder-new.bmp", [this](wxCommandEvent &event)
                     {
                         HandleCreateFolder(event);
                     });
-                appendWithIcon(menu, "Обновить", "view-refresh.bmp", [this](wxCommandEvent &event)
+                appendWithIcon(menu, L("Обновить"), "view-refresh.bmp", [this](wxCommandEvent &event)
                     {
                         HandleRefresh(event);
                     });
@@ -587,10 +587,10 @@ void FilePanel::CreateControls()
                 fileList->Thaw();
             });
 
-        fileList->InsertColumn(0, "Имя", wxLIST_FORMAT_LEFT, 180);
-        fileList->InsertColumn(1, "Размер", wxLIST_FORMAT_LEFT, 80);
-        fileList->InsertColumn(2, "Тип", wxLIST_FORMAT_LEFT, 80);
-        fileList->InsertColumn(3, "Изменен", wxLIST_FORMAT_LEFT, 140);
+        fileList->InsertColumn(0, L("Имя"), wxLIST_FORMAT_LEFT, 180);
+        fileList->InsertColumn(1, L("Размер"), wxLIST_FORMAT_LEFT, 80);
+        fileList->InsertColumn(2, L("Тип"), wxLIST_FORMAT_LEFT, 80);
+        fileList->InsertColumn(3, L("Изменен"), wxLIST_FORMAT_LEFT, 140);
     }
 
     mainSizer->Add(pathSizer, 0, wxEXPAND | wxALL, 0);
@@ -971,13 +971,13 @@ wxString FilePanel::GetSourceTypeString() const
     switch (sourceType)
     {
     case SOURCE_LOCAL:
-        return "Локальная файловая система";
+        return L("Локальная файловая система");
     case SOURCE_USB:
-        return "USB флешка";
+        return L("USB флешка");
     case SOURCE_FTP:
-        return "FTP соединение";
+        return L("FTP соединение");
     default:
-        return "Неизвестно";
+        return L("Неизвестно");
     }
 }
 
@@ -1000,12 +1000,12 @@ void FilePanel::UpdateControlsForSourceType()
         if (usbDrives.Count() > 0)
         {
             pathCtrl->SetValue(usbDrives[0]);
-            UpdateStatus(wxString::Format("Найдено USB устройств: %d", usbDrives.Count()));
+            UpdateStatus(wxString::Format(L("Найдено USB устройств: %d"), usbDrives.Count()));
         }
         else
         {
             pathCtrl->SetValue("");
-            UpdateStatus("USB устройства не обнаружены");
+            UpdateStatus(L("USB устройства не обнаружены"));
         }
         break;
     }
@@ -1014,7 +1014,7 @@ void FilePanel::UpdateControlsForSourceType()
         pathCtrl->Enable(true);
         browseBtn->Enable(false);
         pathCtrl->SetValue("ftp://");
-        UpdateStatus("Введите FTP адрес (например: ftp://192.168.1.100/)");
+        UpdateStatus(L("Введите FTP адрес (например: ftp://192.168.1.100/)"));
         break;
     }
 }
@@ -1078,13 +1078,13 @@ void FilePanel::CreateSourceButtons()
     {
         btnLocal = new ButtonBitmap(this, { 64, 64 }, "computer.bmp", "");
 
-        btnLocal->SetToolTip("Локальное хранилище");
+        btnLocal->SetToolTip(L("Локальное хранилище"));
 
         btnLocal->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
             {
                 sourceType = SOURCE_LOCAL;
                 panelState = STATE_BROWSING;  // Переходим в режим просмотра каталога
-                UpdateStatus("Переключено на: Локальное хранилище");
+                UpdateStatus(L("Переключено на: Локальное хранилище"));
                 UpdatePanelState();
                 RefreshFileList();
             });
@@ -1093,7 +1093,7 @@ void FilePanel::CreateSourceButtons()
     {
         btnFTP = new ButtonBitmap(this, { 64, 64 }, "ftp.bmp", "");
 
-        btnFTP->SetToolTip("FTP соединение");
+        btnFTP->SetToolTip(L("FTP соединение"));
 
         btnFTP->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
             {
@@ -1132,13 +1132,13 @@ void FilePanel::CreateSourceButtons()
                         wxString ftpPath = wxString::Format("ftp://%s:%d/", server, port);
                         pathCtrl->SetValue(ftpPath);
 
-                        UpdateStatus(wxString::Format("Подключено к FTP: %s", server));
+                        UpdateStatus(wxString::Format(L("Подключено к FTP: %s"), server));
                         UpdatePanelState();
                         RefreshFileList();
                     }
                     else
                     {
-                        wxMessageBox("Не удалось подключиться к FTP серверу", "Ошибка подключения", wxOK | wxICON_ERROR, this);
+                        wxMessageBox(L("Не удалось подключиться к FTP серверу"), L("Ошибка подключения"), wxOK | wxICON_ERROR, this);
                     }
                 }
             });

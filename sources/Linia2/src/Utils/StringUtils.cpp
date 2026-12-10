@@ -314,27 +314,27 @@ wxString SU::ReplaceVoltageUnitsToRU(const wxString &value)
 {
     if (value.EndsWith("pV"))
     {
-        return value.Left(value.Length() - 2) + "пВ";
+        return value.Left(value.Length() - 2) + L("пВ");
     }
     else if (value.EndsWith("nV"))
     {
-        return value.Left(value.Length() - 2) + "нВ";
+        return value.Left(value.Length() - 2) + L("нВ");
     }
     else if (value.EndsWith("uV"))
     {
-        return value.Left(value.Length() - 2) + "мкВ";
+        return value.Left(value.Length() - 2) + L("мкВ");
     }
     else if (value.EndsWith("mV"))
     {
-        return value.Left(value.Length() - 2) + "мВ";
+        return value.Left(value.Length() - 2) + L("мВ");
     }
     else if (value.EndsWith("kV"))
     {
-        return value.Left(value.Length() - 2) + "кВ";
+        return value.Left(value.Length() - 2) + L("кВ");
     }
     else if (value.EndsWith("V"))
     {
-        return value.Left(value.Length() - 1) + "В";
+        return value.Left(value.Length() - 1) + L("В");
     }
 
     return value;
@@ -345,23 +345,23 @@ wxString SU::ReplaceCurrentUnitsToRU(const wxString &value)
 {
     if (value.EndsWith("pA"))
     {
-        return value.Left(value.Length() - 2) + "пА";
+        return value.Left(value.Length() - 2) + L("пА");
     }
     else if (value.EndsWith("nA"))
     {
-        return value.Left(value.Length() - 2) + "нА";
+        return value.Left(value.Length() - 2) + L("нА");
     }
     else if (value.EndsWith("uA"))
     {
-        return value.Left(value.Length() - 2) + "мкА";
+        return value.Left(value.Length() - 2) + L("мкА");
     }
     else if (value.EndsWith("mA"))
     {
-        return value.Left(value.Length() - 2) + "мА";
+        return value.Left(value.Length() - 2) + L("мА");
     }
     else if (value.EndsWith("A"))
     {
-        return value.Left(value.Length() - 1) + "А";
+        return value.Left(value.Length() - 1) + L("А");
     }
 
     return value;

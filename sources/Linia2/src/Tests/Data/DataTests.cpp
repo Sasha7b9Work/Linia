@@ -77,10 +77,10 @@ const Tests::TestGroup &DataTests::Group()
 {
     static const Tests::TestGroup group
     {
-        L("Тесты данных"),
+        wxT("Тесты данных"),
         {
-            { L("DataConverterI"), DataTest_ConverterI },
-            { L("DataConverterU"), DataTest_ConverterU },
+            { wxT("DataConverterI"), DataTest_ConverterI },
+            { wxT("DataConverterU"), DataTest_ConverterU },
         }
     };
 

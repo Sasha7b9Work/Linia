@@ -10,23 +10,23 @@ FileOperationResult FileOperations::CopyDirectory(const wxString &srcPath, const
 {
     if (!wxDirExists(srcPath))
     {
-        return FileOperationResult::Error("Исходная папка не существует: " + srcPath);
+        return FileOperationResult::Error(L("Исходная папка не существует: ") + srcPath);
     }
 
     if (!CheckDiskSpace(srcPath, destPath))
     {
-        return FileOperationResult::Error("Недостаточно места на целевом диске");
+        return FileOperationResult::Error(L("Недостаточно места на целевом диске"));
     }
 
     if (destPath.StartsWith(srcPath))
     {
-        return FileOperationResult::Error("Нельзя копировать папку в саму себя или её подпапку");
+        return FileOperationResult::Error(L("Нельзя копировать папку в саму себя или её подпапку"));
     }
 
     wxProgressDialog *progress = nullptr;
     if (parent)
     {
-        progress = new wxProgressDialog("Копирование", "Подготовка...", 100, parent, wxPD_CAN_ABORT | wxPD_AUTO_HIDE | wxPD_APP_MODAL);
+        progress = new wxProgressDialog(L("Копирование"), L("Подготовка..."), 100, parent, wxPD_CAN_ABORT | wxPD_AUTO_HIDE | wxPD_APP_MODAL);
     }
 
     int fileCount = 0;
@@ -46,21 +46,21 @@ FileOperationResult FileOperations::RecursiveCopyImpl(const wxString &srcPath, c
 {
     if (!wxDirExists(srcPath))
     {
-        return FileOperationResult::Error("Исходная папка не существует");
+        return FileOperationResult::Error(L("Исходная папка не существует"));
     }
 
     if (!wxDirExists(destPath))
     {
         if (!wxMkdir(destPath))
         {
-            return FileOperationResult::Error("Не удалось создать целевую папку: " + destPath);
+            return FileOperationResult::Error(L("Не удалось создать целевую папку: ") + destPath);
         }
     }
 
     wxDir dir(srcPath);
     if (!dir.IsOpened())
     {
-        return FileOperationResult::Error("Не удалось открыть исходную папку");
+        return FileOperationResult::Error(L("Не удалось открыть исходную папку"));
     }
 
     int filesProcessed = 0;
@@ -74,9 +74,9 @@ FileOperationResult FileOperations::RecursiveCopyImpl(const wxString &srcPath, c
         wxString srcFile = srcPath + wxFileName::GetPathSeparator() + filename;
         wxString destFile = destPath + wxFileName::GetPathSeparator() + filename;
 
-        if (progress && !progress->Pulse(wxString::Format("Копирование: %s", filename)))
+        if (progress && !progress->Pulse(wxString::Format(L("Копирование: %s"), filename)))
         {
-            return FileOperationResult::Error("Операция прервана пользователем");
+            return FileOperationResult::Error(L("Операция прервана пользователем"));
         }
 
         FileOperationResult fileResult = CopyFile(srcFile, destFile, true);
@@ -98,9 +98,9 @@ FileOperationResult FileOperations::RecursiveCopyImpl(const wxString &srcPath, c
         wxString srcSubDir = srcPath + wxFileName::GetPathSeparator() + filename;
         wxString destSubDir = destPath + wxFileName::GetPathSeparator() + filename;
 
-        if (progress && !progress->Pulse(wxString::Format("Обработка папки: %s", filename)))
+        if (progress && !progress->Pulse(wxString::Format(L("Обработка папки: %s"), filename)))
         {
-            return FileOperationResult::Error("Операция прервана пользователем");
+            return FileOperationResult::Error(L("Операция прервана пользователем"));
         }
 
         FileOperationResult dirResult = RecursiveCopyImpl(srcSubDir, destSubDir, progress, fileCount);
@@ -128,7 +128,7 @@ FileOperationResult FileOperations::DeleteDirectory(const wxString &dirPath, wxW
     wxProgressDialog *progress = nullptr;
     if (parent)
     {
-        progress = new wxProgressDialog("Удаление", "Подготовка...", 100, parent, wxPD_CAN_ABORT | wxPD_AUTO_HIDE | wxPD_APP_MODAL);
+        progress = new wxProgressDialog(L("Удаление"), L("Подготовка..."), 100, parent, wxPD_CAN_ABORT | wxPD_AUTO_HIDE | wxPD_APP_MODAL);
     }
 
     FileOperationResult result = RecursiveDeleteImpl(dirPath);
@@ -147,7 +147,7 @@ FileOperationResult FileOperations::RecursiveDeleteImpl(const wxString &dirPath)
     wxDir dir(dirPath);
     if (!dir.IsOpened())
     {
-        return FileOperationResult::Error("Не удалось открыть папку для удаления");
+        return FileOperationResult::Error(L("Не удалось открыть папку для удаления"));
     }
 
     int filesDeleted = 0;
@@ -161,7 +161,7 @@ FileOperationResult FileOperations::RecursiveDeleteImpl(const wxString &dirPath)
         wxString filePath = dirPath + wxFileName::GetPathSeparator() + filename;
         if (!wxRemoveFile(filePath))
         {
-            return FileOperationResult::Error("Не удалось удалить файл: " + filename);
+            return FileOperationResult::Error(L("Не удалось удалить файл: ") + filename);
         }
         filesDeleted++;
         cont = dir.GetNext(&filename);
@@ -185,7 +185,7 @@ FileOperationResult FileOperations::RecursiveDeleteImpl(const wxString &dirPath)
     // Удаляем саму папку
     if (!wxRmdir(dirPath))
     {
-        return FileOperationResult::Error("Не удалось удалить папку: " + dirPath);
+        return FileOperationResult::Error(L("Не удалось удалить папку: ") + dirPath);
     }
 
     return FileOperationResult::Success(filesDeleted, dirsDeleted);
@@ -211,7 +211,7 @@ FileOperationResult FileOperations::MoveDirectory(const wxString &srcPath, const
     if (!deleteResult.success)
     {
         DeleteDirectory(destPath, parent);
-        return FileOperationResult::Error("Не удалось переместить: ошибка при удалении исходной папки");
+        return FileOperationResult::Error(L("Не удалось переместить: ошибка при удалении исходной папки"));
     }
 
     return copyResult;
@@ -222,12 +222,12 @@ FileOperationResult FileOperations::CreateDirectory(const wxString &path, wxWind
 {
     if (wxDirExists(path))
     {
-        return FileOperationResult::Error("Папка уже существует: " + path);
+        return FileOperationResult::Error(L("Папка уже существует: ") + path);
     }
 
     if (!wxMkdir(path))
     {
-        return FileOperationResult::Error("Не удалось создать папку: " + path);
+        return FileOperationResult::Error(L("Не удалось создать папку: ") + path);
     }
 
     return FileOperationResult::Success(0, 1);
@@ -238,12 +238,12 @@ FileOperationResult FileOperations::CopyFile(const wxString &srcFile, const wxSt
 {
     if (!wxFileExists(srcFile))
     {
-        return FileOperationResult::Error("Исходный файл не существует: " + srcFile);
+        return FileOperationResult::Error(L("Исходный файл не существует: ") + srcFile);
     }
 
     if (!wxCopyFile(srcFile, destFile, overwrite))
     {
-        return FileOperationResult::Error("Не удалось скопировать файл: " + srcFile);
+        return FileOperationResult::Error(L("Не удалось скопировать файл: ") + srcFile);
     }
 
     return FileOperationResult::Success(1, 0);
@@ -254,12 +254,12 @@ FileOperationResult FileOperations::MoveFile(const wxString &srcFile, const wxSt
 {
     if (!wxFileExists(srcFile))
     {
-        return FileOperationResult::Error("Исходный файл не существует: " + srcFile);
+        return FileOperationResult::Error(L("Исходный файл не существует: ") + srcFile);
     }
 
     if (!wxRenameFile(srcFile, destFile, overwrite))
     {
-        return FileOperationResult::Error("Не удалось переместить файл: " + srcFile);
+        return FileOperationResult::Error(L("Не удалось переместить файл: ") + srcFile);
     }
 
     return FileOperationResult::Success(1, 0);

@@ -13,7 +13,7 @@ class AutoRebootDialog : public wxDialog
 {
 public:
     AutoRebootDialog(wxWindow *parent, const wxString &message, int countdownSeconds, void (*_func_on_finish)()) :
-        wxDialog(parent, wxID_ANY, "Ошибка", wxDefaultPosition, wxSize(350, 170), wxCAPTION | wxCLOSE_BOX | wxRESIZE_BORDER),
+        wxDialog(parent, wxID_ANY, L("Ошибка"), wxDefaultPosition, wxSize(350, 170), wxCAPTION | wxCLOSE_BOX | wxRESIZE_BORDER),
         countdown(countdownSeconds),
         func_on_finish(_func_on_finish)
     {

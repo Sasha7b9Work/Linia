@@ -129,7 +129,7 @@ void TestsWindow::OnEventButtonRun(wxCommandEvent &)
 
         const Tests::TestGroup &group = *groups[i];
 
-        text_results->AppendText(wxString::Format(L("Группа: %s\n"), group.name.ToUTF8().data()));
+        text_results->AppendText(wxString::Format(L("Группа: %s\n"), group.name.wc_str()));
 
         for (const Tests::TestResult &result : Tests::RunGroup(group))
         {
@@ -137,13 +137,13 @@ void TestsWindow::OnEventButtonRun(wxCommandEvent &)
 
             if (result.passed)
             {
-                text_results->AppendText(wxString::Format(L("OK — %s\n"), result.name.ToUTF8().data()));
+                text_results->AppendText(wxString::Format(L("OK — %s\n"), result.name.wc_str()));
             }
             else
             {
                 failed++;
 
-                text_results->AppendText(wxString::Format(L("ОШИБКА — %s\n"), result.name.ToUTF8().data()));
+                text_results->AppendText(wxString::Format(L("ОШИБКА — %s\n"), result.name.wc_str()));
 
                 LOG_ERROR("Тест не пройден: %s", result.name.ToUTF8().data());
             }

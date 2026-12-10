@@ -17,9 +17,9 @@ MenuDisplay::MenuDisplay() : wxMenu()
 {
     AutoCursors::self->Ban();
 
-    Bind(wxEVT_MENU, &MenuDisplay::OnResetZeroGrid, this, (Append(wxID_ANY, "Сброс"))->GetId());
+    Bind(wxEVT_MENU, &MenuDisplay::OnResetZeroGrid, this, (Append(wxID_ANY, L("Сброс")))->GetId());
 
-    wxMenuItem *item = AppendCheckItem(wxID_ANY, "Полный экран");
+    wxMenuItem *item = AppendCheckItem(wxID_ANY, L("Полный экран"));
     Bind(wxEVT_MENU, &MenuDisplay::OnFullScreen, this, item->GetId());
     Check(item->GetId(), PageMeasures::self->full_screen);
 
@@ -46,19 +46,19 @@ void MenuDisplay::AppendMenuTrack()
 {
     wxMenu *subMenu = new wxMenu();
 
-    trackX = subMenu->AppendCheckItem(wxID_ANY, "По X");
+    trackX = subMenu->AppendCheckItem(wxID_ANY, L("По X"));
     Bind(wxEVT_MENU, &MenuDisplay::OnTrack, this, trackX->GetId());
 //    subMenu->Check(trackX->GetId(), TheWindowCursors->chbTrackX->IsChecked());
 
-    trackY = subMenu->AppendCheckItem(wxID_ANY, "По Y");
+    trackY = subMenu->AppendCheckItem(wxID_ANY, L("По Y"));
     Bind(wxEVT_MENU, &MenuDisplay::OnTrack, this, trackY->GetId());
 //    subMenu->Check(trackY->GetId(), TheWindowCursors->chbTrackY->IsChecked());
 
-    trackMouse = subMenu->AppendCheckItem(wxID_ANY, "Указатель мыши");
+    trackMouse = subMenu->AppendCheckItem(wxID_ANY, L("Указатель мыши"));
     Bind(wxEVT_MENU, &MenuDisplay::OnTrack, this, trackMouse->GetId());
 //    subMenu->Check(trackMouse->GetId(), TheWindowCursors->chbTrackMouse->IsChecked());
 
-    AppendSubMenu(subMenu, "Отслеживать");
+    AppendSubMenu(subMenu, L("Отслеживать"));
 }
 
 
@@ -89,7 +89,7 @@ void MenuDisplay::AppendMenuFacade()
         subColors->AppendSeparator();
 //        APPEND_COLOR(L("Сбросить"), nullptr, nullptr);
 
-        subFacade->AppendSubMenu(subColors, "Цвета");
+        subFacade->AppendSubMenu(subColors, L("Цвета"));
     }
 
     {
@@ -107,7 +107,7 @@ void MenuDisplay::AppendMenuFacade()
         APPEND_SIZE("4");
         APPEND_SIZE("5");
 
-        subFacade->AppendSubMenu(subSize, "Размер точки");
+        subFacade->AppendSubMenu(subSize, L("Размер точки"));
 
         for (auto it = subSize->GetMenuItems().begin(); it != subSize->GetMenuItems().end(); ++it)
         {
@@ -124,7 +124,7 @@ void MenuDisplay::AppendMenuFacade()
         }
     }
 
-    AppendSubMenu(subFacade, "Внешний вид");
+    AppendSubMenu(subFacade, L("Внешний вид"));
 }
 
 

@@ -204,7 +204,7 @@ void PanelTests::OnEventLeftClickListItem(wxMouseEvent &event)
             switch (e.GetId())
             {
             case 1001:
-                wxMessageBox(wxString::Format("Действие 1 для элемента %d", index));
+                wxMessageBox(wxString::Format(L("Действие 1 для элемента %d"), index));
                 break;
             }
         });

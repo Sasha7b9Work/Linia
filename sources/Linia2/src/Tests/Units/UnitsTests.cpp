@@ -242,18 +242,18 @@ const Tests::TestGroup &UnitsTests::Group()
 {
     static const Tests::TestGroup group
     {
-        L("Юнит-тесты"),
+        wxT("Юнит-тесты"),
         {
-            { L("BeginWith"),                       UnitsTest_BeginWith },
-            { L("UIntFromString"),                  UnitsTest_UIntFromString },
-            { L("UInt64FromString"),                UnitsTest_UInt64FromString },
-            { L("UInt64FromHex"),                   UnitsTest_UInt64FromHex },
-            { L("GetWord/GetNumWords"),             UnitsTest_GetWordAndNumWords },
-            { L("BinToString"),                     UnitsTest_BinToString },
-            { L("StringToDouble"),                  UnitsTest_StringToDouble },
-            { L("SplitToWords (>1024)"),            UnitsTest_SplitToWordsLongLine },
-            { L("Buffer/RingBuffer"),               UnitsTest_BufferAndRingBuffer },
-            { L("Math::InRange/GF::ApproxEqual"),   UnitsTest_MathAndApproxEqual },
+            { wxT("BeginWith"),                       UnitsTest_BeginWith },
+            { wxT("UIntFromString"),                  UnitsTest_UIntFromString },
+            { wxT("UInt64FromString"),                UnitsTest_UInt64FromString },
+            { wxT("UInt64FromHex"),                   UnitsTest_UInt64FromHex },
+            { wxT("GetWord/GetNumWords"),             UnitsTest_GetWordAndNumWords },
+            { wxT("BinToString"),                     UnitsTest_BinToString },
+            { wxT("StringToDouble"),                  UnitsTest_StringToDouble },
+            { wxT("SplitToWords (>1024)"),            UnitsTest_SplitToWordsLongLine },
+            { wxT("Buffer/RingBuffer"),               UnitsTest_BufferAndRingBuffer },
+            { wxT("Math::InRange/GF::ApproxEqual"),   UnitsTest_MathAndApproxEqual },
         }
     };
 

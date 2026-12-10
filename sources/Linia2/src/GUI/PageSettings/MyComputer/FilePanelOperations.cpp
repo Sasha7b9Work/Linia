@@ -33,23 +33,23 @@ void FilePanelOperations::HandleCopyOperation(wxCommandEvent &)
 {
     if (!panel->HasSelectedFiles())
     {
-        panel->UpdateStatus("Не выбраны файлы или папки");
+        panel->UpdateStatus(L("Не выбраны файлы или папки"));
         return;
     }
 
     wxArrayString selectedFiles = panel->GetSelectedFiles();
-    wxLogDebug("Копирование: выбрано %d элементов", (int)selectedFiles.size());
+    wxLogDebug(L("Копирование: выбрано %d элементов"), (int)selectedFiles.size());
 
     for (const wxString &file : selectedFiles)
     {
         if (panel->GetSourceType() == FilePanel::SOURCE_FTP)
         {
-            wxLogDebug("  - %s (FTP файл/каталог)", file);
+            wxLogDebug(L("  - %s (FTP файл/каталог)"), file);
         }
         else
         {
             wxString fullPath = panel->GetCurrentPath() + wxFileName::GetPathSeparator() + file;
-            wxLogDebug("  - %s (директория: %d)", file, wxDirExists(fullPath));
+            wxLogDebug(L("  - %s (директория: %d)"), file, wxDirExists(fullPath));
         }
     }
 
@@ -67,7 +67,7 @@ void FilePanelOperations::HandleMoveOperation(wxCommandEvent &)
 {
     if (!panel->HasSelectedFiles())
     {
-        panel->UpdateStatus("Не выбраны файлы или папки");
+        panel->UpdateStatus(L("Не выбраны файлы или папки"));
         return;
     }
 
@@ -92,7 +92,7 @@ void FilePanelOperations::HandlePasteOperationToTarget(FilePanel *targetPanel)
     ClipboardManager::ClipboardData data = ClipboardManager::GetInstance().GetData();
     if (data.IsEmpty())
     {
-        panel->UpdateStatus("Буфер обмена пуст");
+        panel->UpdateStatus(L("Буфер обмена пуст"));
         return;
     }
 
@@ -148,7 +148,7 @@ void FilePanelOperations::HandlePasteOperationToTarget(FilePanel *targetPanel)
         }
         else
         {
-            panel->UpdateStatus("Ошибка при вставке: " + result.errorMessage);
+            panel->UpdateStatus(L("Ошибка при вставке: ") + result.errorMessage);
             panel->RefreshFileList();
             if (targetPanel && targetPanel != panel)
             {
@@ -168,19 +168,19 @@ void FilePanelOperations::HandlePasteOperationToTarget(FilePanel *targetPanel)
     wxString resultMessage;
     if (totalFilesCopied > 0 && totalDirsCopied > 0)
     {
-        resultMessage = wxString::Format("Скопировано: %d файлов и %d папок", totalFilesCopied, totalDirsCopied);
+        resultMessage = wxString::Format(L("Скопировано: %d файлов и %d папок"), totalFilesCopied, totalDirsCopied);
     }
     else if (totalFilesCopied > 0)
     {
-        resultMessage = wxString::Format("Скопировано файлов: %d", totalFilesCopied);
+        resultMessage = wxString::Format(L("Скопировано файлов: %d"), totalFilesCopied);
     }
     else if (totalDirsCopied > 0)
     {
-        resultMessage = wxString::Format("Скопировано папок: %d", totalDirsCopied);
+        resultMessage = wxString::Format(L("Скопировано папок: %d"), totalDirsCopied);
     }
     else
     {
-        resultMessage = "Нечего копировать";
+        resultMessage = L("Нечего копировать");
     }
 
     panel->UpdateStatus(resultMessage);
@@ -216,14 +216,14 @@ void FilePanelOperations::HandleFTPPasteOperation(const ClipboardManager::Clipbo
             FTPController *srcFTP = sourcePanel->GetFTPController();
             if (!srcFTP || !srcFTP->IsConnected())
             {
-                panel->UpdateStatus("Нет подключения к исходному FTP серверу");
+                panel->UpdateStatus(L("Нет подключения к исходному FTP серверу"));
                 continue;
             }
 
             wxString remotePath = filename;
             wxString localPath = destPath + wxFileName::GetPathSeparator() + filename;
 
-            panel->UpdateStatus(wxString::Format("Скачивание: %s...", filename));
+            panel->UpdateStatus(wxString::Format(L("Скачивание: %s..."), filename));
             success = srcFTP->DownloadFile(remotePath, localPath);
 
             if (success && data.isCut)
@@ -234,19 +234,19 @@ void FilePanelOperations::HandleFTPPasteOperation(const ClipboardManager::Clipbo
         else if (!fromFTP && toFTP)
         {
             // Local -> FTP
-            wxLogDebug("  Local->FTP копирование файла: %s", filename);
+            wxLogDebug(L("  Local->FTP копирование файла: %s"), filename);
 
             FTPController *destFTP = destPanel->GetFTPController();
             if (!destFTP)
             {
                 wxLogDebug("    destFTP is NULL!");
-                panel->UpdateStatus("Нет FTP контроллера на целевой панели");
+                panel->UpdateStatus(L("Нет FTP контроллера на целевой панели"));
                 continue;
             }
             if (!destFTP->IsConnected())
             {
                 wxLogDebug("    destFTP not connected!");
-                panel->UpdateStatus("Нет подключения к целевому FTP серверу");
+                panel->UpdateStatus(L("Нет подключения к целевому FTP серверу"));
                 continue;
             }
 
@@ -259,16 +259,16 @@ void FilePanelOperations::HandleFTPPasteOperation(const ClipboardManager::Clipbo
             if (!wxFileExists(localPath) && !wxDirExists(localPath))
             {
                 wxLogDebug("    File does not exist!");
-                panel->UpdateStatus(wxString::Format("Файл не найден: %s", localPath));
+                panel->UpdateStatus(wxString::Format(L("Файл не найден: %s"), localPath));
                 continue;
             }
 
-            panel->UpdateStatus(wxString::Format("Загрузка: %s...", filename));
+            panel->UpdateStatus(wxString::Format(L("Загрузка: %s..."), filename));
 
             if (wxDirExists(localPath))
             {
                 wxLogDebug("    Is directory - skipping");
-                panel->UpdateStatus(wxString::Format("Пропуск директории: %s (пока не поддерживается)", filename));
+                panel->UpdateStatus(wxString::Format(L("Пропуск директории: %s (пока не поддерживается)"), filename));
                 continue;
             }
 
@@ -279,7 +279,7 @@ void FilePanelOperations::HandleFTPPasteOperation(const ClipboardManager::Clipbo
             if (!success)
             {
                 wxLogDebug("    Upload failed: %s", destFTP->GetLastError());
-                panel->UpdateStatus(wxString::Format("Ошибка загрузки: %s", destFTP->GetLastError()));
+                panel->UpdateStatus(wxString::Format(L("Ошибка загрузки: %s"), destFTP->GetLastError()));
             }
 
             if (success && data.isCut)
@@ -302,7 +302,7 @@ void FilePanelOperations::HandleFTPPasteOperation(const ClipboardManager::Clipbo
                 wxString remoteSrc = filename;
                 wxString remoteDest = filename;
 
-                panel->UpdateStatus(wxString::Format("Копирование через временный файл: %s...", filename));
+                panel->UpdateStatus(wxString::Format(L("Копирование через временный файл: %s..."), filename));
 
                 if (srcFTP->DownloadFile(remoteSrc, tempFile))
                 {
@@ -329,7 +329,7 @@ void FilePanelOperations::HandleFTPPasteOperation(const ClipboardManager::Clipbo
         }
         else
         {
-            panel->UpdateStatus(wxString::Format("Ошибка при обработке: %s", filename));
+            panel->UpdateStatus(wxString::Format(L("Ошибка при обработке: %s"), filename));
         }
     }
 
@@ -338,7 +338,7 @@ void FilePanelOperations::HandleFTPPasteOperation(const ClipboardManager::Clipbo
         ClipboardManager::GetInstance().Clear();
     }
 
-    wxString resultMessage = wxString::Format("%s %d файлов", wxString(data.isCut ? "Перемещено" : "Скопировано"), totalFiles);
+    wxString resultMessage = wxString::Format(L("%s %d файлов"), wxString(data.isCut ? L("Перемещено") : L("Скопировано")), totalFiles);
     panel->UpdateStatus(resultMessage);
 
     wxLogDebug("HandleFTPPasteOperation completed: totalFiles=%d, destPanel=%p, this=%p", totalFiles, destPanel, panel);
@@ -370,7 +370,7 @@ void FilePanelOperations::HandleDeleteOperation(wxCommandEvent &)
 {
     if (!panel->HasSelectedFiles())
     {
-        panel->UpdateStatus("Не выбраны файлы или папки");
+        panel->UpdateStatus(L("Не выбраны файлы или папки"));
         return;
     }
 
@@ -405,18 +405,18 @@ void FilePanelOperations::HandleDeleteOperation(wxCommandEvent &)
     wxString message;
     if (fileCount > 0 && dirCount > 0)
     {
-        message = wxString::Format("Удалить %d файлов и %d папок?", fileCount, dirCount);
+        message = wxString::Format(L("Удалить %d файлов и %d папок?"), fileCount, dirCount);
     }
     else if (fileCount > 0)
     {
-        message = wxString::Format("Удалить %d файлов?", fileCount);
+        message = wxString::Format(L("Удалить %d файлов?"), fileCount);
     }
     else
     {
-        message = wxString::Format("Удалить %d папок?", dirCount);
+        message = wxString::Format(L("Удалить %d папок?"), dirCount);
     }
 
-    if (wxMessageBox(message, "Подтверждение удаления", wxYES_NO | wxICON_QUESTION, panel) != wxYES)
+    if (wxMessageBox(message, L("Подтверждение удаления"), wxYES_NO | wxICON_QUESTION, panel) != wxYES)
     {
         return;
     }
@@ -427,7 +427,7 @@ void FilePanelOperations::HandleDeleteOperation(wxCommandEvent &)
         FTPController *ftpCtrl = panel->GetFTPController();
         if (!ftpCtrl || !ftpCtrl->IsConnected())
         {
-            panel->UpdateStatus("Нет подключения к FTP");
+            panel->UpdateStatus(L("Нет подключения к FTP"));
             return;
         }
 
@@ -456,11 +456,11 @@ void FilePanelOperations::HandleDeleteOperation(wxCommandEvent &)
             }
             else
             {
-                panel->UpdateStatus(wxString::Format("Ошибка удаления: %s - %s", filename, ftpCtrl->GetLastError()));
+                panel->UpdateStatus(wxString::Format(L("Ошибка удаления: %s - %s"), filename, ftpCtrl->GetLastError()));
             }
         }
 
-        panel->UpdateStatus(wxString::Format("Удалено элементов: %d", totalDeleted));
+        panel->UpdateStatus(wxString::Format(L("Удалено элементов: %d"), totalDeleted));
         panel->RefreshFileList();
         return;
     }
@@ -477,7 +477,7 @@ void FilePanelOperations::HandleDeleteOperation(wxCommandEvent &)
 
         wxString fullPath = panel->GetCurrentPath() + wxFileName::GetPathSeparator() + filename;
 
-        wxLogDebug("Удаление: %s", fullPath);
+        wxLogDebug(L("Удаление: %s"), fullPath);
 
         if (wxDirExists(fullPath))
         {
@@ -489,7 +489,7 @@ void FilePanelOperations::HandleDeleteOperation(wxCommandEvent &)
             }
             else
             {
-                panel->UpdateStatus("Ошибка удаления директории: " + result.errorMessage);
+                panel->UpdateStatus(L("Ошибка удаления директории: ") + result.errorMessage);
                 panel->RefreshFileList();
                 return;
             }
@@ -502,7 +502,7 @@ void FilePanelOperations::HandleDeleteOperation(wxCommandEvent &)
             }
             else
             {
-                panel->UpdateStatus("Не удалось удалить файл: " + filename);
+                panel->UpdateStatus(L("Не удалось удалить файл: ") + filename);
                 panel->RefreshFileList();
                 return;
             }
@@ -514,19 +514,19 @@ void FilePanelOperations::HandleDeleteOperation(wxCommandEvent &)
     wxString resultMessage;
     if (totalFilesDeleted > 0 && totalDirsDeleted > 0)
     {
-        resultMessage = wxString::Format("Удалено: %d файлов и %d папок", totalFilesDeleted, totalDirsDeleted);
+        resultMessage = wxString::Format(L("Удалено: %d файлов и %d папок"), totalFilesDeleted, totalDirsDeleted);
     }
     else if (totalFilesDeleted > 0)
     {
-        resultMessage = wxString::Format("Удалено файлов: %d", totalFilesDeleted);
+        resultMessage = wxString::Format(L("Удалено файлов: %d"), totalFilesDeleted);
     }
     else if (totalDirsDeleted > 0)
     {
-        resultMessage = wxString::Format("Удалено папок: %d", totalDirsDeleted);
+        resultMessage = wxString::Format(L("Удалено папок: %d"), totalDirsDeleted);
     }
     else
     {
-        resultMessage = "Ничего не удалено";
+        resultMessage = L("Ничего не удалено");
     }
 
     panel->UpdateStatus(resultMessage);
@@ -535,7 +535,7 @@ void FilePanelOperations::HandleDeleteOperation(wxCommandEvent &)
 
 void FilePanelOperations::HandleCreateFolder(wxCommandEvent &)
 {
-    wxString folderName = wxGetTextFromUser("Введите имя папки:","Создание папки", "Новая папка", panel);
+    wxString folderName = wxGetTextFromUser(L("Введите имя папки:"),L("Создание папки"), L("Новая папка"), panel);
 
     if (folderName.IsEmpty())
     {
@@ -548,18 +548,18 @@ void FilePanelOperations::HandleCreateFolder(wxCommandEvent &)
         FTPController *ftpCtrl = panel->GetFTPController();
         if (!ftpCtrl || !ftpCtrl->IsConnected())
         {
-            panel->UpdateStatus("Нет подключения к FTP");
+            panel->UpdateStatus(L("Нет подключения к FTP"));
             return;
         }
 
         if (ftpCtrl->MakeDirectory(folderName))
         {
-            panel->UpdateStatus("Папка создана: " + folderName);
+            panel->UpdateStatus(L("Папка создана: ") + folderName);
             panel->RefreshFileList();
         }
         else
         {
-            panel->UpdateStatus("Ошибка создания папки: " + ftpCtrl->GetLastError());
+            panel->UpdateStatus(L("Ошибка создания папки: ") + ftpCtrl->GetLastError());
         }
         return;
     }
@@ -575,26 +575,26 @@ void FilePanelOperations::HandleCreateFolder(wxCommandEvent &)
         FileOperation operation(OperationType::CREATE_FOLDER, files, panel->GetCurrentPath());
         UndoManager::GetInstance().AddOperation(operation);
 
-        panel->UpdateStatus("Папка создана: " + folderName);
+        panel->UpdateStatus(L("Папка создана: ") + folderName);
         panel->RefreshFileList();
     }
     else
     {
-        panel->UpdateStatus("Ошибка создания папки: " + result.errorMessage);
+        panel->UpdateStatus(L("Ошибка создания папки: ") + result.errorMessage);
     }
 }
 
 void FilePanelOperations::HandleRefresh(wxCommandEvent &)
 {
     panel->RefreshFileList();
-    panel->UpdateStatus("Список обновлен");
+    panel->UpdateStatus(L("Список обновлен"));
 }
 
 void FilePanelOperations::HandleUndo()
 {
     if (!UndoManager::GetInstance().CanUndo())
     {
-        panel->UpdateStatus("Нечего отменять");
+        panel->UpdateStatus(L("Нечего отменять"));
         return;
     }
 
@@ -622,17 +622,17 @@ void FilePanelOperations::HandleUndo()
 
             if (op.type == OperationType::MOVE)
             {
-                panel->UpdateStatus("Отмена перемещения (частично реализовано)");
+                panel->UpdateStatus(L("Отмена перемещения (частично реализовано)"));
             }
             else
             {
-                panel->UpdateStatus("Копирование отменено");
+                panel->UpdateStatus(L("Копирование отменено"));
             }
             break;
         }
         case OperationType::_DELETE:
         {
-            panel->UpdateStatus("Отмена удаления не поддерживается");
+            panel->UpdateStatus(L("Отмена удаления не поддерживается"));
             break;
         }
         case OperationType::CREATE_FOLDER:
@@ -645,7 +645,7 @@ void FilePanelOperations::HandleUndo()
                     wxRmdir(fullPath);
                 }
             }
-            panel->UpdateStatus("Создание папки отменено");
+            panel->UpdateStatus(L("Создание папки отменено"));
             break;
         }
         }
@@ -654,7 +654,7 @@ void FilePanelOperations::HandleUndo()
     }
     catch (const std::exception &e)
     {
-        panel->UpdateStatus(wxString::Format("Ошибка отмены: %s", wxString(e.what())));
+        panel->UpdateStatus(wxString::Format(L("Ошибка отмены: %s"), wxString(e.what())));
     }
 }
 
@@ -662,7 +662,7 @@ void FilePanelOperations::HandleRedo()
 {
     if (!UndoManager::GetInstance().CanRedo())
     {
-        panel->UpdateStatus("Нечего повторять");
+        panel->UpdateStatus(L("Нечего повторять"));
         return;
     }
 
@@ -687,7 +687,7 @@ void FilePanelOperations::HandleRedo()
                     FileOperations::CopyFile(srcPath, dstPath, true);
                 }
             }
-            panel->UpdateStatus("Повтор: копирование выполнено");
+            panel->UpdateStatus(L("Повтор: копирование выполнено"));
             break;
         }
         case OperationType::MOVE:
@@ -705,7 +705,7 @@ void FilePanelOperations::HandleRedo()
                     wxRenameFile(srcPath, dstPath, true);
                 }
             }
-            panel->UpdateStatus("Повтор: перемещение выполнено");
+            panel->UpdateStatus(L("Повтор: перемещение выполнено"));
             break;
         }
         case OperationType::CREATE_FOLDER:
@@ -718,12 +718,12 @@ void FilePanelOperations::HandleRedo()
                     wxMkdir(fullPath);
                 }
             }
-            panel->UpdateStatus("Повтор: папка создана");
+            panel->UpdateStatus(L("Повтор: папка создана"));
             break;
         }
         case OperationType::_DELETE:
         {
-            panel->UpdateStatus("Повтор удаления не поддерживается (необратимая операция)");
+            panel->UpdateStatus(L("Повтор удаления не поддерживается (необратимая операция)"));
             break;
         }
         }
@@ -732,6 +732,6 @@ void FilePanelOperations::HandleRedo()
     }
     catch (const std::exception &e)
     {
-        panel->UpdateStatus(wxString::Format("Ошибка повтора: %s", wxString(e.what())));
+        panel->UpdateStatus(wxString::Format(L("Ошибка повтора: %s"), wxString(e.what())));
     }
 }
