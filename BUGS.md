@@ -11,24 +11,6 @@
 
 ## Существенные (6-8/10)
 
-### 5. 🔴 `Utils/StringUtils.cpp:110-116` — `SplitToWords` копирует строку в стековый буфер без контроля длины (7/10)
-
-```cpp
-void SU::SplitToWords(const wxString &str, Words &words, pchar delimiters)
-{
-    words.Clear();
-
-    char buf[1024];
-
-    std::strcpy(buf, str.c_str());
-```
-
-Длина `str` не проверяется: строка длиннее 1023 байт переполняет стек. Вызывается, в частности, из `Settings/FileJSON.cpp:104` (`GetVector3`) со значением из внешнего JSON-файла, то есть переполнение достижимо через содержимое файла.
-
-**Исправление:** ограничить копию (`wxStrncat`/`std::strncpy` с `sizeof(buf) - 1` и явным терминатором) либо использовать `wxStringTokenizer` без промежуточного `char`-буфера.
-
----
-
 ### 6. 🔴 `Utils/Log.cpp:139,158,177,211`, `Windows/ConsoleRS232.cpp:81` — динамические данные передаются как строка формата (6/10)
 
 ```cpp

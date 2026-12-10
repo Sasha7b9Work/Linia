@@ -106,3 +106,29 @@ void ComPort::WaitWord(int num_word, pchar word)
 
 **Проверка:** сборка Debug и Release под Windows — успешно, ошибок нет.
 
+## 5. ✅ `Utils/StringUtils.cpp:110-116` — `SplitToWords` копирует строку в стековый буфер без контроля длины (было 7/10)
+
+Исправлено: 10.12.2026
+
+```cpp
+void SU::SplitToWords(const wxString &str, Words &words, pchar delimiters)
+{
+    words.Clear();
+
+    wxArrayString tokens = wxStringTokenize(str, delimiters);
+
+    for (const wxString &token : tokens)
+    {
+        words.Push(token.ToUTF8().data());
+    }
+}
+```
+
+**Файлы:** `Utils/StringUtils.cpp:110-121` (`SplitToWords`).
+
+**Причина:** строка копировалась в стековый `char buf[1024]` через `std::strcpy` без проверки длины: строка длиннее 1023 байт переполняла стек. Функция вызывается, в частности, из `Settings/FileJSON.cpp:104` (`GetVector3`) со значением из внешнего JSON-файла, то есть переполнение достижимо через содержимое файла.
+
+**Исправление:** промежуточный буфер убран; разбор выполняется через `wxStringTokenize` (те же делимитеры и семантика `strtok`), результат перекладывается в `Words`. Тот же механизм уже используется в конструкторе `Words`. Строка любой длины обрабатывается без выделения буфера фиксированного размера на стеке.
+
+**Проверка:** сборка Debug и Release под Windows — успешно, ошибок нет. Первая попытка с `token.c_str()` не собралась (`wxCStrData` не конвертируется в `std::string`) — использован `ToUTF8().data()`, как в `Words::At`.
+

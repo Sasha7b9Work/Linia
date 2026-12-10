@@ -111,16 +111,11 @@ void SU::SplitToWords(const wxString &str, Words &words, pchar delimiters)
 {
     words.Clear();
 
-    char buf[1024];
+    wxArrayString tokens = wxStringTokenize(str, delimiters);
 
-    std::strcpy(buf, str.c_str());
-
-    char *token = std::strtok(buf, delimiters);
-
-    while (token != nullptr)
+    for (const wxString &token : tokens)
     {
-        words.Push(token);
-        token = std::strtok(nullptr, delimiters);
+        words.Push(token.ToUTF8().data());
     }
 }
 
