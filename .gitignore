@@ -2,6 +2,8 @@
 archive.zip
 claude_build.log
 
+temp/
+
 old/*
 sources/generated/*
 sources/installer/win/files/*
