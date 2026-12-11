@@ -8,6 +8,8 @@
 #include "Utils/GlobalFunctions.h"
 #include <cstring>
 #include <limits>
+#include <string>
+#include <vector>
 
 
 namespace
@@ -235,6 +237,251 @@ namespace
 
         return true;
     }
+
+
+    bool UnitsTest_Consist()
+    {
+        if (SU::Consist("Hello, world", "world") == nullptr)                    return false;
+        if (std::strcmp(SU::Consist("Hello, world", "world"), "world") != 0)    return false;
+        if (SU::Consist("abc", "abcd") != nullptr)                              return false;
+        if (std::strcmp(SU::Consist("abc", "b"), "bc") != 0)                    return false;
+        if (std::strcmp(SU::Consist("abc", ""), "abc") != 0)                    return false;
+
+        return true;
+    }
+
+
+    bool UnitsTest_LeaveTheLastOnes()
+    {
+        if (SU::LeaveTheLastOnes("abcdef", 3) != wxT("def"))    return false;
+        if (SU::LeaveTheLastOnes("abcdef", 6) != wxT("abcdef")) return false;
+        if (SU::LeaveTheLastOnes("ab", 4) != wxT("  ab"))       return false;
+        if (SU::LeaveTheLastOnes("abcd", 0) != wxT(""))         return false;
+
+        return true;
+    }
+
+
+    bool UnitsTest_ReplaceVoltageUnitsToRU()
+    {
+        if (SU::ReplaceVoltageUnitsToRU(wxT("1 pV")) != wxT("1 пВ"))    return false;
+        if (SU::ReplaceVoltageUnitsToRU(wxT("2 nV")) != wxT("2 нВ"))    return false;
+        if (SU::ReplaceVoltageUnitsToRU(wxT("3 uV")) != wxT("3 мкВ"))   return false;
+        if (SU::ReplaceVoltageUnitsToRU(wxT("4 mV")) != wxT("4 мВ"))    return false;
+        if (SU::ReplaceVoltageUnitsToRU(wxT("5 kV")) != wxT("5 кВ"))    return false;
+        if (SU::ReplaceVoltageUnitsToRU(wxT("6 V")) != wxT("6 В"))      return false;
+        if (SU::ReplaceVoltageUnitsToRU(wxT("7 X")) != wxT("7 X"))      return false;
+
+        return true;
+    }
+
+
+    bool UnitsTest_ReplaceCurrentUnitsToRU()
+    {
+        if (SU::ReplaceCurrentUnitsToRU(wxT("1 pA")) != wxT("1 пА"))    return false;
+        if (SU::ReplaceCurrentUnitsToRU(wxT("2 nA")) != wxT("2 нА"))    return false;
+        if (SU::ReplaceCurrentUnitsToRU(wxT("3 uA")) != wxT("3 мкА"))   return false;
+        if (SU::ReplaceCurrentUnitsToRU(wxT("4 mA")) != wxT("4 мА"))    return false;
+        if (SU::ReplaceCurrentUnitsToRU(wxT("5 A")) != wxT("5 А"))      return false;
+        if (SU::ReplaceCurrentUnitsToRU(wxT("6 X")) != wxT("6 X"))      return false;
+
+        return true;
+    }
+
+
+    bool UnitsTest_SplitToParameters()
+    {
+        Parameters parameters;
+
+        SU::SplitToParameters("a=1\nb=2\njustword\nc=abc=def", parameters);
+
+        if (parameters.parameters.size() != 3)                  return false;
+        if (parameters.Find("a") != std::string("1"))           return false;
+        if (parameters.Find("b") != std::string("2"))           return false;
+        if (parameters.Find("c") != std::string("abc=def"))     return false;
+        if (!parameters.Find("missing").empty())                return false;
+        if (parameters.FindInt("a") != 1)                       return false;
+        if (parameters.FindInt("missing") != -1)                return false;
+        if (parameters.FindInt("c") != 0)                       return false;
+
+        SU::SplitToParameters("x=10;y=20", parameters, ";");
+
+        if (parameters.parameters.size() != 2)  return false;
+        if (parameters.FindInt("x") != 10)      return false;
+        if (parameters.FindInt("y") != 20)      return false;
+
+        return true;
+    }
+
+
+    bool UnitsTest_WordsAccess()
+    {
+        Words words(wxT("one two three"));
+
+        if (words.Size() != 3)                  return false;
+        if (words.GetArrayElementCount() != 3)  return false;
+        if (words.First() != wxT("one"))        return false;
+        if (words.Last() != wxT("three"))       return false;
+        if (!words.Consist(wxT("two")))         return false;
+        if (words.Consist(wxT("four")))         return false;
+        if (words.At(0) != std::string("one"))  return false;
+        if (words[2] != wxT("three"))           return false;
+        if (!words.At(3).empty())               return false;
+
+        Words empty(wxT(""));
+
+        if (empty.Size() != 0)                  return false;
+        if (empty.GetArrayElementCount() != 0)  return false;
+        if (!empty.First().empty())             return false;
+        if (empty.Consist(wxT("one")))          return false;
+
+        return true;
+    }
+
+
+    bool UnitsTest_StringEdit()
+    {
+        String text;
+
+        if (text.Size() != 0)           return false;
+        if (!(text == ""))              return false;
+
+        text.Append("abc");
+
+        if (!(text == "abc"))           return false;
+        if (text.Size() != 3)           return false;
+
+        text.Append("");
+        text.Append("", 3);
+
+        if (!(text == "abc"))           return false;
+
+        text.Append(",def");
+        text.Append("XYZ", 2);
+        text.Append('!');
+
+        if (!(text == "abc,defXY!"))    return false;
+
+        text.RemoveFromEnd();
+
+        if (!(text == "abc,defXY"))     return false;
+
+        text.RemoveFromBegin(4);
+
+        if (!(text == "defXY"))         return false;
+        if (text.Size() != 5)           return false;
+
+        text.RemoveFromBegin(text.Size());
+
+        if (text.Size() != 0)           return false;
+        if (!(text == ""))              return false;
+
+        String original("hello");
+        String copy(original);
+
+        if (!(copy == "hello"))         return false;
+
+        copy[0] = 'H';
+
+        if (!(copy == "Hello"))         return false;
+        if (!(original == "hello"))     return false;
+
+        return true;
+    }
+
+
+    bool UnitsTest_StringWords()
+    {
+        String text("one two three");
+
+        if (!(text.GetWord(1, " ") == "one"))       return false;
+        if (!(text.GetWord(3, " ") == "three"))     return false;
+        if (!(text.GetWord(4, " ") == ""))          return false;
+        if (!(text.GetLastWord(" ") == "three"))    return false;
+        if (!text.BeginWith("one"))                 return false;
+        if (text.BeginWith("two"))                  return false;
+
+        text.ToUpper();
+
+        if (!(text == "ONE TWO THREE"))             return false;
+        if (!text.BeginWith("ONE"))                 return false;
+        if (text.BeginWith("one"))                  return false;
+        if (!(text != "ONE"))                       return false;
+        if (text[0] != 'O')                         return false;
+
+        return true;
+    }
+
+
+    bool UnitsTest_MathIntersections()
+    {
+        std::vector<wxPoint> points = { wxPoint(0, 0), wxPoint(10, 10) };
+
+        auto result = Math::GetIntersectionX(points, 5);
+
+        if (!result.second)                     return false;
+        if (result.first != wxPoint(5, 5))      return false;
+
+        result = Math::GetIntersectionX(points, 0);
+
+        if (!result.second)                     return false;
+        if (result.first != wxPoint(0, 0))      return false;
+
+        result = Math::GetIntersectionX(points, 15);
+
+        if (result.second)                      return false;
+        if (result.first != wxPoint(15, 10))    return false;
+
+        std::vector<wxPoint> vertical = { wxPoint(5, 0), wxPoint(5, 10) };
+
+        result = Math::GetIntersectionX(vertical, 5);
+
+        if (!result.second)                     return false;
+        if (result.first != wxPoint(5, 0))      return false;
+
+        result = Math::GetIntersectionY(points, 5);
+
+        if (!result.second)                     return false;
+        if (result.first != wxPoint(5, 5))      return false;
+
+        result = Math::GetIntersectionY(points, 15);
+
+        if (result.second)                      return false;
+        if (result.first != wxPoint(0, 15))     return false;
+
+        std::vector<wxPoint> empty;
+
+        result = Math::GetIntersectionX(empty, 3);
+
+        if (result.second)                      return false;
+        if (result.first != wxPoint(0, 3))      return false;
+
+        result = Math::GetIntersectionY(empty, 4);
+
+        if (result.second)                      return false;
+        if (result.first != wxPoint(0, 4))      return false;
+
+        return true;
+    }
+
+
+    bool UnitsTest_CalculateCRC32()
+    {
+        const char check[] = "123456789";
+
+        if (GF::CalculateCRC32(check, (int)std::strlen(check)) != 0x2DFD2D88u)     return false;
+        if (GF::CalculateCRC32("", 0) != 0u)                                        return false;
+
+        const char hello[] = "Hello, world";
+
+        if (GF::CalculateCRC32(hello, (int)std::strlen(hello)) != 0x9C4F6FADu)     return false;
+
+        const char abc[] = "ABC";
+
+        if (GF::CalculateCRC32(abc, (int)std::strlen(abc)) != 0x5CC2DA5Au)         return false;
+
+        return true;
+    }
 }
 
 
@@ -254,6 +501,16 @@ const Tests::TestGroup &UnitsTests::Group()
             { wxT("SplitToWords (>1024)"),            UnitsTest_SplitToWordsLongLine },
             { wxT("Buffer/RingBuffer"),               UnitsTest_BufferAndRingBuffer },
             { wxT("Math::InRange/GF::ApproxEqual"),   UnitsTest_MathAndApproxEqual },
+            { wxT("Consist"),                         UnitsTest_Consist },
+            { wxT("LeaveTheLastOnes"),                UnitsTest_LeaveTheLastOnes },
+            { wxT("ReplaceVoltageUnitsToRU"),         UnitsTest_ReplaceVoltageUnitsToRU },
+            { wxT("ReplaceCurrentUnitsToRU"),         UnitsTest_ReplaceCurrentUnitsToRU },
+            { wxT("SplitToParameters"),               UnitsTest_SplitToParameters },
+            { wxT("Words::First/Last/Consist"),       UnitsTest_WordsAccess },
+            { wxT("String: правка"),                  UnitsTest_StringEdit },
+            { wxT("String: слова/регистр"),           UnitsTest_StringWords },
+            { wxT("Math::GetIntersectionX/Y"),        UnitsTest_MathIntersections },
+            { wxT("GF::CalculateCRC32"),              UnitsTest_CalculateCRC32 },
         }
     };
 
