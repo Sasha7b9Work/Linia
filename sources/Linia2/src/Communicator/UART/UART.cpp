@@ -213,7 +213,7 @@ bool UART::SendBuffer(const void *_buffer, int size)
             // Порт занят - ждём, когда освободится место в буфере передачи
             fd_set write_fds;
             FD_ZERO(&write_fds);
-            FD_SET(fd, &write_fds);
+            FD_SET((size_t)fd, &write_fds);
 
             struct timeval timeout;
             timeout.tv_sec = 1;

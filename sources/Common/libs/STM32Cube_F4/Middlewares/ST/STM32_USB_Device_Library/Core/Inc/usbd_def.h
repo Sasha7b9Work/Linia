@@ -21,7 +21,7 @@
 #define __USBD_DEF_H
 
 #ifdef WIN32
-    #define __STATIC_INLINE
+    #define __STATIC_INLINE static __inline
 #endif
 
 #if defined(__ARMCC_VERSION) && (__ARMCC_VERSION >= 6010050)

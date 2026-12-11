@@ -1,3 +1,4 @@
+*.obj
 *~*
 archive.zip
 claude_build.log

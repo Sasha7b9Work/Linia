@@ -29,6 +29,7 @@ if(WIN32)
         /wd4625    # copy constructor was implicitly defined as deleted
         /wd4623    # default constructor was implicitly defined as deleted
         /wd4626    # assignment operator was implicitly defined as deleted
+        /wd4710    # function xxx not inlined
         /wd4711    # function xxx selected for automatic inline expansion
         /wd4820    # 'N' bytes padding added after data member
         /wd4865    # '<unnamed-enum-XXX>': the underlying type will change from 'int' to '__int64' when '/Zc:enumTypes' is specified on the command line
