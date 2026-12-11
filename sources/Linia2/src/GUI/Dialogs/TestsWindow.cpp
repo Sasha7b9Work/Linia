@@ -4,7 +4,9 @@
 #include "GUI/Controls/Sizers.h"
 #include "Tests/TestFramework.h"
 #pragma warning(push, 0)
-    #include <wx/checklst.h>
+    #include <wx/checkbox.h>
+    #include <wx/collpane.h>
+    #include <wx/scrolwin.h>
     #include <wx/textctrl.h>
     #include <wx/window.h>
 #pragma warning(pop)
@@ -53,9 +55,11 @@ void TestsWindow::CreateControls()
     {
         StaticBoxSizer *sizer_groups = new StaticBoxSizer(wxVERTICAL, this, L("Группы тестов"));
 
-        list_groups = new wxCheckListBox(this, wxID_ANY);
+        scroll_groups = new wxScrolledWindow(this, wxID_ANY);
 
-        sizer_groups->Add(list_groups, 1, wxEXPAND | wxALL, 5);
+        scroll_groups->SetScrollRate(0, 10);
+
+        sizer_groups->Add(scroll_groups, 1, wxEXPAND | wxALL, 5);
 
         sizer_main->Add(sizer_groups, 2, wxEXPAND | wxALL, 10);
     }
@@ -95,16 +99,92 @@ void TestsWindow::CreateControls()
 
 void TestsWindow::FillGroups()
 {
-    list_groups->Clear();
+    wxBoxSizer *sizer_panes = new wxBoxSizer(wxVERTICAL);
 
     const std::vector<const Tests::TestGroup *> &groups = Tests::AllGroups();
 
+    groups_controls.clear();
+
+    groups_controls.resize(groups.size());
+
     for (size_t i = 0; i < groups.size(); i++)
     {
-        list_groups->Append(groups[i]->name);
+        const Tests::TestGroup *group = groups[i];
 
-        list_groups->Check((uint)i, true);
+        wxCollapsiblePane *pane = new wxCollapsiblePane(scroll_groups, wxID_ANY, group->name,
+            wxDefaultPosition, wxDefaultSize, wxCP_NO_TLW_RESIZE);
+
+        pane->Bind(wxEVT_COLLAPSIBLEPANE_CHANGED, [this](wxCollapsiblePaneEvent &)
+            {
+                scroll_groups->FitInside();
+
+                Layout();
+            });
+
+        wxWindow *pane_window = pane->GetPane();
+
+        wxBoxSizer *sizer_tests = new wxBoxSizer(wxVERTICAL);
+
+        GroupControls &controls = groups_controls[i];
+
+        controls.all = new wxCheckBox(pane_window, wxID_ANY, L("Выбрать все проверки"));
+
+        controls.all->SetValue(true);
+
+        controls.all->Bind(wxEVT_CHECKBOX, [this, i](wxCommandEvent &)
+            {
+                GroupControls &group_controls = groups_controls[i];
+
+                for (wxCheckBox *check : group_controls.tests)
+                {
+                    check->SetValue(group_controls.all->GetValue());
+                }
+            });
+
+        sizer_tests->Add(controls.all, 0, wxALL, 4);
+
+        controls.tests.reserve(group->tests.size());
+
+        for (const Tests::TestCase &test : group->tests)
+        {
+            wxCheckBox *check = new wxCheckBox(pane_window, wxID_ANY, test.name);
+
+            check->SetValue(true);
+
+            check->Bind(wxEVT_CHECKBOX, [this, i](wxCommandEvent &)
+                {
+                    GroupControls &group_controls = groups_controls[i];
+
+                    bool all_checked = true;
+
+                    for (wxCheckBox *test_check : group_controls.tests)
+                    {
+                        if (!test_check->GetValue())
+                        {
+                            all_checked = false;
+
+                            break;
+                        }
+                    }
+
+                    group_controls.all->SetValue(all_checked);
+                });
+
+            controls.tests.push_back(check);
+
+            sizer_tests->Add(check, 0, wxLEFT | wxRIGHT | wxBOTTOM, 4);
+        }
+
+        pane_window->SetSizer(sizer_tests);
+
+        sizer_tests->SetSizeHints(pane_window);
+
+        sizer_panes->Add(pane, 0, wxEXPAND | wxALL, 2);
     }
+
+    scroll_groups->SetSizer(sizer_panes);
+
+    scroll_groups->FitInside();
 }
 
 
@@ -116,43 +196,53 @@ void TestsWindow::OnEventButtonRun(wxCommandEvent &)
 
     int total = 0;
     int failed = 0;
-    bool any_group = false;
 
     for (size_t i = 0; i < groups.size(); i++)
     {
-        if (!list_groups->IsChecked((uint)i))
-        {
-            continue;
-        }
-
-        any_group = true;
-
         const Tests::TestGroup &group = *groups[i];
 
-        text_results->AppendText(wxString::Format(L("Группа: %s\n"), group.name.wc_str()));
+        const GroupControls &controls = groups_controls[i];
 
-        for (const Tests::TestResult &result : Tests::RunGroup(group))
+        bool group_printed = false;
+
+        for (size_t j = 0; j < group.tests.size(); j++)
         {
+            if (!controls.tests[j]->GetValue())
+            {
+                continue;
+            }
+
+            if (!group_printed)
+            {
+                text_results->AppendText(wxString::Format(L("Группа: %s\n"), group.name.wc_str()));
+
+                group_printed = true;
+            }
+
+            const Tests::TestCase &test = group.tests[j];
+
+            const bool passed = test.function ? test.function() : false;
+
             total++;
 
-            if (result.passed)
+            if (passed)
             {
-                text_results->AppendText(wxString::Format(L("OK — %s\n"), result.name.wc_str()));
+                text_results->AppendText(wxString::Format(L("OK — %s\n"), test.name.wc_str()));
             }
             else
             {
                 failed++;
 
-                text_results->AppendText(wxString::Format(L("ОШИБКА — %s\n"), result.name.wc_str()));
+                text_results->AppendText(wxString::Format(L("ОШИБКА — %s\n"), test.name.wc_str()));
 
-                LOG_ERROR("Тест не пройден: %s", result.name.ToUTF8().data());
+                LOG_ERROR("Тест не пройден: %s", test.name.ToUTF8().data());
             }
         }
     }
 
-    if (!any_group)
+    if (!total)
     {
-        text_results->AppendText(L("Группы не выбраны.\n"));
+        text_results->AppendText(L("Проверки не выбраны.\n"));
 
         return;
     }
