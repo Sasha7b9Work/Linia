@@ -223,3 +223,27 @@ return true;
 
 **Проверка:** сборка Debug и Release под Windows — успешно, ошибок нет (файл `UART.cpp` компилируется в обеих конфигурациях).
 
+## 18. ✅ `Windows/ConsoleRS232.cpp:142-150` — обращение к `wxTextCtrl` из рабочего потока (было 6/10)
+
+Исправлено: 11.12.2026
+
+```cpp
+void ConsoleRS232::AddLine(const wxString &str)
+{
+    // AddLine вызывается и из потока чтения UART, а wxTextCtrl можно изменять только в GUI-потоке
+    CallAfter([this, str]()
+        {
+            text->WriteText(str);
+            text->WriteText(L("\n"));
+        });
+}
+```
+
+**Файлы:** `Windows/ConsoleRS232.cpp:142-150` (`AddLine`), `Windows/ConsoleRS232.h` (удалены неиспользуемые `<mutex>` и поле `mutex`; добавлен `TextForTests()`), `Utils/Log.cpp:14` и `Application.cpp:23` (добавлен явный `#include <mutex>`), `Tests/GUI/GUITests.cpp` (тест `GUITest_AddLineFromThread`, группа «Тесты GUI»), `Tests/TestFramework.cpp`, `CMakeLists.txt`.
+
+**Причина:** `AddLine` вызывается из потока чтения UART: `Communicator/UART/UART.cpp:114` создаёт `pthread`, `:369`/`:378` логируют ошибки `read`/`select`, `Log::Error` (`Utils/Log.cpp:142`) вызывает `ConsoleRS232::self->AddLine(...)`. Контролы wxWidgets можно изменять только в GUI-потоке; мьютекс сериализовал вызовы между потоками, но не переносил их в главный поток — возможны assert, порча внутренних структур и падение.
+
+**Исправление:** запись в `wxTextCtrl` выполняется в GUI-потоке через `wxEvtHandler::CallAfter`; строка передаётся в лямбду по значению. Необработанные события удаляются вместе с окном консоли, висячих обращений к уничтоженному контролу нет. Мьютекс в `ConsoleRS232` больше не нужен и удалён. После удаления транзитивного `<mutex>` из заголовка компиляция `Log.cpp` и `Application.cpp` упала (`error C2039: 'mutex': is not a member of 'std'`) — в оба файла добавлен явный include.
+
+**Проверка:** сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений; `LNK4006`/`C4388` не появились. Регрессионный тест `Tests/GUI/GUITests.cpp` вызывает `AddLine` из `std::thread` и проверяет, что содержимое контрола не меняется до обработки очереди GUI-потоком, а после `ProcessPendingEvents()` строка появляется. Группа «Тесты GUI» добавлена в `AllGroups()` и в `RunAtStartup()`; визуальный прогон не выполнялся — тест запустится при следующем старте приложения или из окна «Настройки» → «Тесты». Замечание: правило о тесте перед фиксом появилось уже после исправления, поэтому тест добавлен постфактум и фиксирует регрессию; на старом коде он падает на первой проверке (текст меняется сразу после `join()`).
+

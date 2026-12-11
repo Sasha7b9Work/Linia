@@ -141,12 +141,18 @@ void ConsoleRS232::OnTextControlKeyDown(wxKeyEvent &event)
 
 void ConsoleRS232::AddLine(const wxString &str)
 {
-    mutex.lock();
+    // AddLine вызывается и из потока чтения UART, а wxTextCtrl можно изменять только в GUI-потоке
+    CallAfter([this, str]()
+        {
+            text->WriteText(str);
+            text->WriteText(L("\n"));
+        });
+}
 
-    text->WriteText(str);
-    text->WriteText(L("\n"));
 
-    mutex.unlock();
+wxString ConsoleRS232::TextForTests() const
+{
+    return text->GetValue();
 }
 
 

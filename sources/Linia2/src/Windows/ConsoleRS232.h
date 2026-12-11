@@ -4,7 +4,6 @@
 #pragma warning(push, 0)
     #include <wx/frame.h>
 #pragma warning(pop)
-#include <mutex>
 
 
 class wxTextCtrl;
@@ -22,6 +21,9 @@ public:
     void SwitchVisibility();
 
     void AddLine(const wxString &line);
+
+    // Только для тестов: текущее содержимое окна консоли
+    wxString TextForTests() const;
 
 private:
 
@@ -45,8 +47,6 @@ private:
     };
 
     History history;
-
-    std::mutex mutex;
 
     wxTextCtrl *text = nullptr;
     wxTextCtrl *line = nullptr;

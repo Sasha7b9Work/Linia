@@ -20,6 +20,7 @@
 #pragma warning(pop)
 #include <cstdlib>
 #include <locale>
+#include <mutex>
 #ifndef _WIN32
     #include <csignal>
 #endif

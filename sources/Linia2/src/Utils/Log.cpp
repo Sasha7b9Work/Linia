@@ -11,6 +11,7 @@
     #include <wx/filename.h>
 #pragma warning(pop)
 #include <iostream>
+#include <mutex>
 
 
 namespace Log

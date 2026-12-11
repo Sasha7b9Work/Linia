@@ -104,6 +104,7 @@ file(GLOB SETTINGS_TESTS                src/Settings/Tests/*.*)
 file(GLOB SETTINGS_TESTS_LIBRARY        src/Settings/Tests/Library/*.*)
 file(GLOB TESTS                         src/Tests/*.*)
 file(GLOB TESTS_DATA                    src/Tests/Data/*.*)
+file(GLOB TESTS_GUI                     src/Tests/GUI/*.*)
 file(GLOB TESTS_SCPI                    src/Tests/SCPI/*.*)
 file(GLOB TESTS_UNITS                   src/Tests/Units/*.*)
 file(GLOB STORAGE                       src/Storage/*.*)
@@ -159,6 +160,7 @@ source_group(Settings/Tests                   FILES ${SETTINGS_TESTS})
 source_group(Settings/Tests/Library           FILES ${SETTINGS_TESTS_LIBRARY})
 source_group(Tests                            FILES ${TESTS})
 source_group(Tests/Data                       FILES ${TESTS_DATA})
+source_group(Tests/GUI                        FILES ${TESTS_GUI})
 source_group(Tests/SCPI                       FILES ${TESTS_SCPI})
 source_group(Tests/Units                      FILES ${TESTS_UNITS})
 source_group(Storage                          FILES ${STORAGE})
@@ -209,6 +211,7 @@ add_executable(${PROJECT_NAME}
     ${SETTINGS_TESTS_LIBRARY}
     ${TESTS}
     ${TESTS_DATA}
+    ${TESTS_GUI}
     ${TESTS_SCPI}
     ${TESTS_UNITS}
     ${STORAGE}

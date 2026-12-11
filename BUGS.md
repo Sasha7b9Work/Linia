@@ -11,26 +11,6 @@
 
 ## Существенные (6-8/10)
 
-### 18. 🔴 `Windows/ConsoleRS232.cpp:142-150` — обращение к `wxTextCtrl` из рабочего потока (6/10)
-
-```cpp
-void ConsoleRS232::AddLine(const wxString &str)
-{
-    mutex.lock();
-
-    text->WriteText(str);
-    text->WriteText(L("\n"));
-
-    mutex.unlock();
-}
-```
-
-`AddLine` вызывается из потока чтения UART: `Communicator/UART/UART.cpp:114` создаёт `pthread`, `:369`/`:378` логируют ошибки `read`/`select`, `Log::Error` (`Utils/Log.cpp:141`) без проверки вызывает `ConsoleRS232::self->AddLine(...)`. Вызовы GUI в wxWidgets допустимы только из главного потока; мьютекс сериализует вызовы между потоками, но не переносит их в GUI-поток — возможны assert, порча внутренних структур и падение.
-
-**Исправление:** передавать строку в GUI-поток через `wxTheApp->CallAfter(...)` (или `wxQueueEvent`), не трогая контролы из чужого потока.
-
----
-
 ### 24. 🔴 `GUI/PageSettings/MyComputer/FilePanelOperations.cpp:293-323` — «вырезать и вставить» на FTP в том же каталоге удаляет файл (7/10)
 
 ```cpp
