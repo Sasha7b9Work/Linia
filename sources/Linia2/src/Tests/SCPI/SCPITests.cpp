@@ -51,11 +51,16 @@ const Tests::TestGroup &SCPITests::Group()
     {
         wxT("Тесты SCPI"),
         {
-            { wxT("PININ state 0"),           SCPITest_PinInState0 },
-            { wxT("PININ state 1"),           SCPITest_PinInState1 },
-            { wxT("PING"),                    SCPITest_Ping },
-            { wxT("Unknown rejected"),        SCPITest_UnknownRejected },
-            { wxT("PININ invalid rejected"),  SCPITest_PinInInvalidRejected },
+            { wxT("PININ state 0"),           SCPITest_PinInState0,
+                wxT("Команда :PININ:3000V:STATE 0 принимается") },
+            { wxT("PININ state 1"),           SCPITest_PinInState1,
+                wxT("Команда :PININ:3000V:STATE 1 принимается") },
+            { wxT("PING"),                    SCPITest_Ping,
+                wxT("Команда :PING принимается") },
+            { wxT("Unknown rejected"),        SCPITest_UnknownRejected,
+                wxT("Неизвестная SCPI-команда отклоняется") },
+            { wxT("PININ invalid rejected"),  SCPITest_PinInInvalidRejected,
+                wxT("Некорректные команды PININ (мало слов, неизвестный вывод) отклоняются") },
         }
     };
 

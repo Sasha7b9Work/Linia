@@ -105,10 +105,14 @@ const Tests::TestGroup &FileOperationsTests::Group()
     {
         wxT("Тесты файловых операций"),
         {
-            { wxT("FTP: один каталог"),       FileOpTest_SameFTPSourceAndDestination },
-            { wxT("FTP: разные каталоги"),    FileOpTest_DifferentFTPDirectories },
-            { wxT("FTP: разные хосты"),       FileOpTest_DifferentFTPHosts },
-            { wxT("FTP: корневой каталог"),   FileOpTest_FTPRootDirectory },
+            { wxT("FTP: один каталог"),       FileOpTest_SameFTPSourceAndDestination,
+                wxT("Совпадающие FTP-каталоги распознаются, пути собираются верно") },
+            { wxT("FTP: разные каталоги"),    FileOpTest_DifferentFTPDirectories,
+                wxT("Разные каталоги одного хоста не считаются совпадающими") },
+            { wxT("FTP: разные хосты"),       FileOpTest_DifferentFTPHosts,
+                wxT("Одинаковые каталоги на разных хостах не считаются совпадающими") },
+            { wxT("FTP: корневой каталог"),   FileOpTest_FTPRootDirectory,
+                wxT("Корневой FTP-каталог даёт путь /file.bin без двойного слеша") },
         }
     };
 

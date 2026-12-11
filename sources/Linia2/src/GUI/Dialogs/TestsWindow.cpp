@@ -156,6 +156,11 @@ void TestsWindow::FillGroups()
 
             check->SetValue(true);
 
+            if (!test.description.IsEmpty())
+            {
+                check->SetToolTip(test.description);
+            }
+
             check->Bind(wxEVT_CHECKBOX, [this, i](wxCommandEvent &)
                 {
                     GroupControls &group_controls = groups_controls[i];

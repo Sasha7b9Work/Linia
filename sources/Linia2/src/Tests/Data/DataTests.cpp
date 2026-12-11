@@ -79,8 +79,10 @@ const Tests::TestGroup &DataTests::Group()
     {
         wxT("Тесты данных"),
         {
-            { wxT("DataConverterI"), DataTest_ConverterI },
-            { wxT("DataConverterU"), DataTest_ConverterU },
+            { wxT("DataConverterI"), DataTest_ConverterI,
+                wxT("Обратное и прямое преобразование тока для всех типов и диапазонов (строка 124)") },
+            { wxT("DataConverterU"), DataTest_ConverterU,
+                wxT("Обратное и прямое преобразование напряжения для всех типов и диапазонов (строка 124)") },
         }
     };
 

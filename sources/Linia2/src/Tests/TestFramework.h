@@ -14,6 +14,8 @@ namespace Tests
     {
         wxString name;
         TestFunction function;
+        // Краткое описание проверки для подсказки в GUI
+        wxString description;
     };
 
     struct TestGroup

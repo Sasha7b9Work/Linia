@@ -43,16 +43,6 @@ namespace
 
     bool GUITest_UnsupportedUGO()
     {
-        // Временный хук: принудительный провал теста
-        volatile bool force_fail = true;
-
-        if (force_fail)
-        {
-            LOG_ERROR("Тест неизвестного УГО: принудительный провал");
-
-            return false;
-        }
-
         if (!PanelViewTest::self)
         {
             LOG_ERROR("Тест неизвестного УГО: панель тестов не создана");
@@ -101,8 +91,10 @@ const Tests::TestGroup &GUITests::Group()
     {
         wxT("Тесты GUI"),
         {
-            { wxT("AddLine из потока"), GUITest_AddLineFromThread },
-            { wxT("Тест с неизвестным УГО"), GUITest_UnsupportedUGO },
+            { wxT("AddLine из потока"), GUITest_AddLineFromThread,
+                wxT("AddLine из рабочего потока не изменяет консоль напрямую") },
+            { wxT("Тест с неизвестным УГО"), GUITest_UnsupportedUGO,
+                wxT("Неизвестный тип УГО не создаёт объект OStT и не вызывает падения") },
         }
     };
 
