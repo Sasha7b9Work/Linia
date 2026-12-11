@@ -320,8 +320,6 @@ else()
         message(STATUS "Non-ARM64 platform detected (${CMAKE_SYSTEM_PROCESSOR}) - skipping libgpiod search")
     endif()
 
-    pkg_check_modules(GSPELL gspell-1)
-
     target_link_libraries(${PROJECT_NAME}
         wx_gtk3u_core-3.3
         wx_baseu-3.3
@@ -331,7 +329,6 @@ else()
         png
         ssh
         ${GTK3_LIBRARIES}
-        ${GSPELL_LIBRARIES}
         wayland-client
         SM
         ICE
