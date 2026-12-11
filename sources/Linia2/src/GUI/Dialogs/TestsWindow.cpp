@@ -2,49 +2,36 @@
 #include "defines.h"
 #include "GUI/Dialogs/TestsWindow.h"
 #include "GUI/Controls/Sizers.h"
+#include "GUI/Controls/Splitter.h"
 #include "Tests/TestFramework.h"
 #pragma warning(push, 0)
     #include <wx/checkbox.h>
     #include <wx/collpane.h>
+    #include <wx/panel.h>
     #include <wx/scrolwin.h>
     #include <wx/textctrl.h>
     #include <wx/window.h>
 #pragma warning(pop)
 
 
-TestsWindow *TestsWindow::self = nullptr;
-
-
 void TestsWindow::Open(wxWindow *parent)
 {
-    if (!self)
-    {
-        self = new TestsWindow(wxGetTopLevelParent(parent));
+    TestsWindow window(wxGetTopLevelParent(parent));
 
-        self->FillGroups();
+    window.FillGroups();
 
-        self->CentreOnParent();
-    }
+    window.CentreOnParent();
 
-    self->Show();
-    self->Raise();
+    window.ShowModal();
 }
 
 
 TestsWindow::TestsWindow(wxWindow *parent) :
-    wxFrame(parent, wxID_ANY, L("Тесты"), wxDefaultPosition, wxSize(700, 560))
+    wxDialog(parent, wxID_ANY, L("Тесты"), wxDefaultPosition, wxSize(700, 560), wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER)
 {
     SetMinSize({ 600, 450 });
 
     CreateControls();
-
-    Bind(wxEVT_CLOSE_WINDOW, &TestsWindow::OnEventClose, this);
-}
-
-
-TestsWindow::~TestsWindow()
-{
-    self = nullptr;
 }
 
 
@@ -52,27 +39,45 @@ void TestsWindow::CreateControls()
 {
     wxBoxSizer *sizer_main = new wxBoxSizer(wxVERTICAL);
 
-    {
-        StaticBoxSizer *sizer_groups = new StaticBoxSizer(wxVERTICAL, this, L("Группы тестов"));
+    Splitter *splitter = new Splitter(this, wxSP_3D | wxSP_LIVE_UPDATE);
 
-        scroll_groups = new wxScrolledWindow(this, wxID_ANY);
+    splitter->SetMinimumPaneSize(100);
+
+    wxPanel *panel_groups = new wxPanel(splitter);
+
+    {
+        StaticBoxSizer *sizer_groups = new StaticBoxSizer(wxVERTICAL, panel_groups, L("Группы тестов"));
+
+        scroll_groups = new wxScrolledWindow(panel_groups, wxID_ANY);
 
         scroll_groups->SetScrollRate(0, 10);
 
         sizer_groups->Add(scroll_groups, 1, wxEXPAND | wxALL, 5);
 
-        sizer_main->Add(sizer_groups, 2, wxEXPAND | wxALL, 10);
+        wxBoxSizer *sizer_panel = new wxBoxSizer(wxVERTICAL);
+        sizer_panel->Add(sizer_groups, 1, wxEXPAND | wxALL, 5);
+        panel_groups->SetSizer(sizer_panel);
     }
 
-    {
-        StaticBoxSizer *sizer_results = new StaticBoxSizer(wxVERTICAL, this, L("Результаты"));
+    wxPanel *panel_results = new wxPanel(splitter);
 
-        text_results = new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY);
+    {
+        StaticBoxSizer *sizer_results = new StaticBoxSizer(wxVERTICAL, panel_results, L("Результаты"));
+
+        text_results = new wxTextCtrl(panel_results, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY);
 
         sizer_results->Add(text_results, 1, wxEXPAND | wxALL, 5);
 
-        sizer_main->Add(sizer_results, 5, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 10);
+        wxBoxSizer *sizer_panel = new wxBoxSizer(wxVERTICAL);
+        sizer_panel->Add(sizer_results, 1, wxEXPAND | wxALL, 5);
+        panel_results->SetSizer(sizer_panel);
     }
+
+    splitter->SplitHorizontally(panel_groups, panel_results, 220);
+
+    splitter->SetSashGravity(0.5);
+
+    sizer_main->Add(splitter, 1, wxEXPAND | wxALL, 5);
 
     {
         BoxSizerHor *sizer_buttons = new BoxSizerHor();
@@ -84,7 +89,7 @@ void TestsWindow::CreateControls()
         button_close = new Button(this, L("Закрыть"));
         button_close->Bind(wxEVT_BUTTON, [this](wxCommandEvent &)
             {
-                Close();
+                EndModal(wxID_CLOSE);
             });
         sizer_buttons->AddWidget(button_close);
 
@@ -257,13 +262,5 @@ void TestsWindow::OnEventButtonRun(wxCommandEvent &)
     {
         LOG_WRITE("Все тесты пройдены: %d", total);
     }
-}
-
-
-void TestsWindow::OnEventClose(wxCloseEvent &event)
-{
-    Show(false);
-
-    event.Veto();
 }
 

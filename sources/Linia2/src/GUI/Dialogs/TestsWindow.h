@@ -3,7 +3,7 @@
 #include "GUI/Controls/Button.h"
 #include <vector>
 #pragma warning(push, 0)
-    #include <wx/frame.h>
+    #include <wx/dialog.h>
 #pragma warning(pop)
 
 
@@ -12,13 +12,11 @@ class wxScrolledWindow;
 class wxTextCtrl;
 
 
-class TestsWindow : public wxFrame
+class TestsWindow : public wxDialog
 {
 public:
 
     static void Open(wxWindow *parent);
-
-    virtual ~TestsWindow();
 
 private:
 
@@ -33,9 +31,6 @@ private:
     void CreateControls();
     void FillGroups();
     void OnEventButtonRun(wxCommandEvent &);
-    void OnEventClose(wxCloseEvent &);
-
-    static TestsWindow *self;
 
     wxScrolledWindow *scroll_groups = nullptr;
     std::vector<GroupControls> groups_controls;
