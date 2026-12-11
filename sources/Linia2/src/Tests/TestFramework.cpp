@@ -2,6 +2,7 @@
 #include "defines.h"
 #include "Tests/TestFramework.h"
 #include "Tests/Data/DataTests.h"
+#include "Tests/FileOperations/FileOperationsTests.h"
 #include "Tests/GUI/GUITests.h"
 #include "Tests/SCPI/SCPITests.h"
 #include "Tests/Units/UnitsTests.h"
@@ -15,6 +16,7 @@ const std::vector<const Tests::TestGroup *> &Tests::AllGroups()
         &DataTests::Group(),
         &SCPITests::Group(),
         &GUITests::Group(),
+        &FileOperationsTests::Group(),
     };
 
     return groups;
@@ -47,6 +49,7 @@ bool Tests::RunAtStartup()
         &DataTests::Group(),
         &SCPITests::Group(),
         &GUITests::Group(),
+        &FileOperationsTests::Group(),
     };
 
     for (const TestGroup *group : groups)

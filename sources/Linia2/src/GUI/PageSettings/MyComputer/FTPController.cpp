@@ -185,6 +185,8 @@ bool FTPController::Connect(const wxString &host, const wxString &user, const wx
         Disconnect();
     }
 
+    this->hostName = host;
+
     // Создаем SSH сессию
     session_ssh = ssh_new();
     if (!session_ssh)
@@ -295,6 +297,7 @@ void FTPController::Disconnect()
 
     currentPath.Clear();
     initialPath.Clear();
+    hostName.Clear();
     is_connected = false;
 }
 

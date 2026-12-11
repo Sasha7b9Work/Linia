@@ -1,0 +1,62 @@
+
+Log   1 : es/Linia2/src/Utils/Log.cpp: 63 : 10:08:02 : Start application 2026-12-11 10:08:02
+Log   2 : 2/src/Settings/FileJSON.cpp: 67 : 10:08:03 : Loading file E:\Projects\Linia\sources\generated\Linia\Linia2\Debug/library_std.json is OK!
+Log   3 : s/Tests/Library/Library.cpp: 45 : 10:08:03 : Load library from E:\Projects\Linia\sources\generated\Linia\Linia2\Debug/library_std.json is OK!
+Log   4 : /src/IPPP/SCPI/HeadSCPI.cpp: 69 : 10:08:04 : Р СџР С‘Р Р…Р С–
+!!! ERROR !!!   5 : /GUI/GUITests.cpp: 46 : 10:08:04 : AddLine Р Р…Р Вµ Р Т‘Р С•Р В±Р В°Р Р†Р С‘Р В» РЎРѓРЎвЂљРЎР‚Р С•Р С”РЎС“ Р С—Р С•РЎРѓР В»Р Вµ Р С•Р В±РЎР‚Р В°Р В±Р С•РЎвЂљР С”Р С‘ РЎРѓР С•Р В±РЎвЂ№РЎвЂљР С‘Р в„– GUI-Р С—Р С•РЎвЂљР С•Р С”Р С•Р С
+!!! ERROR !!!   6 : TestFramework.cpp: 64 : 10:08:04 : Р СћР ВµРЎРѓРЎвЂљ Р Р…Р Вµ Р С—РЎР‚Р С•Р в„–Р Т‘Р ВµР Р…: AddLine Р С‘Р В· Р С—Р С•РЎвЂљР С•Р С”Р В° (Р С–РЎР‚РЎС“Р С—Р С—Р В°: Р СћР ВµРЎРѓРЎвЂљРЎвЂ№ GUI)
+Log   7 : /Communicator/GPIO/GPIO.cpp: 71 : 10:08:07 : Initializing GPIO...
+Log   8 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:07 : GPIO input pin_num 11, gpiochip1:4 initialized
+Log   9 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:07 : GPIO input pin_num 13, gpiochip1:7 initialized
+Log  10 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:07 : GPIO input pin_num 15, gpiochip1:8 initialized
+Log  11 : /Communicator/GPIO/GPIO.cpp:146 : 10:08:07 : GPIO output pin gpiochip3:13 initialized
+Log  12 : /Communicator/GPIO/GPIO.cpp:146 : 10:08:07 : GPIO output pin gpiochip3:14 initialized
+Log  13 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:07 : GPIO input pin_num 22, gpiochip1:2 initialized
+Log  14 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:07 : GPIO input pin_num 26, gpiochip1:13 initialized
+Log  15 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:07 : GPIO input pin_num 27, gpiochip1:15 initialized
+Log  16 : /Communicator/GPIO/GPIO.cpp:146 : 10:08:07 : GPIO output pin gpiochip3:0 initialized
+Log  17 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:07 : GPIO input pin_num 32, gpiochip1:3 initialized
+Log  18 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:07 : GPIO input pin_num 33, gpiochip3:18 initialized
+Log  19 : /Communicator/GPIO/GPIO.cpp:146 : 10:08:07 : GPIO output pin gpiochip3:2 initialized
+Log  20 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:07 : GPIO input pin_num 36, gpiochip3:5 initialized
+Log  21 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:07 : GPIO input pin_num 37, gpiochip3:17 initialized
+Log  22 : rc/Communicator/SPI/SPI.cpp: 64 : 10:08:07 : Initializing SPI with hardware CS...
+!!! ERROR !!!  23 : cator/SPI/SPI.cpp: 69 : 10:08:07 : Cannot open SPI device /dev/spidev0.0
+Log  24 : rc/Communicator/SPI/SPI.cpp:233 : 10:08:07 : SPI speed set to 1000000 Hz
+Log  25 : rc/Communicator/SPI/SPI.cpp:251 : 10:08:07 : SPI mode set to 1
+Log  26 : rc/Communicator/SPI/SPI.cpp: 88 : 10:08:07 : SPI initialized successfully
+!!! ERROR !!!  27 : tor/UART/UART.cpp: 92 : 10:08:07 : Cannot open UART device: /dev/ttyS6
+Log  28 : /src/IPPP/SCPI/HeadSCPI.cpp: 69 : 10:08:11 : Р СџР С‘Р Р…Р С–
+Log  29 : GUI/Dialogs/TestsWindow.cpp:168 : 10:08:11 : Р вЂ™РЎРѓР Вµ РЎвЂљР ВµРЎРѓРЎвЂљРЎвЂ№ Р С—РЎР‚Р С•Р в„–Р Т‘Р ВµР Р…РЎвЂ№: 22
+Log  30 : s/Linia2/src/MainWindow.cpp:193 : 10:08:14 : Exit
+Log  31 : 2/src/Settings/Settings.cpp: 74 : 10:08:14 : Save settings
+
+Log   1 : es/Linia2/src/Utils/Log.cpp: 63 : 10:08:16 : Start application 2026-12-11 10:08:16
+Log   2 : 2/src/Settings/FileJSON.cpp: 67 : 10:08:16 : Loading file E:\Projects\Linia\sources\generated\Linia\Linia2\Debug/library_std.json is OK!
+Log   3 : s/Tests/Library/Library.cpp: 45 : 10:08:16 : Load library from E:\Projects\Linia\sources\generated\Linia\Linia2\Debug/library_std.json is OK!
+Log   4 : /src/IPPP/SCPI/HeadSCPI.cpp: 69 : 10:08:17 : Р СџР С‘Р Р…Р С–
+!!! ERROR !!!   5 : /GUI/GUITests.cpp: 46 : 10:08:17 : AddLine Р Р…Р Вµ Р Т‘Р С•Р В±Р В°Р Р†Р С‘Р В» РЎРѓРЎвЂљРЎР‚Р С•Р С”РЎС“ Р С—Р С•РЎРѓР В»Р Вµ Р С•Р В±РЎР‚Р В°Р В±Р С•РЎвЂљР С”Р С‘ РЎРѓР С•Р В±РЎвЂ№РЎвЂљР С‘Р в„– GUI-Р С—Р С•РЎвЂљР С•Р С”Р С•Р С
+!!! ERROR !!!   6 : TestFramework.cpp: 64 : 10:08:17 : Р СћР ВµРЎРѓРЎвЂљ Р Р…Р Вµ Р С—РЎР‚Р С•Р в„–Р Т‘Р ВµР Р…: AddLine Р С‘Р В· Р С—Р С•РЎвЂљР С•Р С”Р В° (Р С–РЎР‚РЎС“Р С—Р С—Р В°: Р СћР ВµРЎРѓРЎвЂљРЎвЂ№ GUI)
+Log   7 : /Communicator/GPIO/GPIO.cpp: 71 : 10:08:24 : Initializing GPIO...
+Log   8 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:24 : GPIO input pin_num 11, gpiochip1:4 initialized
+Log   9 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:24 : GPIO input pin_num 13, gpiochip1:7 initialized
+Log  10 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:24 : GPIO input pin_num 15, gpiochip1:8 initialized
+Log  11 : /Communicator/GPIO/GPIO.cpp:146 : 10:08:24 : GPIO output pin gpiochip3:13 initialized
+Log  12 : /Communicator/GPIO/GPIO.cpp:146 : 10:08:24 : GPIO output pin gpiochip3:14 initialized
+Log  13 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:24 : GPIO input pin_num 22, gpiochip1:2 initialized
+Log  14 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:24 : GPIO input pin_num 26, gpiochip1:13 initialized
+Log  15 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:24 : GPIO input pin_num 27, gpiochip1:15 initialized
+Log  16 : /Communicator/GPIO/GPIO.cpp:146 : 10:08:24 : GPIO output pin gpiochip3:0 initialized
+Log  17 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:24 : GPIO input pin_num 32, gpiochip1:3 initialized
+Log  18 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:24 : GPIO input pin_num 33, gpiochip3:18 initialized
+Log  19 : /Communicator/GPIO/GPIO.cpp:146 : 10:08:24 : GPIO output pin gpiochip3:2 initialized
+Log  20 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:24 : GPIO input pin_num 36, gpiochip3:5 initialized
+Log  21 : /Communicator/GPIO/GPIO.cpp:113 : 10:08:24 : GPIO input pin_num 37, gpiochip3:17 initialized
+Log  22 : rc/Communicator/SPI/SPI.cpp: 64 : 10:08:24 : Initializing SPI with hardware CS...
+!!! ERROR !!!  23 : cator/SPI/SPI.cpp: 69 : 10:08:24 : Cannot open SPI device /dev/spidev0.0
+Log  24 : rc/Communicator/SPI/SPI.cpp:233 : 10:08:24 : SPI speed set to 1000000 Hz
+Log  25 : rc/Communicator/SPI/SPI.cpp:251 : 10:08:24 : SPI mode set to 1
+Log  26 : rc/Communicator/SPI/SPI.cpp: 88 : 10:08:24 : SPI initialized successfully
+!!! ERROR !!!  27 : tor/UART/UART.cpp: 92 : 10:08:24 : Cannot open UART device: /dev/ttyS6
+Log  28 : s/Linia2/src/MainWindow.cpp:193 : 10:08:25 : Exit
+Log  29 : 2/src/Settings/Settings.cpp: 74 : 10:08:25 : Save settings

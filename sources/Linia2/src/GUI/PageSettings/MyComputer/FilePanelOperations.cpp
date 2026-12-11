@@ -24,6 +24,42 @@ static FilePanelSourceType ConvertSourceType(FilePanel::SourceType type)
     }
 }
 
+static wxString NormalizeFTPDirectory(const wxString &dir)
+{
+    wxString result = dir;
+
+    while ((result.Len() > 1) && result.EndsWith("/"))
+    {
+        result.RemoveLast();
+    }
+
+    if (!result.StartsWith("/"))
+    {
+        result = "/" + result;
+    }
+
+    return result;
+}
+
+
+FilePanelOperations::FTPTransferPaths FilePanelOperations::MakeFTPTransferPaths(
+    const wxString &srcHost, const wxString &srcDir,
+    const wxString &destHost, const wxString &destDir,
+    const wxString &filename)
+{
+    FTPTransferPaths paths;
+
+    const wxString sourceDir = NormalizeFTPDirectory(srcDir);
+    const wxString destinationDir = NormalizeFTPDirectory(destDir);
+
+    paths.source = (sourceDir == "/") ? ("/" + filename) : (sourceDir + "/" + filename);
+    paths.destination = (destinationDir == "/") ? ("/" + filename) : (destinationDir + "/" + filename);
+    paths.sameLocation = (srcHost.CmpNoCase(destHost) == 0) && (sourceDir == destinationDir);
+
+    return paths;
+}
+
+
 FilePanelOperations::FilePanelOperations(FilePanel *_panel) :
     panel(_panel)
 {
@@ -298,21 +334,29 @@ void FilePanelOperations::HandleFTPPasteOperation(const ClipboardManager::Clipbo
 
             if (srcFTP && srcFTP->IsConnected() && destFTP && destFTP->IsConnected())
             {
+                const FTPTransferPaths paths =
+                    MakeFTPTransferPaths(srcFTP->GetHost(), data.sourcePath,
+                                         destFTP->GetHost(), destPath, filename);
+
+                if (paths.sameLocation)
+                {
+                    panel->UpdateStatus(L("Источник и приёмник совпадают — операция отменена"));
+                    continue;
+                }
+
                 wxString tempFile = tempDir + wxFileName::GetPathSeparator() + filename;
-                wxString remoteSrc = filename;
-                wxString remoteDest = filename;
 
                 panel->UpdateStatus(wxString::Format(L("Копирование через временный файл: %s..."), filename));
 
-                if (srcFTP->DownloadFile(remoteSrc, tempFile))
+                if (srcFTP->DownloadFile(paths.source, tempFile))
                 {
-                    if (destFTP->UploadFile(tempFile, remoteDest))
+                    if (destFTP->UploadFile(tempFile, paths.destination))
                     {
                         success = true;
 
                         if (data.isCut)
                         {
-                            srcFTP->DeleteFile(remoteSrc);
+                            srcFTP->DeleteFile(paths.source);
                         }
                     }
                 }

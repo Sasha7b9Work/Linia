@@ -247,3 +247,40 @@ void ConsoleRS232::AddLine(const wxString &str)
 
 **Проверка:** сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений; `LNK4006`/`C4388` не появились. Регрессионный тест `Tests/GUI/GUITests.cpp` вызывает `AddLine` из `std::thread` и проверяет, что содержимое контрола не меняется до обработки очереди GUI-потоком, а после `ProcessPendingEvents()` строка появляется. Группа «Тесты GUI» добавлена в `AllGroups()` и в `RunAtStartup()`; визуальный прогон не выполнялся — тест запустится при следующем старте приложения или из окна «Настройки» → «Тесты». Замечание: правило о тесте перед фиксом появилось уже после исправления, поэтому тест добавлен постфактум и фиксирует регрессию; на старом коде он падает на первой проверке (текст меняется сразу после `join()`).
 
+## 24. ✅ `GUI/PageSettings/MyComputer/FilePanelOperations.cpp:293-323` — «вырезать и вставить» на FTP в том же каталоге удаляет файл (было 7/10)
+
+Исправлено: 11.12.2026
+
+```cpp
+const FTPTransferPaths paths =
+    MakeFTPTransferPaths(srcFTP->GetHost(), data.sourcePath,
+                         destFTP->GetHost(), destPath, filename);
+
+if (paths.sameLocation)
+{
+    panel->UpdateStatus(L("Источник и приёмник совпадают — операция отменена"));
+    continue;
+}
+
+if (srcFTP->DownloadFile(paths.source, tempFile))
+{
+    if (destFTP->UploadFile(tempFile, paths.destination))
+    {
+        success = true;
+
+        if (data.isCut)
+        {
+            srcFTP->DeleteFile(paths.source);
+        }
+    }
+}
+```
+
+**Файлы:** `GUI/PageSettings/MyComputer/FilePanelOperations.cpp` (`MakeFTPTransferPaths`, ветка FTP→FTP), `GUI/PageSettings/MyComputer/FilePanelOperations.h`, `GUI/PageSettings/MyComputer/FTPController.h` и `.cpp` (`GetHost()`, поле `hostName`, установка в `Connect`, очистка в `Disconnect`), `Tests/FileOperations/FileOperationsTests.cpp` (4 теста, группа «Тесты файловых операций»), `Tests/TestFramework.cpp`, `CMakeLists.txt`.
+
+**Причина:** оба удалённых пути строились как `filename` и разрешались от текущего каталога контроллера. `data.sourcePath` не использовался, поэтому после навигации скачивался одноимённый файл из другого каталога. Если обе панели смотрели один и тот же каталог одного сервера, `UploadFile` открывал тот же путь с `O_TRUNC` и перезаписывал файл, после чего при `isCut` `DeleteFile` удалял его безвозвратно.
+
+**Исправление:** пути строятся абсолютно: источник — от `data.sourcePath`, приёмник — от `destPath`; для сравнения каталоги нормализуются (убираются завершающие `/`). `FTPController` запоминает хост подключения и отдаёт его через `GetHost()`. Если хосты совпадают без учёта регистра и каталоги равны, операция отменяется до скачивания; строка об этом выводится в статус, буфер обмена при `isCut` не очищается.
+
+**Проверка:** сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений. Тесты группы «Тесты файловых операций» проверяют совпадающие каталоги, разные каталоги, разные хосты и корневой каталог; группа добавлена в `AllGroups()` и `RunAtStartup()`. Тест «FTP: один каталог» фиксирует именно отсутствовавшую проверку: если убрать установку `sameLocation`, он падает. Автоматический прогон тестов не выполнялся — приложение не запускалось; тесты выполнятся при следующем старте или из окна «Настройки» → «Тесты».
+

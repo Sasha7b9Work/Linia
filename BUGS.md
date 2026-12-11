@@ -11,32 +11,6 @@
 
 ## Существенные (6-8/10)
 
-### 24. 🔴 `GUI/PageSettings/MyComputer/FilePanelOperations.cpp:293-323` — «вырезать и вставить» на FTP в том же каталоге удаляет файл (7/10)
-
-```cpp
-wxString remoteSrc = filename;
-wxString remoteDest = filename;
-
-if (srcFTP->DownloadFile(remoteSrc, tempFile))
-{
-    if (destFTP->UploadFile(tempFile, remoteDest))
-    {
-        success = true;
-
-        if (data.isCut)
-        {
-            srcFTP->DeleteFile(remoteSrc);
-        }
-    }
-}
-```
-
-Оба пути — просто `filename`, разрешаемый от текущего каталога соответствующего контроллера (`FTPController::BuildFullPath`, `FTPController.cpp:301-312`), причём `data.sourcePath` не используется вовсе. `UploadFile` открывает удалённый файл с `O_TRUNC` (`FTPController.cpp:514-516`). Если источник и приёмник — один сервер и один каталог (обе панели подключены к нему), файл сначала скачивается во временный, затем загружается обратно на тот же путь с усечением, после чего при `isCut` удаляется — данные безвозвратно теряются. Аналогично, если после «вырезать» перейти в другой каталог, `remoteSrc` будет указывать на одноимённый файл уже в нём: он скачается и удалится вместо исходного.
-
-**Исправление:** строить удалённый путь от `data.sourcePath` и сравнивать хост и каталог источника и приёмника; при совпадении операцию отменять.
-
----
-
 ### 25. 🔴 `GUI/PageTests/PanelViewTest.cpp:74-80`, `GUI/PageTests/MeasurersSourcers.cpp:45` — разыменование `OStT::current == nullptr` (6/10)
 
 ```cpp

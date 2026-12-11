@@ -11,7 +11,19 @@ class FilePanel;
 class FilePanelOperations
 {
 public:
+    struct FTPTransferPaths
+    {
+        wxString source;
+        wxString destination;
+        bool sameLocation;
+    };
+
     explicit FilePanelOperations(FilePanel *);
+
+    // Строит абсолютные пути пересылки между FTP-серверами и проверяет, совпадают ли источник и приёмник
+    static FTPTransferPaths MakeFTPTransferPaths(const wxString &srcHost, const wxString &srcDir,
+                                                 const wxString &destHost, const wxString &destDir,
+                                                 const wxString &filename);
 
     void HandleCopyOperation(wxCommandEvent &);
     void HandleMoveOperation(wxCommandEvent &);

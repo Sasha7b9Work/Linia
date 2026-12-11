@@ -55,6 +55,10 @@ public:
     {
         return initialPath;
     }
+    wxString GetHost() const
+    {
+        return hostName;
+    }
 
 private:
     void ParseFTPUrl(const wxString &url, wxString &host, wxString &user, wxString &password, wxString &path, int &port);
@@ -67,5 +71,6 @@ private:
     bool is_connected = false;
     wxString currentPath;
     wxString initialPath;  // Начальный путь для ограничения навигации
+    wxString hostName;
     wxString last_error;
 };
