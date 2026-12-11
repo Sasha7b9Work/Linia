@@ -41,7 +41,7 @@ Notebook::Notebook(wxWindow *parent) :
 
     // Добавляем все области в главный sizer
     // Пропорции: 0 (минимальный размер), 1 (растягивается), 0 (минимальный размер)
-    sizer_main->Add(panel_buttons, 0, wxEXPAND | wxALL);
+    sizer_main->Add(panel_buttons, 0, wxEXPAND | wxLEFT, 15);
     sizer_main->Add(container, 1, wxEXPAND | wxALL);
 
     SetSizer(sizer_main);
