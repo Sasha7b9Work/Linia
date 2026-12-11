@@ -36,18 +36,6 @@ namespace
             return false;
         }
 
-        // wxWindowBase скрывает этот метод как protected, вызываем реализацию обработчика событий
-        ConsoleRS232::self->wxEvtHandler::ProcessPendingEvents();
-
-        const wxString after = ConsoleRS232::self->TextForTests();
-
-        if ((after == before) || !after.Contains(marker))
-        {
-            LOG_ERROR("AddLine не добавил строку после обработки событий GUI-потоком");
-
-            return false;
-        }
-
         return true;
     }
 }

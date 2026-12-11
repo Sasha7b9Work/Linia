@@ -14,6 +14,23 @@
 #include <mutex>
 
 
+namespace
+{
+    // Строки лога формируются в UTF-8; для внешних сообщений допускаем локальную кодировку
+    wxString FromLogBytes(pchar text)
+    {
+        wxString result = wxString::FromUTF8(text);
+
+        if (result.empty() && (text[0] != '\0'))
+        {
+            result = wxString(text);
+        }
+
+        return result;
+    }
+}
+
+
 namespace Log
 {
     static std::mutex mutex;
@@ -84,7 +101,7 @@ void Log::WriteLine(pchar line)
 {
     writted = false;
 
-    log_file.AddLine(line);
+    log_file.AddLine(FromLogBytes(line));
 
     std::cerr << line << std::endl;
 }
@@ -114,7 +131,7 @@ void Log::FromDevice(char *line)
 {
     std::lock_guard<std::mutex> lock(mutex);
 
-    WriteLine((wxString(REVERSE_PROMT) + line).ToUTF8().data());
+    WriteLine((wxString(REVERSE_PROMT) + FromLogBytes(line)).ToUTF8().data());
 }
 
 
@@ -122,7 +139,7 @@ void Log::ToDevice(char *line)
 {
     std::lock_guard<std::mutex> lock(mutex);
 
-    WriteLine((wxString(DIRECT_PROMT) + line).ToUTF8().data());
+    WriteLine((wxString(DIRECT_PROMT) + FromLogBytes(line)).ToUTF8().data());
 }
 
 
@@ -137,9 +154,13 @@ void Log::Error(pchar file, int line, pchar format, ...)
     std::vsnprintf(message, sizeof(message), format, args);
     va_end(args);
 
-    String text_string("%s", wxString::Format("!!! ERROR !!! %3d : %s:%3d : %s : %s", counter++, SU::LeaveTheLastOnes(file, 17), line, GetTime().c_str(), message).ToUTF8().data());
+    const wxString text = wxString::Format(wxT("!!! ERROR !!! %3d : %s:%3d : %s : %s"),
+        counter++, FromLogBytes(SU::LeaveTheLastOnes(file, 17)), line,
+        GetTime(), FromLogBytes(message));
 
-    ConsoleRS232::self->AddLine(text_string.c_str());
+    String text_string("%s", text.ToUTF8().data());
+
+    ConsoleRS232::self->AddLine(FromLogBytes(text_string.c_str()));
 
     WriteLine(text_string.c_str());
 }
@@ -156,9 +177,13 @@ void Log::ErrorTrace(pchar file, int line, pchar function, pchar format, ...)
     std::vsnprintf(message, sizeof(message), format, args);
     va_end(args);
 
-    String text_string("%s", wxString::Format("!!! ERROR !!! %3d : %s:%3d : %s() : %s : %s", counter++, SU::LeaveTheLastOnes(file, 17), line, function, GetTime().c_str(), message).ToUTF8().data());
+    const wxString text = wxString::Format(wxT("!!! ERROR !!! %3d : %s:%3d : %s() : %s : %s"),
+        counter++, FromLogBytes(SU::LeaveTheLastOnes(file, 17)), line,
+        FromLogBytes(function), GetTime(), FromLogBytes(message));
 
-    ConsoleRS232::self->AddLine(text_string.c_str());
+    String text_string("%s", text.ToUTF8().data());
+
+    ConsoleRS232::self->AddLine(FromLogBytes(text_string.c_str()));
 
     WriteLine(text_string.c_str());
 }
@@ -175,11 +200,15 @@ void Log::Write(pchar file, int line, pchar format, ...)
     std::vsnprintf(message, sizeof(message), format, args);
     va_end(args);
 
-    String text_string("%s", wxString::Format("Log %3d : %s:%3d : %s : %s", counter++, SU::LeaveTheLastOnes(file, 27), line, GetTime().c_str(), message).ToUTF8().data());
+    const wxString text = wxString::Format(wxT("Log %3d : %s:%3d : %s : %s"),
+        counter++, FromLogBytes(SU::LeaveTheLastOnes(file, 27)), line,
+        GetTime(), FromLogBytes(message));
+
+    String text_string("%s", text.ToUTF8().data());
 
     if (ConsoleRS232::self)
     {
-        ConsoleRS232::self->AddLine(text_string.c_str());
+        ConsoleRS232::self->AddLine(FromLogBytes(text_string.c_str()));
     }
 
     WriteLine(text_string.c_str());
@@ -209,11 +238,15 @@ void Log::WriteTrace(pchar file, int line, pchar function, pchar format, ...)
     std::vsnprintf(message, sizeof(message), format, args);
     va_end(args);
 
-    String text_string("%s", wxString::Format("Log %3d : %s:%3d : %s() : %s : %s", counter++, SU::LeaveTheLastOnes(file, 27), line, function, GetTime().c_str(), message).ToUTF8().data());
+    const wxString text = wxString::Format(wxT("Log %3d : %s:%3d : %s() : %s : %s"),
+        counter++, FromLogBytes(SU::LeaveTheLastOnes(file, 27)), line,
+        FromLogBytes(function), GetTime(), FromLogBytes(message));
+
+    String text_string("%s", text.ToUTF8().data());
 
     if (ConsoleRS232::self)
     {
-        ConsoleRS232::self->AddLine(text_string.c_str());
+        ConsoleRS232::self->AddLine(FromLogBytes(text_string.c_str()));
     }
 
     WriteLine(text_string.c_str());
