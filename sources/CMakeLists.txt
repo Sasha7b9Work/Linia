@@ -40,9 +40,9 @@ else()
     # Debug: отключение оптимизаций, максимальная отладочная информация для gdb и Code::Blocks
     set(CMAKE_CXX_FLAGS_DEBUG   "-O0 -g3")
 
-    # Release: максимальная оптимизация по скорости, LTO, удаление таблиц символов
-    set(CMAKE_CXX_FLAGS_RELEASE "-O3 -flto -DNDEBUG")
-    set(CMAKE_EXE_LINKER_FLAGS_RELEASE "-flto -s")
+    # Release: максимальная оптимизация по скорости, параллельный LTO, удаление таблиц символов
+    set(CMAKE_CXX_FLAGS_RELEASE "-O3 -flto=auto -DNDEBUG")
+    set(CMAKE_EXE_LINKER_FLAGS_RELEASE "-flto=auto -s")
 endif()
 
 
