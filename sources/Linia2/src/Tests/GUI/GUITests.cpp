@@ -2,6 +2,7 @@
 #include "defines.h"
 #include "Tests/GUI/GUITests.h"
 #include "Windows/ConsoleRS232.h"
+#include "GUI/PageTests/PanelViewTest.h"
 #include <thread>
 
 
@@ -38,6 +39,49 @@ namespace
 
         return true;
     }
+
+
+    bool GUITest_UnsupportedUGO()
+    {
+        if (!PanelViewTest::self)
+        {
+            LOG_ERROR("Тест неизвестного УГО: панель тестов не создана");
+
+            return false;
+        }
+
+        Test *saved = Test::current;
+
+        LibraryCategory category;
+        category.UGO = wxT("UNKNOWN");
+
+        Test test;
+        test.lib = &category;
+        test.name = wxT("Неизвестный тип");
+        test.UGO = wxT("UNKNOWN");
+
+        PanelViewTest::self->SetTest(&test);
+
+        const bool passed = OStT::current == nullptr;
+
+        if (saved)
+        {
+            PanelViewTest::self->SetTest(saved);
+        }
+        else
+        {
+            Test::current = nullptr;
+
+            PanelViewTest::self->Refresh();
+        }
+
+        if (!passed)
+        {
+            LOG_ERROR("Тест неизвестного УГО: создан объект OStT");
+        }
+
+        return passed;
+    }
 }
 
 
@@ -48,6 +92,7 @@ const Tests::TestGroup &GUITests::Group()
         wxT("Тесты GUI"),
         {
             { wxT("AddLine из потока"), GUITest_AddLineFromThread },
+            { wxT("Тест с неизвестным УГО"), GUITest_UnsupportedUGO },
         }
     };
 

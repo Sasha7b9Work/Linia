@@ -40,6 +40,11 @@ void MeasurersSourcers::HideAll()
 
 void MeasurersSourcers::Tune()
 {
+    if (!OStT::current)
+    {
+        return;
+    }
+
     wxPoint point;
 
     if (OStT::current->GetPoint_B(point))
@@ -117,3 +122,4 @@ void MeasurersSourcers::OnEventChangeScanMode()
 {
     ampCollector->FillAllControls();
 }
+

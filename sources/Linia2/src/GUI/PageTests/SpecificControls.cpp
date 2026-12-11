@@ -24,7 +24,10 @@ void SpecificControls::Create(wxWindow *parent)
         bcTypeBJT->SetPosition(Coordinate());
         bcTypeBJT->Bind(wxEVT_COMBOBOX, [](wxCommandEvent &event)
             {
-                OStT::current->ToBJT()->SetType((TypeBJT::E)event.GetInt());
+                if (OStT::current)
+                {
+                    OStT::current->ToBJT()->SetType((TypeBJT::E)event.GetInt());
+                }
             });
         bcTypeBJT->Hide();
     }
@@ -42,7 +45,10 @@ void SpecificControls::Create(wxWindow *parent)
         bcTypeFET->SetPosition(Coordinate());
         bcTypeFET->Bind(wxEVT_COMBOBOX, [](wxCommandEvent &event)
             {
-                OStT::current->ToFET()->SetType((TypeFET::E)event.GetInt());
+                if (OStT::current)
+                {
+                    OStT::current->ToFET()->SetType((TypeFET::E)event.GetInt());
+                }
             });
     }
 
@@ -59,7 +65,10 @@ void SpecificControls::Create(wxWindow *parent)
         bcCommonElectrodeDIOD->SetPosition(Coordinate());
         bcCommonElectrodeDIOD->Bind(wxEVT_COMBOBOX, [](wxCommandEvent &event)
             {
-                OStT::current->ToDIOD()->SetCommonElectrode((CommonElectrode::E)event.GetInt());
+                if (OStT::current)
+                {
+                    OStT::current->ToDIOD()->SetCommonElectrode((CommonElectrode::E)event.GetInt());
+                }
             });
     }
 
@@ -77,7 +86,10 @@ void SpecificControls::Create(wxWindow *parent)
         bcControlElectrodeTHYR->SetPosition({ coord.x, coord.y + 30 });
         bcControlElectrodeTHYR->Bind(wxEVT_COMBOBOX, [](wxCommandEvent &event)
             {
-                OStT::current->ToTHYR()->SetControlElectrode((ControlElectrode::E)event.GetInt());
+                if (OStT::current)
+                {
+                    OStT::current->ToTHYR()->SetControlElectrode((ControlElectrode::E)event.GetInt());
+                }
             });
     }
 
@@ -125,3 +137,4 @@ wxPoint SpecificControls::Coordinate() const
 {
     return { PanelViewTest::self->GetCenter().x + 50, PanelViewTest::self->CoordinateCollector().y + 20};
 }
+

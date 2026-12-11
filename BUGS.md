@@ -11,24 +11,6 @@
 
 ## Существенные (6-8/10)
 
-### 25. 🔴 `GUI/PageTests/PanelViewTest.cpp:74-80`, `GUI/PageTests/MeasurersSourcers.cpp:45` — разыменование `OStT::current == nullptr` (6/10)
-
-```cpp
-OStT::current = CreateOStT();   // может вернуть nullptr
-
-com_controls.Show();
-
-spec_controls.Tune();
-
-meas_sourcers.Tune();           // MeasurersSourcers::Tune: OStT::current->GetPoint_B(point)
-```
-
-`CreateOStT` (`PanelViewTest.cpp:206-251`) возвращает `nullptr` для типа, не входящего в BJT/BJTS/FET/FETS/DARL/THYR/DIOD/ZENER/RES/CAP, и только логирует «Incorrect type OStT». `MeasurersSourcers::Tune` (`MeasurersSourcers.cpp:45`, `:51`), `PanelViewTest::OnEventPaint` (`PanelViewTest.cpp:127`, `:202`) и обработчики `SpecificControls.cpp:27-80` вызывают методы `OStT::current` без проверки. Категория с незнакомым UGO попадает в список тестов (`Library::ParseCategory` принимает любое имя), и её выбор валит приложение.
-
-**Исправление:** после `CreateOStT()` проверять `nullptr` и не вызывать `Tune`/`Draw`/контролы; тесты с неподдерживаемым типом не показывать.
-
----
-
 ### 26. 🔴 `GUI/PageSettings/MyComputer/FilePanelOperations.cpp:607-632` — Undo для MOVE удаляет перемещённые файлы (6/10)
 
 ```cpp

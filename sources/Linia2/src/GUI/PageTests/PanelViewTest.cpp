@@ -73,6 +73,21 @@ void PanelViewTest::SetTest(Test *_test)
 
     OStT::current = CreateOStT();
 
+    if (!OStT::current)
+    {
+        com_controls.Hide();
+
+        spec_controls.Hide();
+
+        meas_sourcers.HideAll();
+
+        Refresh();
+
+        SaveSettings();
+
+        return;
+    }
+
     com_controls.Show();
 
     spec_controls.Tune();
@@ -87,7 +102,7 @@ void PanelViewTest::SetTest(Test *_test)
 
 void PanelViewTest::OnEventPaint(wxPaintEvent &event)
 {
-    if (Test::current)
+    if (Test::current && OStT::current)
     {
         AutoBufferedPaintDC dc{ this };
 
@@ -312,3 +327,4 @@ void PanelViewTest::SaveSettings()
 {
 
 }
+

@@ -284,6 +284,37 @@ if (srcFTP->DownloadFile(paths.source, tempFile))
 
 **Проверка:** сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений. Тесты группы «Тесты файловых операций» проверяют совпадающие каталоги, разные каталоги, разные хосты и корневой каталог; группа добавлена в `AllGroups()` и `RunAtStartup()`. Тест «FTP: один каталог» фиксирует именно отсутствовавшую проверку: если убрать установку `sameLocation`, он падает. Автоматический прогон тестов не выполнялся — приложение не запускалось; тесты выполнятся при следующем старте или из окна «Настройки» → «Тесты».
 
+## 25. ✅ `GUI/PageTests/PanelViewTest.cpp:74-80`, `GUI/PageTests/MeasurersSourcers.cpp:45` — разыменование `OStT::current == nullptr` (было 6/10)
+
+Исправлено: 11.12.2026
+
+```cpp
+OStT::current = CreateOStT();
+
+if (!OStT::current)
+{
+    com_controls.Hide();
+
+    spec_controls.Hide();
+
+    meas_sourcers.HideAll();
+
+    Refresh();
+
+    SaveSettings();
+
+    return;
+}
+```
+
+**Файлы:** `GUI/PageTests/PanelViewTest.cpp` (`SetTest`, `OnEventPaint`), `GUI/PageTests/MeasurersSourcers.cpp` (`Tune`), `GUI/PageTests/SpecificControls.cpp` (обработчики `wxEVT_COMBOBOX`), `Tests/GUI/GUITests.cpp` (тест «Тест с неизвестным УГО»).
+
+**Причина:** `CreateOStT()` возвращает `nullptr` для УГО, не входящего в поддерживаемые типы, и только пишет ошибку в лог. `SetTest()` продолжал вызывать `spec_controls.Tune()` и `meas_sourcers.Tune()`, а `Tune()` обращался к `OStT::current->GetPoint_B/S` — выбор категории с незнакомым УГО ронял приложение. `OnEventPaint()` и обработчики комбобоксов также разыменовывали `OStT::current` без проверки.
+
+**Исправление:** при `nullptr` после `CreateOStT()` панель скрывает общие и специфичные органы управления, измерители и источники и не запускает `Tune`/`Draw`. `OnEventPaint` рисует схему только при наличии и `Test::current`, и `OStT::current`; в `MeasurersSourcers::Tune` и обработчиках комбобоксов добавлены проверки `OStT::current`.
+
+**Проверка:** тест «Тест с неизвестным УГО» в группе «Тесты GUI» до исправления ронял приложение (`0xC0000005` в `MeasurersSourcers::Tune`), после исправления проходит; проверено реальным запуском Debug-сборки. Сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
+
 ## 39. ✅ `Utils/Log.cpp:129-220` — кириллица в логе и консоли сохранялась в двойной кодировке (было 4/10)
 
 Исправлено: 11.12.2026
