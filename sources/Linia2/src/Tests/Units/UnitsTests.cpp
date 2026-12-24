@@ -12,6 +12,7 @@
 #include "Communicator/SPI/SPI.h"
 #include "Settings/Tests/Library/Library.h"
 #include "Settings/FileJSON.h"
+#include "Settings/Color.h"
 #pragma warning(push, 0)
     #include <wx/file.h>
 #pragma warning(pop)
@@ -639,6 +640,26 @@ namespace
     }
 
 
+    bool UnitsTest_ColorPacking()
+    {
+        const Color color(0x12, 0x34, 0x56, 200);
+
+        if (color.GetRed() != 0x12)             return false;
+        if (color.GetGreen() != 0x34)           return false;
+        if (color.GetBlue() != 0x56)            return false;
+        if (color.GetBrightness() != 200)       return false;
+
+        const Color opaque(0xAB, 0xCD, 0xEF);
+
+        if (opaque.GetRed() != 0xAB)            return false;
+        if (opaque.GetGreen() != 0xCD)          return false;
+        if (opaque.GetBlue() != 0xEF)           return false;
+        if (opaque.GetBrightness() != 255)      return false;
+
+        return true;
+    }
+
+
     class TestIDevice : public IDevice
     {
     public:
@@ -1002,6 +1023,8 @@ const Tests::TestGroup &UnitsTests::Group()
                 wxT("Добавление и удаление символов в String, копирование строк") },
             { wxT("String: отрицательный индекс"),    UnitsTest_StringNegativeIndex,
                 wxT("operator[] при отрицательном индексе возвращает нулевой символ") },
+            { wxT("Color: упаковка"),                 UnitsTest_ColorPacking,
+                wxT("Упаковка и распаковка каналов цвета и яркости") },
             { wxT("String: слова/регистр"),           UnitsTest_StringWords,
                 wxT("Получение слов, смена регистра и сравнение строк String") },
             { wxT("Math::GetIntersectionX/Y"),        UnitsTest_MathIntersections,

@@ -7,7 +7,7 @@ struct Color
 {
     Color(uint8 r, uint8 g, uint8 b, uint8 brightness = 255)
     {
-        value = b + (uint)(g << 8) + (uint)(r << 16) + (uint)(brightness << 24);
+        value = (uint)b + ((uint)g << 8) + ((uint)r << 16) + ((uint)brightness << 24);
     }
 
     Color(uint _value = 0) : value(_value) { }
