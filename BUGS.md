@@ -71,31 +71,21 @@
 
 | № | Название | Файл:строка | Обнаружен | Опасность | Тест |
 |---|---|---|---|---|---|
-| 7 | Файл лога обнуляется при каждом запуске | `Utils/Log.cpp:45-54` | 27.11.2026 | MIDDLE | НЕТ |
 | 9 | Жёстко заданный Linux-путь для бинарного файла данных | `IPPP/Real/RealDevice.cpp:264` | 27.11.2026 | MIDDLE | НЕТ |
 | 10 | Утечки памяти при загрузке библиотеки | `Settings/Tests/Library/Library.cpp:23,69` | 27.11.2026 | MIDDLE | НЕТ |
 | 19 | Неинициализированные данные при отказе SPI | `IPPP/Real/RealDevice.cpp:220-240` | 27.11.2026 | MIDDLE | НЕТ |
-| 23 | Ошибка чтения (`-1`) воспринимается как принятые данные (латентный) | `Communicator/ComPort/ComPort.cpp:159-196` | 27.11.2026 | MIDDLE | НЕТ |
-| 33 | Гонка доступа к `RingBuffer` между потоком UART и главным потоком | `Utils/RingBuffer.h:13-16`; `IPPP/SCPI/SCPI.cpp:52,59` | 27.11.2026 | MIDDLE | НЕТ |
+| 23 | Ошибка чтения (`-1`) воспринимается как принятые данные (латентный) | `Communicator/ComPort/ComPort.cpp:160-198` | 27.11.2026 | MIDDLE | НЕТ |
+| 33 | Гонка доступа к `RingBuffer` между потоком UART и главным потоком | `Utils/RingBuffer.h:13-17`; `IPPP/SCPI/SCPI.cpp:52,59` | 27.11.2026 | MIDDLE | НЕТ |
 | 34 | Нет проверки, что корень JSON — объект | `Settings/Tests/Library/Library.cpp:17-21` | 27.11.2026 | MIDDLE | НЕТ |
 | 35 | Неверные максимальные значения в таблицах диапазонов (латентный) | `Settings/Tests/Ranges.cpp:21,43` | 27.11.2026 | MIDDLE | НЕТ |
 
-#### 7. Файл лога обнуляется при каждом запуске
-
-`Log` вызывает `log_file.Create(file_name)` до проверки `Exists()`. `wxTextFile::Create()`
-открывает файл в режиме `wxFile::write` и усекает существующий, поэтому после `Create()`
-проверка `Exists()` всегда истинна, ветка `else` недостижима, а лог теряется при каждом
-старте. Механика `CutSize()` (`Utils/Log.cpp:233-242`, обрезка до 10000 строк) теряет смысл.
-
-Предлагаемое исправление: вызывать `Create()` только если файла нет; существующий открывать
-через `Open()`.
-
 #### 9. Жёстко заданный Linux-путь для бинарного файла данных
 
-`RealDevice::OpenNewBinaryFile()` (`IPPP/Real/RealDevice.cpp:264`) всегда использует
-`basePath = "/mnt/nvme/data/"`, тогда как `OpenNewTextFile()` (`:285-289`) выбирает путь по
-`#ifdef _WIN32` (`D:\`). На Windows открытие `/mnt/nvme/data/<время>.bin` заведомо не удаётся;
-ошибка не логируется, и бинарный дамп данных молча не пишется (текстовый при этом пишется).
+`RealDevice::OpenNewBinaryFile()` (`IPPP/Real/RealDevice.cpp:254-273`, строка `:264`) всегда
+использует `basePath = "/mnt/nvme/data/"`, тогда как `OpenNewTextFile()` (`:275-289`) выбирает
+путь по `#ifdef _WIN32` (`D:\`). На Windows открытие `/mnt/nvme/data/<время>.bin` заведомо не
+удаётся; ошибка не логируется, и бинарный дамп данных молча не пишется (текстовый при этом
+пишется).
 
 Предлагаемое исправление: применить ту же платформенную ветку, что и в `OpenNewTextFile()`,
 и логировать ошибку открытия.
@@ -116,7 +106,7 @@
 В `RealDevice.cpp:220-240` результат `SPI::ReadFPGA((uint8 *)data, NUMBER_ADC * 2 + 1)`
 игнорируется, а локальный `uint16 data[5]` не инициализирован. `SPI::ReadFPGA`
 (`Communicator/SPI/SPI.cpp:170-215`) возвращает `false`, ничего не записав в буфер, если
-`/dev/spidev0.0` не открыт (`:178-181`) или не прошёл `ioctl` (`:190`, `:212`). При отказе SPI
+`/dev/spidev0.0` не открыт (`:178-181`) или не прошёл `ioctl` (`:205`). При отказе SPI
 в буферы графиков и файлы данных попадает стековый мусор; чтение неинициализированной памяти —
 неопределённое поведение.
 
@@ -125,28 +115,27 @@
 
 #### 23. Ошибка чтения (`-1`) воспринимается как принятые данные (латентный)
 
-В `ComPort.cpp:159-196` `int n = ComPort::Receive(...)`; проверка `if (n)` истинна и для `-1`.
+В `ComPort.cpp:160-198` `int n = ComPort::Receive(...)`; проверка `if (n)` истинна и для `-1`.
 `RS232_PollComport` на Windows возвращает `-1` при ошибке `ReadFile`
 (`Communicator/ComPort/rs232.cpp:738-740`): `bytes_in_buffer` становится `-1`, следующий вызов
 передаёт `buffer - 1` с размером `SIZE_BUFFER + 1` — запись до начала и за конец статического
-буфера, а `std::memset(..., (uint)(SIZE_BUFFER - bytes_in_buffer))` (`:196`) затирает на байт
-больше. Сейчас недостижимо: `ComPort::Connect` закомментирован (`Application.cpp:172`), а
-`UpdateConnected` вызывается только из `WaitWord`, у которого нет вызовов.
+буфера, а `std::memset(..., (uint)(SIZE_BUFFER - bytes_in_buffer))` (`:197`) затирает на байт
+больше. Сейчас недостижимо: `ComPort::Connect` закомментирован (`Application.cpp:173`), а
+`UpdateConnected` вызывается только из `WaitWord` (`:251-269`), у которого нет вызовов.
 
 Предлагаемое исправление: `if (n > 0)` вместо `if (n)`.
 
 #### 33. Гонка доступа между потоком UART и главным потоком
 
-`RingBuffer` (`Utils/RingBuffer.h:13-16`) не потокобезопасен: `Push` выполняется в потоке
+`RingBuffer` (`Utils/RingBuffer.h:13-17`) не потокобезопасен: `Push` выполняется в потоке
 чтения UART (`UART::ReaderThreadFunc` → `recv_callback` → `SCPI::OnEventCallback`,
 `SCPI.cpp:35-53`, поток создаётся в `Communicator/UART/UART.cpp:114`), а `Pop`/`IsEmpty` — в
 главном потоке (`RealDevice::ApplicationTask` → `SCPI::ApplicationTask`, `SCPI.cpp:57-62`).
-Поля `in`/`out` — обычные `int` без атомарности и блокировки: одновременный доступ — data race
-(UB). Помимо перезаписи непрочитанных данных из п. 12 возможны потерянные или задвоенные байты
-и разбор мусора вместо SCPI-команд.
+Поля `in`, `out` и `count` — обычные `int` без атомарности и блокировки: одновременный доступ —
+data race (UB). Возможны потерянные или задвоенные байты и разбор мусора вместо SCPI-команд.
 
-Предлагаемое исправление: сделать `in`/`out` атомарными (с ослабленным порядком) либо
-защитить `Push`/`Pop` мьютексом, заодно решив вопрос переполнения.
+Предлагаемое исправление: сделать поля атомарными (с ослабленным порядком) либо защитить
+`Push`/`Pop`/`IsEmpty` мьютексом.
 
 #### 34. Нет проверки, что корень JSON — объект
 
@@ -167,8 +156,8 @@ rapidjson: assert в Debug-сборке, неопределённое повед
 { 1e1, 1e0 } }` должна иметь `max_abs` = `1e1`. В остальных строках таблиц `max_abs`
 совпадает с подписью диапазона. Ошибки дают расхождение в 10 раз для диапазона 10 A
 (1 A вместо 10 A) и на 20 % для 400/500 nA. Сейчас `RangeI`/`RangeU` используются только в
-`SoftTests/DataTests.cpp`, поэтому на измерения не влияют; проявятся при подключении
-конвертеров `DataConverterI/U`.
+`Tests/Data/DataTests.cpp` (и там проверяется лишь строка `RowRange::_124`), поэтому на
+измерения не влияют; проявятся при подключении конвертеров `DataConverterI/U`.
 
 Предлагаемое исправление: `{ 4e-7, 5e-7 }` и `{ 1e1, 1e1 }`.
 
@@ -179,55 +168,60 @@ rapidjson: assert в Debug-сборке, неопределённое повед
 | № | Файл:строка | Суть | Обнаружен | Опасность | Тест |
 |---|---|---|---|---|---|
 | 13 | `Utils/GlobalFunctions.cpp:296` | `interfaces[0]` без проверки на пустоту; при успешном `GetAdaptersAddresses` с пустым списком — UB, проверять `!interfaces.empty()` и возвращать `""` | 27.11.2026 | LOW | НЕТ |
-| 14 | `Communicator/ComPort/ComPort.cpp:177`; `Utils/Log.cpp:141,160` | разыменование `ConsoleRS232::self` без проверки (приём до создания/после закрытия консоли); добавить проверку как в `Log::Write()` | 27.11.2026 | LOW | НЕТ |
+| 14 | `Communicator/ComPort/ComPort.cpp:178`; `Utils/Log.cpp:163,186` | разыменование `ConsoleRS232::self` без проверки (приём до создания/после закрытия консоли); добавить проверку как в `Log::Write()` | 27.11.2026 | LOW | НЕТ |
 | 15 | `Utils/StringUtils.cpp:12-45` | `String2Int`: на пустой строке `str++` уводит за `'\0'`, на длинных числах переполняет `int` (UB); проверять `*str` до сдвига и ограничить длину | 27.11.2026 | LOW | НЕТ |
 | 16 | `Utils/String.cpp:191-201` | `operator[]` при `i < 0` возвращает `buffer[i]` до начала буфера; условие `i < 0 || Size() < i` | 27.11.2026 | LOW | НЕТ |
-| 22 | `IPPP/SCPI/SCPI.cpp:167` | `memmove` копирует на 2 байта больше (`pointer - pos + 1` вместо `pointer - pos - 1`), возможный выход за границу; исправить длину и убрать `//-V201` | 27.11.2026 | LOW | НЕТ |
+| 22 | `IPPP/SCPI/SCPI.cpp:179` | `memmove` копирует на 2 байта больше (`pointer - pos + 1` вместо `pointer - pos - 1`), возможный выход за границу; исправить длину и убрать `//-V201` | 27.11.2026 | LOW | НЕТ |
 | 28 | `GUI/PageMeasures/PageMeasures.cpp:55,112` | `GraphMeasure::CreateForEmulator` вызывается дважды (20 кривых вместо 10), элементы `entities` не освобождаются в деструкторе | 27.11.2026 | LOW | НЕТ |
 | 29 | `GUI/Controls/ControlDataFPGA.cpp:106-110` | при авто-масштабе постоянного сигнала `max_value == min_value` — деление на ноль, `NaN` и UB при приведении к `int` | 27.11.2026 | LOW | НЕТ |
 | 30 | `GUI/Controls/Knob.cpp:16` | `static float delta` одна на все `KnobWidget` и не сбрасывается; хранить в поле экземпляра и обнулять при захвате/отпускании | 27.11.2026 | LOW | НЕТ |
 | 31 | `GUI/PageDebug/Notebook/Register.cpp:647,659` | `1 << i` при `i == 31` — сдвиг в знаковый бит (UB); реально используется 32 разряда, нужно `1u << i` | 27.11.2026 | LOW | НЕТ |
-| 36 | `MainWindow.cpp:142,158,166-167` | результаты `Config::ReadString`/`ReadInt`/`Read` не присваиваются, настройки шрифта из конфигурации не применяются | 27.11.2026 | LOW | НЕТ |
-| 37 | `Application.cpp:251,315-319` | результат `IDevice::Init()` игнорируется, работа идёт с неинициализированным устройством; `IDevice::impl` обнуляется без `delete` | 27.11.2026 | LOW | НЕТ |
+| 36 | `MainWindow.cpp:141,157,165-166` | результаты `Config::ReadString`/`ReadInt`/`Read` не присваиваются, настройки шрифта из конфигурации не применяются | 27.11.2026 | LOW | НЕТ |
+| 37 | `Application.cpp:252,318-319` | результат `IDevice::Init()` игнорируется, работа идёт с неинициализированным устройством; `IDevice::impl` обнуляется без `delete` | 27.11.2026 | LOW | НЕТ |
 | 38 | `Settings/Color.h:10` | `brightness << 24` переполняет `int` (UB); конструктор с явным `brightness` сейчас не вызывается, нужно `((uint)brightness << 24)` | 27.11.2026 | LOW | НЕТ |
 
 ---
 
 ## Порядок исправления
 
-1. MIDDLE: 7, 9, 10, 19, 23, 33, 34, 35.
+1. MIDDLE: 9, 10, 19, 23, 33, 34, 35.
 2. Открытые мелочи (LOW): 13, 14, 15, 16, 22, 28, 29, 30, 31, 36, 37, 38.
+
+---
+
+## Проверено и НЕ является багом (не переоткрывать)
+
+- **Обнуление лога при каждом запуске (п. 7)** (`Utils/Log.cpp:55-81`) — не воспроизводится:
+  в используемой версии wxWidgets `wxTextFile::Create()` для существующего файла возвращает
+  `false` и не усекает его; проверка `wxFile::Exists(file_name)` истинна, и `log_file.Open()`
+  открывает существующий лог с сохранённым содержимым. Проверено тестом с временным файлом;
+  `CutSize()` работает.
 
 ---
 
 ## Карта файлов, где искать
 
 ```
-Application.cpp                     точка входа, IDevice::Init/DeInit
+Application.cpp                     точка входа, IDevice::Init/OnExit
 MainWindow.cpp                      настройки шрифта, главное окно
-defines.cpp                         BitSet128::FromASCII
-Communicator/ComPort/ComPort.cpp    приём/передача, статический буфер, неверный n = -1
-Communicator/ClientHTTP/ClientHTTP.cpp очередь отправки, connect() без таймаута
+Communicator/ComPort/ComPort.cpp    приём/передача, статический буфер, n = -1, ConsoleRS232::self
 Communicator/UART/UART.cpp          поток чтения UART
 Communicator/SPI/SPI.cpp            SPI::ReadFPGA, отказ устройства
 IPPP/Real/RealDevice.cpp            SPI, пути бинарных/текстовых дампов
-IPPP/SCPI/HeadSCPI.cpp              разбор команд UPGRADE/HEAD/CONTENT/END
-IPPP/SCPI/SCPI.cpp                  RingBuffer, разбор SCPI-команд
+IPPP/SCPI/SCPI.cpp                  RingBuffer, разбор SCPI-команд, memmove
 GUI/Controls/ControlDataFPGA.cpp    авто-масштаб графика
 GUI/Controls/Knob.cpp               общая статическая delta
 GUI/PageDebug/Notebook/Register.cpp побитовые сдвиги регистров
 GUI/PageMeasures/PageMeasures.cpp   кривые эмулятора
-GUI/PageSettings/MyComputer/FilePanelOperations.cpp Undo для MOVE
-GUI/PageSettings/MyComputer/FilePanelController.cpp разбор FTP-пути
 Settings/Color.h                    упаковка цвета
 Settings/Tests/Library/Library.cpp  загрузка библиотеки, утечки, корень JSON
 Settings/Tests/Ranges.cpp           таблицы диапазонов
+Tests/Data/DataTests.cpp            тест конвертеров (только RowRange::_124)
 Utils/GlobalFunctions.cpp           интерфейсы сети
-Utils/Log.cpp                       файл лога, ConsoleRS232::self
-Utils/RingBuffer.cpp                кольцевой буфер
-Utils/RingBuffer.h                  кольцевой буфер, in/out
-Utils/String.cpp                    String::operator[], String::GetWord
-Utils/StringUtils.cpp               SU::GetWord, String2Int
-Windows/ConsoleRS232.cpp            консоль, GetWord из ввода пользователя
+Utils/Log.cpp                       ConsoleRS232::self
+Utils/RingBuffer.h                  кольцевой буфер, in/out/count
+Utils/RingBuffer.cpp                кольцевой буфер, Push/Pop/IsEmpty
+Utils/String.cpp                    String::operator[]
+Utils/StringUtils.cpp               String2Int
 ```
 
