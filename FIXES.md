@@ -803,3 +803,53 @@ PageMeasures::~PageMeasures()
 
 **Проверка:** добавлен тест «Кривые эмулятора» в группу «Тесты GUI»: проверяет, что `PageMeasures::self->entities.size() == 10`. До исправления тест падал (20 кривых), после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
 
+## 10. ✅ `Settings/Tests/Library/Library.cpp:9-72,85-116` — утечки памяти при загрузке библиотеки (было 5/10)
+
+Исправлено: 24.12.2026
+
+```cpp
+LibraryCategory::~LibraryCategory()
+{
+    for (Test *test : tests)
+    {
+        delete test;
+    }
+}
+
+Library::~Library()
+{
+    for (LibraryCategory *category : categories)
+    {
+        delete category;
+    }
+}
+...
+const wxString name = wxString::FromUTF8(it->name.GetString());
+
+if (name.StartsWith("REM"))
+{
+    continue;
+}
+
+LibraryCategory *library = new LibraryCategory();
+
+if (ParseCategory(library, name, it->value))
+{
+    categories.push_back(library);
+}
+else
+{
+    delete library;
+
+    exist_errors = true;
+}
+```
+
+**Файлы:** `Settings/Tests/Library/Library.h` (`~LibraryCategory`, `~Library`), `Settings/Tests/Library/Library.cpp` (`~LibraryCategory`, `~Library`, `Read`, `ParseCategory`), `Tests/Units/UnitsTests.cpp` (тест `UnitsTest_LibraryNoLeaksOnRem`).
+
+**Причина:** `Library::Read` создавал `LibraryCategory` до проверки `REM` и не освобождал его для `REM`-блоков и при ошибке `ParseCategory`; `ParseCategory` не удалял `Test` при неудачном `ParseTest`. Утечки накапливались при загрузке.
+
+**Исправление:** проверка `REM` выполняется до создания категории; при ошибке `ParseCategory` категория удаляется; при ошибке `ParseTest` удаляется тест; добавлены деструкторы `LibraryCategory` (удаляет тесты) и `Library` (удаляет категории).
+
+**Проверка:** добавлен тест «Библиотека: без утечек» в группу «Юнит-тесты»: JSON с 20 000 `REM`-блоков, вокруг `Library::Read` измеряется `PrivateUsage` процесса на Windows; прирост должен быть меньше 500 КБ. До исправления тест падал (утечка ~2,9 МБ), после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
+

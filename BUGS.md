@@ -50,6 +50,7 @@
 | 6 | Динамические данные передаются как строка формата | 27.11.2026 | HIGH | 10.12.2026 | [`FIXES.md`](FIXES.md), запись 6 | НЕТ |
 | 8 | Чтение за концом строки при разборе параметров `UPGRADE` | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 8 | ДА (`SCPITest_UpgradeInvalidRejected`) |
 | 9 | Жёстко заданный Linux-путь для бинарного файла данных | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 9 | ДА (`FileOpTest_DataDirectory`) |
+| 10 | Утечки памяти при загрузке библиотеки | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 10 | ДА (`UnitsTest_LibraryNoLeaksOnRem`) |
 | 11 | `BitSet128::FromASCII`: переполнение буфера и всегда нулевая старшая половина | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 11 | ДА (`UnitsTest_BitSet128FromASCII`) |
 | 12 | Нет обнаружения переполнения кольцевого буфера | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 12 | ДА (`UnitsTest_RingBufferOverflow`) |
 | 17 | Потеря данных при частичной записи в UART | 27.11.2026 | HIGH | 10.12.2026 | [`FIXES.md`](FIXES.md), запись 17 | НЕТ |
@@ -76,19 +77,7 @@
 
 | № | Название | Файл:строка | Обнаружен | Опасность | Тест |
 |---|---|---|---|---|---|
-| 10 | Утечки памяти при загрузке библиотеки | `Settings/Tests/Library/Library.cpp:23,69` | 27.11.2026 | MIDDLE | НЕТ |
 | 23 | Ошибка чтения (`-1`) воспринимается как принятые данные (латентный) | `Communicator/ComPort/ComPort.cpp:160-198` | 27.11.2026 | MIDDLE | НЕТ |
-
-#### 10. Утечки памяти при загрузке библиотеки
-
-В `Library.cpp:23` `LibraryCategory *library = new LibraryCategory()` создаётся до проверок и
-не освобождается для `REM`-блоков и при ошибке `ParseCategory()`. В `ParseCategory()`
-(`:69-80`) `Test *test = new Test{ library }` также не удаляется при неудачном `ParseTest`.
-При повторной загрузке библиотеки утечки накапливаются на каждый `REM`, категорию с ошибкой
-разбора и некорректный тест.
-
-Предлагаемое исправление: создавать объект после проверки имени или использовать
-`std::unique_ptr`/`std::vector<std::unique_ptr<...>>`.
 
 #### 23. Ошибка чтения (`-1`) воспринимается как принятые данные (латентный)
 
@@ -124,7 +113,7 @@
 
 ## Порядок исправления
 
-1. MIDDLE: 10, 23.
+1. MIDDLE: 23.
 2. Открытые мелочи (LOW): 13, 14, 15, 16, 22, 29, 30, 31, 36, 37, 38.
 
 ---
@@ -152,7 +141,6 @@ GUI/Controls/ControlDataFPGA.cpp    авто-масштаб графика
 GUI/Controls/Knob.cpp               общая статическая delta
 GUI/PageDebug/Notebook/Register.cpp побитовые сдвиги регистров
 Settings/Color.h                    упаковка цвета
-Settings/Tests/Library/Library.cpp  загрузка библиотеки, утечки памяти
 Utils/GlobalFunctions.cpp           интерфейсы сети
 Utils/Log.cpp                       ConsoleRS232::self
 Utils/String.cpp                    String::operator[]

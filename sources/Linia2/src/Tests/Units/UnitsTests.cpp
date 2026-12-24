@@ -8,6 +8,16 @@
 #include "Utils/GlobalFunctions.h"
 #include "IPPP/Real/RealDevice.h"
 #include "Communicator/SPI/SPI.h"
+#include "Settings/Tests/Library/Library.h"
+#include "Settings/FileJSON.h"
+#pragma warning(push, 0)
+    #include <wx/file.h>
+#pragma warning(pop)
+#if defined(_WIN32)
+    #include <windows.h>
+    #include <psapi.h>
+    #pragma comment(lib, "psapi.lib")
+#endif
 #include <cstring>
 #include <limits>
 #include <string>
@@ -674,6 +684,90 @@ namespace
     }
 
 
+    bool UnitsTest_LibraryNoLeaksOnRem()
+    {
+#if defined(_WIN32)
+        const int count = 20000;
+
+        wxString content = wxT("{");
+
+        for (int i = 0; i < count; i++)
+        {
+            if (i)
+            {
+                content += wxT(",");
+            }
+
+            content += wxString::Format(wxT("\"REM%d\":{\"name\":\"x\"}"), i);
+        }
+
+        content += wxT("}");
+
+        const wxString name = wxT("linia_library_leak_test.json");
+        const wxString path = wxString::FromUTF8(GF::GetFullPath(name.ToUTF8().data()).c_str());
+
+        if (wxFileExists(path))
+        {
+            wxRemoveFile(path);
+        }
+
+        const std::string utf(content.ToUTF8().data());
+        {
+            wxFile file;
+
+            const int len = (int)utf.size();
+            const int written = file.Create(path) ? (int)file.Write(utf.data(), (size_t)len) : -1;
+
+            if (written != len)
+            {
+                file.Close();
+                wxRemoveFile(path);
+
+                return false;
+            }
+        }
+
+        FileJSON json;
+
+        if (!json.Load(name.ToUTF8().data()))
+        {
+            wxRemoveFile(path);
+
+            return false;
+        }
+
+        Library library;
+
+        PROCESS_MEMORY_COUNTERS_EX before = {};
+        PROCESS_MEMORY_COUNTERS_EX after = {};
+
+        GetProcessMemoryInfo(GetCurrentProcess(), (PROCESS_MEMORY_COUNTERS *)&before, sizeof(before));
+        const bool ok = library.Read(&json);
+        GetProcessMemoryInfo(GetCurrentProcess(), (PROCESS_MEMORY_COUNTERS *)&after, sizeof(after));
+
+        wxRemoveFile(path);
+
+        if (!ok)
+        {
+            return false;
+        }
+
+        const long long leaked = (long long)after.PrivateUsage - (long long)before.PrivateUsage;
+
+        if (leaked > 500 * 1024)
+        {
+            LOG_ERROR("Library::Read: утечка при REM-блоках: %lld байт", leaked);
+
+            return false;
+        }
+
+        return true;
+#else
+        return true;
+#endif
+    }
+
+
     bool UnitsTest_BitSet128FromASCII()
     {
         const wxString text = wxT("0123456789ABCDEFFEDCBA9876543210");
@@ -782,6 +876,8 @@ const Tests::TestGroup &UnitsTests::Group()
                 wxT("Разбор 128-битного hex: обе половины, ограничение длины и короткая строка") },
             { wxT("SPI: отказ ReadFPGA"),             UnitsTest_SPIReadFrame,
                 wxT("При отказе SPI кадр не считается прочитанным и буфер не меняется") },
+            { wxT("Библиотека: без утечек"),          UnitsTest_LibraryNoLeaksOnRem,
+                wxT("Загрузка библиотеки с REM-блоками не оставляет утечек памяти") },
         }
     };
 

@@ -6,6 +6,24 @@
 Test *Test::current = nullptr;
 
 
+LibraryCategory::~LibraryCategory()
+{
+    for (Test *test : tests)
+    {
+        delete test;
+    }
+}
+
+
+Library::~Library()
+{
+    for (LibraryCategory *category : categories)
+    {
+        delete category;
+    }
+}
+
+
 bool Library::Read(FileJSON *_file)
 {
     bool exist_errors = false;
@@ -25,21 +43,29 @@ bool Library::Read(FileJSON *_file)
 
     for (auto it = doc.MemberBegin(); it != doc.MemberEnd(); ++it)
     {
-        if (it->value.IsObject())
+        if (!it->value.IsObject())
         {
-            LibraryCategory *library = new LibraryCategory();
+            continue;
+        }
 
-            if (!wxString(it->name.GetString()).StartsWith("REM"))              // С последовательности "REM" начинаются комментарии. Пропускаем
-            {
-                if (ParseCategory(library, it->name.GetString(), it->value))
-                {
-                    categories.push_back(library);
-                }
-                else
-                {
-                    exist_errors = true;
-                }
-            }
+        const wxString name = wxString::FromUTF8(it->name.GetString());
+
+        if (name.StartsWith("REM"))             // С последовательности "REM" начинаются комментарии. Пропускаем
+        {
+            continue;
+        }
+
+        LibraryCategory *library = new LibraryCategory();
+
+        if (ParseCategory(library, name, it->value))
+        {
+            categories.push_back(library);
+        }
+        else
+        {
+            delete library;
+
+            exist_errors = true;
         }
     }
 
@@ -83,6 +109,8 @@ bool Library::ParseCategory(LibraryCategory *library, const wxString &name_categ
             }
             else
             {
+                delete test;
+
                 return false;
             }
         }

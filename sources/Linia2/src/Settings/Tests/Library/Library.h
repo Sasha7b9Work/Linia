@@ -38,6 +38,8 @@ class LibraryCategory
 {
 public:
 
+    ~LibraryCategory();
+
     wxString name{ "" };
     wxString UGO{ "" };
     std::vector<Test *> tests;
@@ -47,6 +49,8 @@ public:
 class Library
 {
 public:
+
+    ~Library();
 
     bool Read(FileJSON *);
 
