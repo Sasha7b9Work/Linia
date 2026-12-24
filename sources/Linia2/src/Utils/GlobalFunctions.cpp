@@ -293,6 +293,11 @@ wxString GF::GetSelfIP()
 
     free(adapter_addresses);
 
+    if (interfaces.empty())
+    {
+        return "";
+    }
+
     return wxString(interfaces[0].ipv4);
 
 #else

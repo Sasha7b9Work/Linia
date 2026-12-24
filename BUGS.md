@@ -52,6 +52,7 @@
 | 10 | Утечки памяти при загрузке библиотеки | `Settings/Tests/Library/Library.cpp:9-72,85-116` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_LibraryNoLeaksOnRem`) |
 | 11 | `BitSet128::FromASCII`: переполнение буфера и всегда нулевая старшая половина | `defines.cpp:20-36` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_BitSet128FromASCII`) |
 | 12 | Нет обнаружения переполнения кольцевого буфера | `Utils/RingBuffer.cpp:6-49` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_RingBufferOverflow`) |
+| 13 | `interfaces[0]` без проверки на пустоту в `GetSelfIP` | `Utils/GlobalFunctions.cpp:296` | 27.11.2026 | LOW | 24.12.2026 | НЕТ |
 | 14 | Разыменование `ConsoleRS232::self` без проверки | `Utils/Log.cpp:163,186`; `Communicator/ComPort/ComPort.cpp:178`; `MainWindow.cpp:105` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_LogWithoutConsole`) |
 | 15 | `String2Int`: выход за `'\0'` на пустой строке и переполнение `int` | `Utils/StringUtils.cpp:15-47` | 27.11.2026 | LOW | 24.12.2026 | ДА (`UnitsTest_String2Int`) |
 | 16 | `String::operator[]` при отрицательном индексе читает память до буфера | `Utils/String.cpp:191-201` | 27.11.2026 | LOW | 24.12.2026 | ДА (`UnitsTest_StringNegativeIndex`) |
@@ -91,7 +92,6 @@
 
 | № | Файл:строка | Суть | Обнаружен | Опасность | Тест |
 |---|---|---|---|---|---|
-| 13 | `Utils/GlobalFunctions.cpp:296` | `interfaces[0]` без проверки на пустоту; при успешном `GetAdaptersAddresses` с пустым списком — UB, проверять `!interfaces.empty()` и возвращать `""` | 27.11.2026 | LOW | НЕТ |
 | 31 | `GUI/PageDebug/Notebook/Register.cpp:647,659` | `1 << i` при `i == 31` — сдвиг в знаковый бит (UB); реально используется 32 разряда, нужно `1u << i` | 27.11.2026 | LOW | НЕТ |
 | 38 | `Settings/Color.h:10` | `brightness << 24` переполняет `int` (UB); конструктор с явным `brightness` сейчас не вызывается, нужно `((uint)brightness << 24)` | 27.11.2026 | LOW | НЕТ |
 
@@ -99,7 +99,7 @@
 
 ## Порядок исправления
 
-1. Открытые мелочи (LOW): 13, 31, 38.
+1. Открытые мелочи (LOW): 31, 38.
 
 ---
 
