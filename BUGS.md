@@ -28,7 +28,7 @@
 | Поток | Точка входа | Что делает |
 |---|---|---|
 | GUI | `MainWindow`, главный поток wxWidgets | интерфейс, настройки, измерения, консоль |
-| UART | `UART::ReaderThreadFunc` (`Communicator/UART/UART.cpp:114`), pthread | приём байтов, `recv_callback` → `SCPI::OnEventCallback` |
+| UART | `UART::ReaderThreadFunc` (`Communicator/UART/UART.cpp:370`), pthread | приём байтов, `recv_callback` → `SCPI::OnEventCallback` |
 | ClientHTTP | рабочий поток `ClientHTTP` (`Communicator/ClientHTTP/ClientHTTP.cpp`) | отправка очереди логов и данных |
 
 Главные открытые риски текущей редакции:
@@ -41,44 +41,44 @@
 
 | № | Название | Файл:строка | Обнаружен | Опасность | Исправлен | Тест |
 |---|---|---|---|---|---|---|
-| 1 | `vsprintf` без проверки размера буфера | `Utils/Log.cpp:154,177,200,238`; `IPPP/Real/RealDevice.cpp:95`; `IPPP/Emulator/EmulatorDevice.cpp:60` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
+| 1 | `vsprintf` без проверки размера буфера | `Utils/Log.cpp:154,180,206,244`; `IPPP/Real/RealDevice.cpp:105`; `IPPP/Emulator/EmulatorDevice.cpp:60` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
 | 2 | `Push` без контроля границ, переполнение буфера приёма | `IPPP/SCPI/SCPI.cpp:81-90` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
-| 3 | Результат `FindMember()` разыменовывался без проверки на `MemberEnd()` | `Settings/FileJSON.cpp:145,184,206` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
-| 4 | `WaitWord()` зацикливается навсегда, если слово не пришло | `Communicator/ComPort/ComPort.cpp:251-269` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
-| 5 | `SplitToWords` копирует строку в стековый буфер без контроля длины | `Utils/StringUtils.cpp:120-129` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
-| 6 | Динамические данные передаются как строка формата | `Utils/Log.cpp:157,180,203,241`; `Windows/ConsoleRS232.cpp:81` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
-| 8 | Чтение за концом строки при разборе параметров `UPGRADE` | `IPPP/SCPI/HeadSCPI.cpp:15-55,133-193` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`SCPITest_UpgradeInvalidRejected`) |
-| 9 | Жёстко заданный Linux-путь для бинарного файла данных | `IPPP/Real/RealDevice.cpp:254-315` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`FileOpTest_DataDirectory`) |
-| 10 | Утечки памяти при загрузке библиотеки | `Settings/Tests/Library/Library.cpp:9-72,85-116` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_LibraryNoLeaksOnRem`) |
-| 11 | `BitSet128::FromASCII`: переполнение буфера и всегда нулевая старшая половина | `defines.cpp:20-36` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_BitSet128FromASCII`) |
-| 12 | Нет обнаружения переполнения кольцевого буфера | `Utils/RingBuffer.cpp:6-49` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_RingBufferOverflow`) |
-| 13 | `interfaces[0]` без проверки на пустоту в `GetSelfIP` | `Utils/GlobalFunctions.cpp:296` | 27.11.2026 | LOW | 24.12.2026 | НЕТ |
-| 14 | Разыменование `ConsoleRS232::self` без проверки | `Utils/Log.cpp:163,186`; `Communicator/ComPort/ComPort.cpp:178`; `MainWindow.cpp:105` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_LogWithoutConsole`) |
+| 3 | Результат `FindMember()` разыменовывался без проверки на `MemberEnd()` | `Settings/FileJSON.cpp:152,191,213` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
+| 4 | `WaitWord()` зацикливается навсегда, если слово не пришло | `Communicator/ComPort/ComPort.cpp:254-274` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
+| 5 | `SplitToWords` копирует строку в стековый буфер без контроля длины | `Utils/StringUtils.cpp:122-132` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
+| 6 | Динамические данные передаются как строка формата | `Utils/Log.cpp:157,183,209,247`; `Windows/ConsoleRS232.cpp:81` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
+| 8 | Чтение за концом строки при разборе параметров `UPGRADE` | `IPPP/SCPI/HeadSCPI.cpp:15-55,133-199` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`SCPITest_UpgradeInvalidRejected`) |
+| 9 | Жёстко заданный Linux-путь для бинарного файла данных | `IPPP/Real/RealDevice.cpp:264-342` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`FileOpTest_DataDirectory`) |
+| 10 | Утечки памяти при загрузке библиотеки | `Settings/Tests/Library/Library.cpp:9-82,85-120` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_LibraryNoLeaksOnRem`) |
+| 11 | `BitSet128::FromASCII`: переполнение буфера и всегда нулевая старшая половина | `defines.cpp:20-35` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_BitSet128FromASCII`) |
+| 12 | Нет обнаружения переполнения кольцевого буфера | `Utils/RingBuffer.cpp:6-47` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_RingBufferOverflow`) |
+| 13 | `interfaces[0]` без проверки на пустоту в `GetSelfIP` | `Utils/GlobalFunctions.cpp:296-301` | 27.11.2026 | LOW | 24.12.2026 | НЕТ |
+| 14 | Разыменование `ConsoleRS232::self` без проверки | `Utils/Log.cpp:163-166,189-192`; `Communicator/ComPort/ComPort.cpp:178-181`; `MainWindow.cpp:103-105` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_LogWithoutConsole`) |
 | 15 | `String2Int`: выход за `'\0'` на пустой строке и переполнение `int` | `Utils/StringUtils.cpp:15-47` | 27.11.2026 | LOW | 24.12.2026 | ДА (`UnitsTest_String2Int`) |
 | 16 | `String::operator[]` при отрицательном индексе читает память до буфера | `Utils/String.cpp:191-201` | 27.11.2026 | LOW | 24.12.2026 | ДА (`UnitsTest_StringNegativeIndex`) |
-| 17 | Потеря данных при частичной записи в UART | `Communicator/UART/UART.cpp:177-210` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
+| 17 | Потеря данных при частичной записи в UART | `Communicator/UART/UART.cpp:177-249` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
 | 18 | Обращение к `wxTextCtrl` из рабочего потока | `Windows/ConsoleRS232.cpp:142-150` | 27.11.2026 | HIGH | 11.12.2026 | ДА (`GUITest_AddLineFromThread`) |
-| 19 | Неинициализированные данные при отказе SPI | `IPPP/Real/RealDevice.cpp:173-253,264-281` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_SPIReadFrame`) |
+| 19 | Неинициализированные данные при отказе SPI | `IPPP/Real/RealDevice.cpp:183-261,274-289` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_SPIReadFrame`) |
 | 20 | Мьютекс очереди удерживается во время `sleep(1 с)` | `Communicator/ClientHTTP/ClientHTTP.cpp:383-435` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`CommTest_QueueMutexNotHeldDuringBackoff`) |
-| 21 | `connect()` не ограничен таймаутом | `Communicator/ClientHTTP/ClientHTTP.cpp:50-158,484` | 27.11.2026 | LOW | 24.12.2026 | ДА (`CommTest_ConnectTimeout`) |
-| 22 | `memmove` в `RemoveMessage` копирует данные за пределами сообщения | `IPPP/SCPI/SCPI.cpp:179` | 27.11.2026 | LOW | 24.12.2026 | ДА (`SCPITest_RemoveMessageNoOvercopy`) |
-| 23 | Ошибка чтения (`-1`) воспринимается как принятые данные | `Communicator/ComPort/ComPort.cpp:160-198` | 27.11.2026 | MIDDLE | 24.12.2026 | НЕТ |
-| 24 | «Вырезать и вставить» на FTP в том же каталоге удаляет файл | `GUI/PageSettings/MyComputer/FilePanelOperations.cpp:45-60,375-399` | 27.11.2026 | HIGH | 11.12.2026 | ДА (`FileOpTest_SameFTPSourceAndDestination`) |
-| 25 | Разыменование `OStT::current == nullptr` | `GUI/PageTests/PanelViewTest.cpp:61-150`; `GUI/PageTests/MeasurersSourcers.cpp:41-65`; `GUI/PageTests/SpecificControls.cpp:25-95` | 27.11.2026 | HIGH | 11.12.2026 | ДА (`GUITest_UnsupportedUGO`) |
-| 26 | Undo для MOVE удаляет перемещённые файлы | `GUI/PageSettings/MyComputer/FilePanelOperations.cpp:63-98,675-725` | 27.11.2026 | HIGH | 24.12.2026 | ДА (`FileOpTest_UndoMove`) |
-| 27 | Повторный `Find('/')` с начала строки ломает разбор FTP-пути | `GUI/PageSettings/MyComputer/FilePanelController.cpp:18-56,200,410` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`FileOpTest_FTPPathParsing`) |
-| 28 | `GraphMeasure::CreateForEmulator` создаёт кривые дважды и не освобождает их | `GUI/PageMeasures/PageMeasures.cpp:55,112` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_PageMeasuresEntities`) |
-| 29 | Деление на ноль при авто-масштабе постоянного сигнала | `GUI/Controls/ControlDataFPGA.cpp:106-110` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_ControlDataFPGAAutoScale`) |
-| 30 | Общая статическая `delta` в `KnobWidget` | `GUI/Controls/Knob.cpp:16` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_KnobDeltaReset`) |
+| 21 | `connect()` не ограничен таймаутом | `Communicator/ClientHTTP/ClientHTTP.cpp:50-161,484` | 27.11.2026 | LOW | 24.12.2026 | ДА (`CommTest_ConnectTimeout`) |
+| 22 | `memmove` в `RemoveMessage` копирует данные за пределами сообщения | `IPPP/SCPI/SCPI.cpp:173-188` | 27.11.2026 | LOW | 24.12.2026 | ДА (`SCPITest_RemoveMessageNoOvercopy`) |
+| 23 | Ошибка чтения (`-1`) воспринимается как принятые данные | `Communicator/ComPort/ComPort.cpp:160-201` | 27.11.2026 | MIDDLE | 24.12.2026 | НЕТ |
+| 24 | «Вырезать и вставить» на FTP в том же каталоге удаляет файл | `GUI/PageSettings/MyComputer/FilePanelOperations.cpp:45-60,375-383` | 27.11.2026 | HIGH | 11.12.2026 | ДА (`FileOpTest_SameFTPSourceAndDestination`) |
+| 25 | Разыменование `OStT::current == nullptr` | `GUI/PageTests/PanelViewTest.cpp:61-105`; `GUI/PageTests/MeasurersSourcers.cpp:41-65`; `GUI/PageTests/SpecificControls.cpp:25-93` | 27.11.2026 | HIGH | 11.12.2026 | ДА (`GUITest_UnsupportedUGO`) |
+| 26 | Undo для MOVE удаляет перемещённые файлы | `GUI/PageSettings/MyComputer/FilePanelOperations.cpp:63-98,675-720` | 27.11.2026 | HIGH | 24.12.2026 | ДА (`FileOpTest_UndoMove`) |
+| 27 | Повторный `Find('/')` с начала строки ломает разбор FTP-пути | `GUI/PageSettings/MyComputer/FilePanelController.cpp:18-54,200,410` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`FileOpTest_FTPPathParsing`) |
+| 28 | `GraphMeasure::CreateForEmulator` создаёт кривые дважды и не освобождает их | `GUI/PageMeasures/PageMeasures.cpp:55,61-73` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_PageMeasuresEntities`) |
+| 29 | Деление на ноль при авто-масштабе постоянного сигнала | `GUI/Controls/ControlDataFPGA.cpp:106-113` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_ControlDataFPGAAutoScale`) |
+| 30 | Общая статическая `delta` в `KnobWidget` | `GUI/Controls/Knob.h:78,87,102,116` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_KnobDeltaReset`) |
 | 31 | Сдвиг в знаковый бит при работе с 32-разрядным регистром | `GUI/PageDebug/Notebook/Register.cpp:647,659` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_Register32Bit`) |
-| 32 | `SU::GetWord` копирует слово без контроля длины | `Utils/StringUtils.cpp:85-105`; `Utils/String.cpp:204-219` | 27.11.2026 | HIGH | 24.12.2026 | ДА (`UnitsTest_GetWordBounds`) |
+| 32 | `SU::GetWord` копирует слово без контроля длины | `Utils/StringUtils.cpp:87-111`; `Utils/String.cpp:204-219` | 27.11.2026 | HIGH | 24.12.2026 | ДА (`UnitsTest_GetWordBounds`) |
 | 33 | Гонка доступа к `RingBuffer` между потоком UART и главным потоком | `Utils/RingBuffer.h:10-19`; `Utils/RingBuffer.cpp:6-55` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_RingBufferThreadSafe`) |
-| 34 | Нет проверки, что корень JSON — объект | `Settings/FileJSON.cpp:67-73`; `Settings/Tests/Library/Library.cpp:19-26` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`FileOpTest_JSONRootNotObject`) |
+| 34 | Нет проверки, что корень JSON — объект | `Settings/FileJSON.cpp:67-72`; `Settings/Tests/Library/Library.cpp:37-42` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`FileOpTest_JSONRootNotObject`) |
 | 35 | Неверные максимальные значения в таблицах диапазонов | `Settings/Tests/Ranges.cpp:21,43` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`DataTest_RangeMaxValues`) |
 | 36 | Настройки шрифта из конфигурации не применялись | `MainWindow.cpp:141,157,165-166` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_FontFromConfig`) |
-| 37 | Результат `IDevice::Init()` игнорировался, `IDevice::impl` не удалялся | `Application.cpp:252,318-319` | 27.11.2026 | LOW | 24.12.2026 | ДА (`UnitsTest_IDeviceDestroy`) |
+| 37 | Результат `IDevice::Init()` игнорировался, `IDevice::impl` не удалялся | `Application.cpp:252-267,324-327`; `IPPP/IDevice.h:18`; `IPPP/Real/RealDevice.cpp:41-47` | 27.11.2026 | LOW | 24.12.2026 | ДА (`UnitsTest_IDeviceDestroy`) |
 | 38 | Переполнение `int` при сдвиге яркости цвета | `Settings/Color.h:10` | 27.11.2026 | LOW | 24.12.2026 | ДА (`UnitsTest_ColorPacking`) |
-| 39 | Кириллица в логе и консоли сохранялась в двойной кодировке | `Utils/Log.cpp:20-31,100-257` | 27.11.2026 | MIDDLE | 11.12.2026 | НЕТ |
+| 39 | Кириллица в логе и консоли сохранялась в двойной кодировке | `Utils/Log.cpp:20-30,100-259` | 27.11.2026 | MIDDLE | 11.12.2026 | НЕТ |
 
 ---
 
@@ -121,7 +121,7 @@ Communicator/ComPort/ComPort.cpp    приём/передача, ConsoleRS232::s
 Communicator/UART/UART.cpp          поток чтения UART
 IPPP/SCPI/SCPI.cpp                  разбор SCPI-команд, memmove
 GUI/Controls/ControlDataFPGA.cpp    авто-масштаб графика
-GUI/Controls/Knob.cpp               общая статическая delta
+GUI/Controls/Knob.h                 поле delta ручки
 GUI/PageDebug/Notebook/Register.cpp побитовые сдвиги регистров
 Settings/Color.h                    упаковка цвета
 Utils/GlobalFunctions.cpp           интерфейсы сети
