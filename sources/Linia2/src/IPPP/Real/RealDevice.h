@@ -32,6 +32,9 @@ public:
     // Каталог для файлов данных с завершающим разделителем
     static wxString DataDirectory();
 
+    // Читает и разворачивает один кадр АЦП; false при ошибке SPI
+    static bool ReadFrame(uint16 data[5]);
+
 private:
 
     std::atomic<bool> running = false;

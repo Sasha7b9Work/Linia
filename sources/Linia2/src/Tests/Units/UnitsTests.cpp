@@ -6,6 +6,8 @@
 #include "Utils/RingBuffer.h"
 #include "Utils/Math.h"
 #include "Utils/GlobalFunctions.h"
+#include "IPPP/Real/RealDevice.h"
+#include "Communicator/SPI/SPI.h"
 #include <cstring>
 #include <limits>
 #include <string>
@@ -642,6 +644,36 @@ namespace
     }
 
 
+    bool UnitsTest_SPIReadFrame()
+    {
+        if (SPI::IsReady())
+        {
+            return true;
+        }
+
+        uint16 data[5] = { 0xAAAA, 0xBBBB, 0xCCCC, 0xDDDD, 0xEEEE };
+
+        if (RealDevice::ReadFrame(data))
+        {
+            LOG_ERROR("ReadFrame вернул успех при недоступном SPI");
+
+            return false;
+        }
+
+        for (int i = 0; i < 5; i++)
+        {
+            if (data[i] != (uint16)(0xAAAA + i * 0x1111))
+            {
+                LOG_ERROR("ReadFrame изменил буфер при ошибке SPI");
+
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+
     bool UnitsTest_BitSet128FromASCII()
     {
         const wxString text = wxT("0123456789ABCDEFFEDCBA9876543210");
@@ -748,6 +780,8 @@ const Tests::TestGroup &UnitsTests::Group()
                 wxT("Расчёт CRC32 для известных строк и пустых данных") },
             { wxT("BitSet128::FromASCII"),            UnitsTest_BitSet128FromASCII,
                 wxT("Разбор 128-битного hex: обе половины, ограничение длины и короткая строка") },
+            { wxT("SPI: отказ ReadFPGA"),             UnitsTest_SPIReadFrame,
+                wxT("При отказе SPI кадр не считается прочитанным и буфер не меняется") },
         }
     };
 

@@ -738,3 +738,40 @@ wxString RealDevice::DataDirectory()
 
 **Проверка:** добавлен тест «Каталог данных» в группу «Тесты файловых операций»: на Windows ожидает префикс `D:\`, на Linux — `/mnt/nvme/data/`. До исправления тест падал, после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
 
+## 19. ✅ `IPPP/Real/RealDevice.cpp:173-253,264-281` — неинициализированные данные при отказе SPI (было 5/10)
+
+Исправлено: 24.12.2026
+
+```cpp
+bool RealDevice::ReadFrame(uint16 data[5])
+{
+    if (!SPI::ReadFPGA((uint8 *)data, NUMBER_ADC * 2 + 1))
+    {
+        return false;
+    }
+    ...
+    return true;
+}
+...
+for (int i = 0; i < POINTS_IN_SAMPLE_ADC; i++)
+{
+    uint16 data[5] = {};
+
+    if (!ReadFrame(data))
+    {
+        spi_ok = false;
+
+        break;
+    }
+    ...
+}
+```
+
+**Файлы:** `IPPP/Real/RealDevice.h` (`ReadFrame`), `IPPP/Real/RealDevice.cpp` (`ReadFrame`, `ReadData`), `Tests/Units/UnitsTests.cpp` (тест `UnitsTest_SPIReadFrame`).
+
+**Причина:** `ReadData` игнорировал результат `SPI::ReadFPGA` и разворачивал неинициализированный локальный `uint16 data[5]`. При отказе SPI (устройство не открыто или `ioctl` вернул ошибку) в буферы графиков и файлы данных попадал стековый мусор.
+
+**Исправление:** чтение кадра и byte-swap вынесены в `RealDevice::ReadFrame()`, который возвращает `false` при ошибке `SPI::ReadFPGA` и не меняет буфер. `ReadData` инициализирует `data` нулями, при ошибке `ReadFrame` прерывает цикл, закрывает файлы и возвращает `false`.
+
+**Проверка:** добавлен тест «SPI: отказ ReadFPGA» в группу «Юнит-тесты»: при недоступном SPI `ReadFrame` должен вернуть `false` и не изменить буфер (на реальном железе с готовым SPI тест пропускается). До исправления тест падал, после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
+

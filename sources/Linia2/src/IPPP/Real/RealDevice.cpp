@@ -215,17 +215,17 @@ bool RealDevice::ReadData(int data_dac[NUMBER_ADC][POINTS_IN_SAMPLE_ADC], int da
     {
         OpenFilesForWrite();
 
+        bool spi_ok = true;
+
         for (int i = 0; i < POINTS_IN_SAMPLE_ADC; i++)
         {
-            uint16 data[5];
+            uint16 data[5] = {};
 
-            SPI::ReadFPGA((uint8 *)data, NUMBER_ADC * 2 + 1);
-
-            for (int num = 0; num < 4; num++)
+            if (!ReadFrame(data))
             {
-                uint16 d = data[num];
+                spi_ok = false;
 
-                data[num] = (uint16)((d >> 8) | (d << 8));
+                break;
             }
 
             WriteToFiles((int16 *)data);
@@ -242,7 +242,7 @@ bool RealDevice::ReadData(int data_dac[NUMBER_ADC][POINTS_IN_SAMPLE_ADC], int da
 
         CloseFilesForWrite();
 
-        result = true;
+        result = spi_ok;
     }
 
     prev = pinFIFO_FULL.GetState();
@@ -258,6 +258,24 @@ wxString RealDevice::DataDirectory()
 #else
     return "/mnt/nvme/data/";
 #endif
+}
+
+
+bool RealDevice::ReadFrame(uint16 data[5])
+{
+    if (!SPI::ReadFPGA((uint8 *)data, NUMBER_ADC * 2 + 1))
+    {
+        return false;
+    }
+
+    for (int num = 0; num < 4; num++)
+    {
+        uint16 d = data[num];
+
+        data[num] = (uint16)((d >> 8) | (d << 8));
+    }
+
+    return true;
 }
 
 
