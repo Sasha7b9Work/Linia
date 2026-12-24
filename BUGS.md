@@ -60,6 +60,7 @@
 | 19 | Неинициализированные данные при отказе SPI | `IPPP/Real/RealDevice.cpp:173-253,264-281` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_SPIReadFrame`) |
 | 20 | Мьютекс очереди удерживается во время `sleep(1 с)` | `Communicator/ClientHTTP/ClientHTTP.cpp:383-435` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`CommTest_QueueMutexNotHeldDuringBackoff`) |
 | 21 | `connect()` не ограничен таймаутом | `Communicator/ClientHTTP/ClientHTTP.cpp:50-158,484` | 27.11.2026 | LOW | 24.12.2026 | ДА (`CommTest_ConnectTimeout`) |
+| 22 | `memmove` в `RemoveMessage` копирует данные за пределами сообщения | `IPPP/SCPI/SCPI.cpp:179` | 27.11.2026 | LOW | 24.12.2026 | ДА (`SCPITest_RemoveMessageNoOvercopy`) |
 | 23 | Ошибка чтения (`-1`) воспринимается как принятые данные | `Communicator/ComPort/ComPort.cpp:160-198` | 27.11.2026 | MIDDLE | 24.12.2026 | НЕТ |
 | 24 | «Вырезать и вставить» на FTP в том же каталоге удаляет файл | `GUI/PageSettings/MyComputer/FilePanelOperations.cpp:45-60,375-399` | 27.11.2026 | HIGH | 11.12.2026 | ДА (`FileOpTest_SameFTPSourceAndDestination`) |
 | 25 | Разыменование `OStT::current == nullptr` | `GUI/PageTests/PanelViewTest.cpp:61-150`; `GUI/PageTests/MeasurersSourcers.cpp:41-65`; `GUI/PageTests/SpecificControls.cpp:25-95` | 27.11.2026 | HIGH | 11.12.2026 | ДА (`GUITest_UnsupportedUGO`) |
@@ -91,7 +92,6 @@
 | № | Файл:строка | Суть | Обнаружен | Опасность | Тест |
 |---|---|---|---|---|---|
 | 13 | `Utils/GlobalFunctions.cpp:296` | `interfaces[0]` без проверки на пустоту; при успешном `GetAdaptersAddresses` с пустым списком — UB, проверять `!interfaces.empty()` и возвращать `""` | 27.11.2026 | LOW | НЕТ |
-| 22 | `IPPP/SCPI/SCPI.cpp:179` | `memmove` копирует на 2 байта больше (`pointer - pos + 1` вместо `pointer - pos - 1`), возможный выход за границу; исправить длину и убрать `//-V201` | 27.11.2026 | LOW | НЕТ |
 | 31 | `GUI/PageDebug/Notebook/Register.cpp:647,659` | `1 << i` при `i == 31` — сдвиг в знаковый бит (UB); реально используется 32 разряда, нужно `1u << i` | 27.11.2026 | LOW | НЕТ |
 | 38 | `Settings/Color.h:10` | `brightness << 24` переполняет `int` (UB); конструктор с явным `brightness` сейчас не вызывается, нужно `((uint)brightness << 24)` | 27.11.2026 | LOW | НЕТ |
 
@@ -99,7 +99,7 @@
 
 ## Порядок исправления
 
-1. Открытые мелочи (LOW): 13, 22, 31, 38.
+1. Открытые мелочи (LOW): 13, 31, 38.
 
 ---
 

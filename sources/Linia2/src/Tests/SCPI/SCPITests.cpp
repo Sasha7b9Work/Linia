@@ -2,6 +2,14 @@
 #include "defines.h"
 #include "Tests/SCPI/SCPITests.h"
 #include "IPPP/SCPI/SCPI.h"
+#include <cstring>
+
+
+namespace SCPI
+{
+    class BufferSCPI;
+    extern BufferSCPI buffer;
+}
 
 
 namespace
@@ -54,6 +62,38 @@ namespace
 
         return true;
     }
+
+
+    bool SCPITest_RemoveMessageNoOvercopy()
+    {
+        uint8 filler[1024];
+        std::memset(filler, 'A', sizeof(filler));
+
+        SCPI::OnEventCallback(filler, (int)sizeof(filler));
+        SCPI::ApplicationTask();
+
+        uint8 message[] = { ':', 'P', 'I', 'N', 'G', '\0' };
+
+        SCPI::OnEventCallback(message, (int)sizeof(message));
+
+        if (!SCPI::ApplicationTask())
+        {
+            LOG_ERROR("SCPI: сообщение PING не обработано из буфера приёма");
+
+            return false;
+        }
+
+        const unsigned char *raw = reinterpret_cast<const unsigned char *>(&SCPI::buffer);
+
+        if (raw[0] != ':')
+        {
+            LOG_ERROR("SCPI: RemoveMessage перезаписал начало буфера: 0x%02X", (int)raw[0]);
+
+            return false;
+        }
+
+        return true;
+    }
 }
 
 
@@ -75,6 +115,8 @@ const Tests::TestGroup &SCPITests::Group()
                 wxT("Некорректные команды PININ (мало слов, неизвестный вывод) отклоняются") },
             { wxT("UPGRADE invalid rejected"), SCPITest_UpgradeInvalidRejected,
                 wxT("Команды UPGRADE с неполными или лишними параметрами отклоняются") },
+            { wxT("RemoveMessage без лишнего копирования"), SCPITest_RemoveMessageNoOvercopy,
+                wxT("Удаление обработанного сообщения не копирует данные за его пределами") },
         }
     };
 

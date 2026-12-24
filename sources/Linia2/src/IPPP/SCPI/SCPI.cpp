@@ -176,8 +176,14 @@ void SCPI::BufferSCPI::RemoveMessage()
 
     if (pos >= 0)
     {
-        std::memmove(buffer, buffer + pos + 1, (size_t)pointer - pos + 1); //-V201
-        pointer = pointer - pos - 1;
+        const int rest = pointer - pos - 1;
+
+        if (rest > 0)
+        {
+            std::memmove(buffer, buffer + pos + 1, (size_t)rest);
+        }
+
+        pointer = rest;
     }
 }
 
