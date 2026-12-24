@@ -3,19 +3,33 @@
 #include "Utils/RingBuffer.h"
 
 
-void RingBuffer::Push(char byte)
+bool RingBuffer::Push(char byte)
 {
+    if (count == SIZE)
+    {
+        return false;
+    }
+
     buffer[in] = byte;
 
     if (++in == SIZE)
     {
         in = 0;
     }
+
+    count++;
+
+    return true;
 }
 
 
 char RingBuffer::Pop()
 {
+    if (count == 0)
+    {
+        return 0;
+    }
+
     char result = buffer[out];
 
     if (++out == SIZE)
@@ -23,11 +37,13 @@ char RingBuffer::Pop()
         out = 0;
     }
 
+    count--;
+
     return result;
 }
 
 
 bool RingBuffer::IsEmpty() const
 {
-    return in == out;
+    return count == 0;
 }

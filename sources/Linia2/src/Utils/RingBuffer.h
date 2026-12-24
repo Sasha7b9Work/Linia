@@ -6,7 +6,7 @@
 class RingBuffer
 {
 public:
-    void Push(char);
+    bool Push(char);
     char Pop();
     bool IsEmpty() const;
 private:
@@ -14,4 +14,5 @@ private:
     char buffer[SIZE];
     int in = 0;                 // Сюда ложим очередной байт
     int out = 0;                // А отсюда считываем
+    int count = 0;              // Количество байт в буфере
 };

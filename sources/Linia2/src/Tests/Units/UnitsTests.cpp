@@ -262,6 +262,43 @@ namespace
     }
 
 
+    bool UnitsTest_RingBufferOverflow()
+    {
+        RingBuffer ring;
+
+        for (int i = 0; i < 1024; i++)
+        {
+            ring.Push((char)(i & 0x7F));
+        }
+
+        if (ring.IsEmpty())
+        {
+            LOG_ERROR("Кольцевой буфер после 1024 байт считается пустым");
+
+            return false;
+        }
+
+        if (ring.Push('Z'))
+        {
+            LOG_ERROR("Переполненный кольцевой буфер принял лишний байт");
+
+            return false;
+        }
+
+        for (int i = 0; i < 1024; i++)
+        {
+            if (ring.Pop() != (char)(i & 0x7F))
+            {
+                LOG_ERROR("Переполнение кольцевого буфера затёрло непрочитанные данные");
+
+                return false;
+            }
+        }
+
+        return ring.IsEmpty();
+    }
+
+
     bool UnitsTest_MathAndApproxEqual()
     {
         if (!Math::InRange(0, 0, 10))           return false;
@@ -552,6 +589,8 @@ const Tests::TestGroup &UnitsTests::Group()
                 wxT("Разбор строки длиннее 1024 символов и строки с повторными пробелами") },
             { wxT("Buffer/RingBuffer"),               UnitsTest_BufferAndRingBuffer,
                 wxT("Буфер фиксированного размера и кольцевой буфер: добавление, поиск, переполнение") },
+            { wxT("RingBuffer: переполнение"),        UnitsTest_RingBufferOverflow,
+                wxT("Заполненный RingBuffer не считается пустым и не затирает непрочитанные данные") },
             { wxT("Math::InRange/GF::ApproxEqual"),   UnitsTest_MathAndApproxEqual,
                 wxT("Проверка попадания в диапазон и сравнение чисел с допуском") },
             { wxT("Consist"),                         UnitsTest_Consist,
