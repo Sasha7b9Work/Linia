@@ -68,25 +68,66 @@ namespace
     {
         char word[32];
 
-        SU::GetWord("one two three", 1, word);
+        SU::GetWord("one two three", 1, word, sizeof(word));
         if (std::strcmp(word, "one") != 0)      return false;
 
-        SU::GetWord("one two three", 3, word);
+        SU::GetWord("one two three", 3, word, sizeof(word));
         if (std::strcmp(word, "three") != 0)    return false;
 
-        SU::GetWord("one two three", 4, word);
+        SU::GetWord("one two three", 4, word, sizeof(word));
         if (std::strcmp(word, "") != 0)         return false;
 
-        SU::GetWord("  one   two ", 1, word);
+        SU::GetWord("  one   two ", 1, word, sizeof(word));
         if (std::strcmp(word, "one") != 0)      return false;
 
-        SU::GetWord("  one   two ", 2, word);
+        SU::GetWord("  one   two ", 2, word, sizeof(word));
         if (std::strcmp(word, "two") != 0)      return false;
 
         if (SU::GetNumWords("a b c") != 3)      return false;
         if (SU::GetNumWords("  a   b  ") != 2)  return false;
         if (SU::GetNumWords("single") != 1)     return false;
         if (SU::GetNumWords("   ") != 0)        return false;
+
+        return true;
+    }
+
+
+    bool UnitsTest_GetWordBounds()
+    {
+        struct Buffer
+        {
+            char out[32];
+            char guard[128];
+        };
+
+        Buffer buffer = {};
+        std::memset(buffer.guard, 0x5A, sizeof(buffer.guard));
+
+        const char long_word[] = "0123456789012345678901234567890123456789";
+
+        SU::GetWord(long_word, 1, buffer.out, sizeof(buffer.out));
+
+        for (char c : buffer.guard)
+        {
+            if (c != (char)0x5A)
+            {
+                return false;
+            }
+        }
+
+        if (std::strcmp(buffer.out, "0123456789012345678901234567890") != 0)
+        {
+            return false;
+        }
+
+        char word[32];
+
+        SU::GetWord("one two", 0, word, sizeof(word));
+
+        if (word[0] != '\0')
+        {
+            return false;
+        }
 
         return true;
     }
@@ -501,6 +542,8 @@ const Tests::TestGroup &UnitsTests::Group()
                 wxT("Преобразование шестнадцатеричной строки в uint64 в обоих регистрах") },
             { wxT("GetWord/GetNumWords"),             UnitsTest_GetWordAndNumWords,
                 wxT("Получение слова по номеру и подсчёт количества слов") },
+            { wxT("GetWord: границы"),                UnitsTest_GetWordBounds,
+                wxT("GetWord ограничивает длину слова буфером и не читает слово с номером 0") },
             { wxT("BinToString"),                     UnitsTest_BinToString,
                 wxT("Двоичное представление числа с заданной шириной") },
             { wxT("StringToDouble"),                  UnitsTest_StringToDouble,

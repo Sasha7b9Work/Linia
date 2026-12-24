@@ -83,7 +83,7 @@ namespace SU
     uint64 UInt64FromHex(const wxString &);
 
     // Нумерация начинается с 1
-    char *GetWord(pchar data, int num, char out[32], pchar delimit = " \n\0");
+    char *GetWord(pchar data, int num, char *out, size_t out_size, pchar delimit = " \n\0");
 
     int GetNumWords(pchar data, pchar delimit = " \n");
 

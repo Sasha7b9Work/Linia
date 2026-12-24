@@ -341,3 +341,43 @@ log_file.AddLine(FromLogBytes(line));
 
 **Проверка:** сборка Debug и Release — 0 ошибок и 0 предупреждений. Корректность кириллицы в `Linia.log` проверяется при следующем запуске.
 
+## 32. ✅ `Utils/StringUtils.cpp:85-99`, `Utils/String.cpp:204-209` — `SU::GetWord` копирует слово без контроля длины (было 6/10)
+
+Исправлено: 24.12.2026
+
+```cpp
+char *SU::GetWord(pchar data, int num, char *out, size_t out_size, pchar delimit)
+{
+    if (out_size == 0)
+    {
+        return out;
+    }
+
+    out[0] = '\0';
+
+    if (num < 1)
+    {
+        return out;
+    }
+
+    Words words(data, delimit);
+
+    if (num <= words.Size())
+    {
+        std::strncpy(out, words.At(num - 1).c_str(), out_size - 1);
+
+        out[out_size - 1] = '\0';
+    }
+
+    return out;
+}
+```
+
+**Файлы:** `Utils/StringUtils.h` (`GetWord`), `Utils/StringUtils.cpp` (`GetWord`), `Utils/String.cpp` (`String::GetWord`, `String::GetLastWord`), `Utils/Buffer.h` (`Buffer::GetINT`), `Tests/Units/UnitsTests.cpp` (тест `UnitsTest_GetWordBounds`).
+
+**Причина:** `SU::GetWord` копировал слово через `std::strcpy` в переданный буфер без его размера; `String::GetWord` передавал `char out[1024]`, поэтому слово длиннее 1023 байт переполняло стек (ввод достижим из консоли). При `num == 0` условие `num <= words.Size()` было истинным, и `Words::At(-1)` читал элемент массива по индексу `(uint)-1`.
+
+**Исправление:** в сигнатуру `SU::GetWord` добавлен размер буфера `out_size`; копирование выполняется через `std::strncpy` с ограничением `out_size - 1` и принудительным нулём в конце; при `out_size == 0` функция возвращает буфер без записи. Для `num < 1` возвращается пустая строка. Все вызовы обновлены (`String::GetWord`/`GetLastWord`, `Buffer::GetINT`, юнит-тесты).
+
+**Проверка:** добавлен тест «GetWord: границы» в группу «Юнит-тесты» (слово из 40 символов в буфер 32 байта с контрольной областью после него и вызов с номером 0). До исправления тест падал, после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
+

@@ -205,7 +205,7 @@ String String::GetWord(int num, pchar delimit) const
 {
     char out[1024];
 
-    return String(SU::GetWord(buffer, num, out, delimit));
+    return String(SU::GetWord(buffer, num, out, sizeof(out), delimit));
 }
 
 
@@ -215,7 +215,7 @@ String String::GetLastWord(pchar delimit) const
 
     char out[1024];
 
-    return String(SU::GetWord(buffer, num_words, out, delimit));
+    return String(SU::GetWord(buffer, num_words, out, sizeof(out), delimit));
 }
 
 

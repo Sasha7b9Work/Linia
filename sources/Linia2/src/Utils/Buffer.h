@@ -151,7 +151,7 @@ public:
     {
         char word[32];
 
-        SU::GetWord(*this, num_word, word);
+        SU::GetWord(*this, num_word, word, sizeof(word));
 
         return atoi(word);
     }

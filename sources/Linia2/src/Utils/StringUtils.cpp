@@ -82,17 +82,27 @@ int strcpy_s(char *dest, uint dest_size, pchar src)
 
 
 
-char *SU::GetWord(pchar data, int num, char out[32], pchar delimit)
+char *SU::GetWord(pchar data, int num, char *out, size_t out_size, pchar delimit)
 {
+    if (out_size == 0)
+    {
+        return out;
+    }
+
+    out[0] = '\0';
+
+    if (num < 1)
+    {
+        return out;
+    }
+
     Words words(data, delimit);
 
     if (num <= words.Size())
     {
-        std::strcpy(out, words.At(num - 1).c_str());
-    }
-    else
-    {
-        out[0] = '\0';
+        std::strncpy(out, words.At(num - 1).c_str(), out_size - 1);
+
+        out[out_size - 1] = '\0';
     }
 
     return out;
