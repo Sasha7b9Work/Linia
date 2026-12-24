@@ -73,6 +73,28 @@ namespace
     }
 
 
+    bool GUITest_PageMeasuresEntities()
+    {
+        if (!PageMeasures::self)
+        {
+            LOG_ERROR("Тест кривых эмулятора: страница измерений не создана");
+
+            return false;
+        }
+
+        const size_t count = PageMeasures::self->entities.size();
+
+        if (count != 10)
+        {
+            LOG_ERROR("Тест кривых эмулятора: создано %d кривых вместо 10", (int)count);
+
+            return false;
+        }
+
+        return true;
+    }
+
+
     bool GUITest_AddLineFromThread()
     {
         if (!ConsoleRS232::self)
@@ -158,6 +180,8 @@ const Tests::TestGroup &GUITests::Group()
         {
             { wxT("Стартовая страница"), GUITest_StartupSinglePage,
                 wxT("На старте показана только страница, выбранная в конфигурации") },
+            { wxT("Кривые эмулятора"), GUITest_PageMeasuresEntities,
+                wxT("Для эмулятора создаётся ровно 10 кривых, без дублирования") },
             { wxT("AddLine из потока"), GUITest_AddLineFromThread,
                 wxT("AddLine из рабочего потока не изменяет консоль напрямую") },
             { wxT("Тест с неизвестным УГО"), GUITest_UnsupportedUGO,

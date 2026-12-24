@@ -60,6 +60,13 @@ PageMeasures::PageMeasures(Notebook *board) : PageNotebook(board, L("Измер�
 
 PageMeasures::~PageMeasures()
 {
+    for (GraphMeasure *entity : entities)
+    {
+        delete entity;
+    }
+
+    entities.clear();
+
     SAFE_DELETE(bitmap);
     SAFE_DELETE(IGrid::self);
     SAFE_DELETE(panel_errors);
@@ -108,8 +115,6 @@ void PageMeasures::Init()
     panel_errors->ReInit();
 
     Panel::Layout();
-
-    GraphMeasure::CreateForEmulator(entities);
 
     Refresh();
 }

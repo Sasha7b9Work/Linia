@@ -775,3 +775,31 @@ for (int i = 0; i < POINTS_IN_SAMPLE_ADC; i++)
 
 **Проверка:** добавлен тест «SPI: отказ ReadFPGA» в группу «Юнит-тесты»: при недоступном SPI `ReadFrame` должен вернуть `false` и не изменить буфер (на реальном железе с готовым SPI тест пропускается). До исправления тест падал, после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
 
+## 28. ✅ `GUI/PageMeasures/PageMeasures.cpp:55,112` — `GraphMeasure::CreateForEmulator` создаёт кривые дважды и не освобождает их (было 3/10)
+
+Исправлено: 24.12.2026
+
+```cpp
+PageMeasures::~PageMeasures()
+{
+    for (GraphMeasure *entity : entities)
+    {
+        delete entity;
+    }
+
+    entities.clear();
+
+    SAFE_DELETE(bitmap);
+    SAFE_DELETE(IGrid::self);
+    SAFE_DELETE(panel_errors);
+}
+```
+
+**Файлы:** `GUI/PageMeasures/PageMeasures.cpp` (`PageMeasures`, `~PageMeasures`, `Init`), `Tests/GUI/GUITests.cpp` (тест `GUITest_PageMeasuresEntities`).
+
+**Причина:** конструктор `PageMeasures` вызывал `GraphMeasure::CreateForEmulator(entities)`, затем `Init()` вызывал её повторно — в `entities` оказывалось 20 кривых вместо 10. Деструктор освобождал bitmap, `IGrid::self` и `panel_errors`, но не элементы `entities` — утечка всех `GraphMeasure`.
+
+**Исправление:** удалён повторный вызов `CreateForEmulator` из `Init()` (создание осталось один раз в конструкторе); в деструкторе все элементы `entities` удаляются и вектор очищается.
+
+**Проверка:** добавлен тест «Кривые эмулятора» в группу «Тесты GUI»: проверяет, что `PageMeasures::self->entities.size() == 10`. До исправления тест падал (20 кривых), после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
+

@@ -61,6 +61,7 @@
 | 25 | Разыменование `OStT::current == nullptr` | 27.11.2026 | HIGH | 11.12.2026 | [`FIXES.md`](FIXES.md), запись 25 | ДА (`GUITest_UnsupportedUGO`) |
 | 26 | Undo для MOVE удаляет перемещённые файлы | 27.11.2026 | HIGH | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 26 | ДА (`FileOpTest_UndoMove`) |
 | 27 | Повторный `Find('/')` с начала строки ломает разбор FTP-пути | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 27 | ДА (`FileOpTest_FTPPathParsing`) |
+| 28 | `GraphMeasure::CreateForEmulator` создаёт кривые дважды и не освобождает их | 27.11.2026 | LOW | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 28 | ДА (`GUITest_PageMeasuresEntities`) |
 | 32 | `SU::GetWord` копирует слово без контроля длины | 27.11.2026 | HIGH | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 32 | ДА (`UnitsTest_GetWordBounds`) |
 | 33 | Гонка доступа к `RingBuffer` между потоком UART и главным потоком | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 33 | ДА (`UnitsTest_RingBufferThreadSafe`) |
 | 34 | Нет проверки, что корень JSON — объект | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 34 | ДА (`FileOpTest_JSONRootNotObject`) |
@@ -112,7 +113,6 @@
 | 15 | `Utils/StringUtils.cpp:12-45` | `String2Int`: на пустой строке `str++` уводит за `'\0'`, на длинных числах переполняет `int` (UB); проверять `*str` до сдвига и ограничить длину | 27.11.2026 | LOW | НЕТ |
 | 16 | `Utils/String.cpp:191-201` | `operator[]` при `i < 0` возвращает `buffer[i]` до начала буфера; условие `i < 0 || Size() < i` | 27.11.2026 | LOW | НЕТ |
 | 22 | `IPPP/SCPI/SCPI.cpp:179` | `memmove` копирует на 2 байта больше (`pointer - pos + 1` вместо `pointer - pos - 1`), возможный выход за границу; исправить длину и убрать `//-V201` | 27.11.2026 | LOW | НЕТ |
-| 28 | `GUI/PageMeasures/PageMeasures.cpp:55,112` | `GraphMeasure::CreateForEmulator` вызывается дважды (20 кривых вместо 10), элементы `entities` не освобождаются в деструкторе | 27.11.2026 | LOW | НЕТ |
 | 29 | `GUI/Controls/ControlDataFPGA.cpp:106-110` | при авто-масштабе постоянного сигнала `max_value == min_value` — деление на ноль, `NaN` и UB при приведении к `int` | 27.11.2026 | LOW | НЕТ |
 | 30 | `GUI/Controls/Knob.cpp:16` | `static float delta` одна на все `KnobWidget` и не сбрасывается; хранить в поле экземпляра и обнулять при захвате/отпускании | 27.11.2026 | LOW | НЕТ |
 | 31 | `GUI/PageDebug/Notebook/Register.cpp:647,659` | `1 << i` при `i == 31` — сдвиг в знаковый бит (UB); реально используется 32 разряда, нужно `1u << i` | 27.11.2026 | LOW | НЕТ |
@@ -125,7 +125,7 @@
 ## Порядок исправления
 
 1. MIDDLE: 10, 23.
-2. Открытые мелочи (LOW): 13, 14, 15, 16, 22, 28, 29, 30, 31, 36, 37, 38.
+2. Открытые мелочи (LOW): 13, 14, 15, 16, 22, 29, 30, 31, 36, 37, 38.
 
 ---
 
@@ -151,7 +151,6 @@ IPPP/SCPI/SCPI.cpp                  разбор SCPI-команд, memmove
 GUI/Controls/ControlDataFPGA.cpp    авто-масштаб графика
 GUI/Controls/Knob.cpp               общая статическая delta
 GUI/PageDebug/Notebook/Register.cpp побитовые сдвиги регистров
-GUI/PageMeasures/PageMeasures.cpp   кривые эмулятора
 Settings/Color.h                    упаковка цвета
 Settings/Tests/Library/Library.cpp  загрузка библиотеки, утечки памяти
 Utils/GlobalFunctions.cpp           интерфейсы сети
