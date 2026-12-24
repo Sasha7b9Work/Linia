@@ -100,7 +100,7 @@ void MainWindow::OnEventKeyHook(wxKeyEvent &event)
 {
     if (event.GetKeyCode() == 'K')
     {
-        if (event.ControlDown())
+        if (event.ControlDown() && ConsoleRS232::self)
         {
             ConsoleRS232::self->Show(!ConsoleRS232::self->IsShown());
         }

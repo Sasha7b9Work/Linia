@@ -175,7 +175,10 @@ void ComPort::UpdateConnected()
                     {
                         if (message != "#OK")                       // Подтверждения отбрасываем, чтобы не засорять лог
                         {
-                            ConsoleRS232::self->AddLine(String(_("%s%s"), REVERSE_PROMT, buffer).c_str());
+                            if (ConsoleRS232::self)
+                            {
+                                ConsoleRS232::self->AddLine(String(_("%s%s"), REVERSE_PROMT, buffer).c_str());
+                            }
 
                             Log::FromDevice(buffer);
                         }

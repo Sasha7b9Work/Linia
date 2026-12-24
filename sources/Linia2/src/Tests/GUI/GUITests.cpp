@@ -12,6 +12,7 @@
 #include "Settings/Settings.h"
 #include "Settings/Configurator.h"
 #include "Utils/GlobalFunctions.h"
+#include "Utils/Log.h"
 #pragma warning(push, 0)
     #include <wx/app.h>
     #include <wx/frame.h>
@@ -281,6 +282,21 @@ namespace
 
         return true;
     }
+
+
+    bool GUITest_LogWithoutConsole()
+    {
+        ConsoleRS232 *saved = ConsoleRS232::self;
+
+        ConsoleRS232::self = nullptr;
+
+        Log::Error(__FILE__, __LINE__, "Проверка ошибки без консоли");
+        Log::ErrorTrace(__FILE__, __LINE__, __FUNCTION__, "Проверка трассировки без консоли");
+
+        ConsoleRS232::self = saved;
+
+        return true;
+    }
 }
 
 
@@ -302,6 +318,8 @@ const Tests::TestGroup &GUITests::Group()
                 wxT("Перетаскивание разных ручек не накапливает общую delta") },
             { wxT("Шрифт из конфигурации"), GUITest_FontFromConfig,
                 wxT("Размер шрифта главного окна берётся из конфигурации") },
+            { wxT("Лог без консоли"), GUITest_LogWithoutConsole,
+                wxT("Логирование ошибок не падает без окна консоли") },
         }
     };
 

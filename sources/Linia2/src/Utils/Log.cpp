@@ -160,7 +160,10 @@ void Log::Error(pchar file, int line, pchar format, ...)
 
     String text_string("%s", text.ToUTF8().data());
 
-    ConsoleRS232::self->AddLine(FromLogBytes(text_string.c_str()));
+    if (ConsoleRS232::self)
+    {
+        ConsoleRS232::self->AddLine(FromLogBytes(text_string.c_str()));
+    }
 
     WriteLine(text_string.c_str());
 }
@@ -183,7 +186,10 @@ void Log::ErrorTrace(pchar file, int line, pchar function, pchar format, ...)
 
     String text_string("%s", text.ToUTF8().data());
 
-    ConsoleRS232::self->AddLine(FromLogBytes(text_string.c_str()));
+    if (ConsoleRS232::self)
+    {
+        ConsoleRS232::self->AddLine(FromLogBytes(text_string.c_str()));
+    }
 
     WriteLine(text_string.c_str());
 }
