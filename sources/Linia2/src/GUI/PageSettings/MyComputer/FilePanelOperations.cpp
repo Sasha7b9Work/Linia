@@ -60,6 +60,44 @@ FilePanelOperations::FTPTransferPaths FilePanelOperations::MakeFTPTransferPaths(
 }
 
 
+FileOperationResult FilePanelOperations::UndoMove(const FileOperation &op, wxWindow *parent)
+{
+    int filesMoved = 0;
+    int dirsMoved = 0;
+
+    for (const wxString &filename : op.files)
+    {
+        const wxString currentPath = op.destPath + wxFileName::GetPathSeparator() + filename;
+        const wxString originalPath = op.sourcePath + wxFileName::GetPathSeparator() + filename;
+
+        FileOperationResult result;
+
+        if (wxDirExists(currentPath))
+        {
+            result = FileOperations::MoveDirectory(currentPath, originalPath, parent);
+        }
+        else if (wxFileExists(currentPath))
+        {
+            result = FileOperations::MoveFile(currentPath, originalPath, true);
+        }
+        else
+        {
+            return FileOperationResult::Error(L("Не найден перемещённый объект: ") + currentPath);
+        }
+
+        if (!result.success)
+        {
+            return result;
+        }
+
+        filesMoved += result.filesProcessed;
+        dirsMoved += result.dirsProcessed;
+    }
+
+    return FileOperationResult::Success(filesMoved, dirsMoved);
+}
+
+
 FilePanelOperations::FilePanelOperations(FilePanel *_panel) :
     panel(_panel)
 {
@@ -649,7 +687,6 @@ void FilePanelOperations::HandleUndo()
         switch (op.type)
         {
         case OperationType::COPY:
-        case OperationType::MOVE:
         {
             for (const wxString &filename : op.files)
             {
@@ -664,13 +701,20 @@ void FilePanelOperations::HandleUndo()
                 }
             }
 
-            if (op.type == OperationType::MOVE)
+            panel->UpdateStatus(L("Копирование отменено"));
+            break;
+        }
+        case OperationType::MOVE:
+        {
+            FileOperationResult result = UndoMove(op, panel);
+
+            if (result.success)
             {
-                panel->UpdateStatus(L("Отмена перемещения (частично реализовано)"));
+                panel->UpdateStatus(L("Перемещение отменено"));
             }
             else
             {
-                panel->UpdateStatus(L("Копирование отменено"));
+                panel->UpdateStatus(L("Ошибка отмены перемещения: ") + result.errorMessage);
             }
             break;
         }

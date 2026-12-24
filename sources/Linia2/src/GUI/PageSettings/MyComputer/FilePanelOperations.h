@@ -1,5 +1,7 @@
 ﻿#pragma once
 #include "GUI/PageSettings/MyComputer/ClipboardManager.h"
+#include "GUI/PageSettings/MyComputer/FileOperations.h"
+#include "GUI/PageSettings/MyComputer/UndoManager.h"
 #pragma warning(push, 0)
     #include <wx/event.h>
 #pragma warning(pop)
@@ -24,6 +26,9 @@ public:
     static FTPTransferPaths MakeFTPTransferPaths(const wxString &srcHost, const wxString &srcDir,
                                                  const wxString &destHost, const wxString &destDir,
                                                  const wxString &filename);
+
+    // Отмена перемещения: возвращает файлы и папки из destPath в sourcePath
+    static FileOperationResult UndoMove(const FileOperation &, wxWindow *parent = nullptr);
 
     void HandleCopyOperation(wxCommandEvent &);
     void HandleMoveOperation(wxCommandEvent &);

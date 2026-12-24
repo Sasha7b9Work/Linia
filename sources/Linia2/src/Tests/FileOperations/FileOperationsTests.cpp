@@ -2,6 +2,11 @@
 #include "defines.h"
 #include "Tests/FileOperations/FileOperationsTests.h"
 #include "GUI/PageSettings/MyComputer/FilePanelOperations.h"
+#include "GUI/PageSettings/MyComputer/FileOperations.h"
+#pragma warning(push, 0)
+    #include <wx/file.h>
+    #include <wx/filename.h>
+#pragma warning(pop)
 
 
 namespace
@@ -96,6 +101,81 @@ namespace
 
         return paths.sameLocation;
     }
+
+
+    bool FileOpTest_UndoMove()
+    {
+        const wxString sep = wxFileName::GetPathSeparator();
+        const wxString base = wxFileName::GetTempDir() + sep + wxT("linia_undo_move_test");
+
+        if (wxDirExists(base))
+        {
+            FileOperations::DeleteDirectory(base, nullptr);
+        }
+
+        const wxString srcDir = base + sep + wxT("src");
+        const wxString destDir = base + sep + wxT("dest");
+
+        wxMkdir(base);
+        wxMkdir(srcDir);
+        wxMkdir(destDir);
+
+        const wxString srcFile = srcDir + sep + wxT("file.txt");
+        {
+            wxFile file;
+
+            if (!file.Create(srcFile) || (file.Write(wxT("data"), 4) != 4))
+            {
+                file.Close();
+                FileOperations::DeleteDirectory(base, nullptr);
+
+                return false;
+            }
+        }
+
+        const wxString srcSubDir = srcDir + sep + wxT("sub");
+        wxMkdir(srcSubDir);
+
+        const wxString srcSubFile = srcSubDir + sep + wxT("nested.txt");
+        {
+            wxFile file;
+
+            if (!file.Create(srcSubFile) || (file.Write(wxT("x"), 1) != 1))
+            {
+                file.Close();
+                FileOperations::DeleteDirectory(base, nullptr);
+
+                return false;
+            }
+        }
+
+        FileOperations::MoveFile(srcFile, destDir + sep + wxT("file.txt"), true);
+        FileOperations::MoveDirectory(srcSubDir, destDir + sep + wxT("sub"), nullptr);
+
+        wxArrayString files;
+        files.Add(wxT("file.txt"));
+        files.Add(wxT("sub"));
+
+        FileOperation op(OperationType::MOVE, files, srcDir, destDir);
+
+        const FileOperationResult result = FilePanelOperations::UndoMove(op, nullptr);
+
+        const bool passed = result.success &&
+                            wxFileExists(srcFile) &&
+                            !wxFileExists(destDir + sep + wxT("file.txt")) &&
+                            wxDirExists(srcSubDir) &&
+                            wxFileExists(srcSubFile) &&
+                            !wxDirExists(destDir + sep + wxT("sub"));
+
+        if (!passed)
+        {
+            LOG_ERROR("Отмена перемещения не вернула файлы и папки в исходный каталог");
+        }
+
+        FileOperations::DeleteDirectory(base, nullptr);
+
+        return passed;
+    }
 }
 
 
@@ -113,6 +193,8 @@ const Tests::TestGroup &FileOperationsTests::Group()
                 wxT("Одинаковые каталоги на разных хостах не считаются совпадающими") },
             { wxT("FTP: корневой каталог"),   FileOpTest_FTPRootDirectory,
                 wxT("Корневой FTP-каталог даёт путь /file.bin без двойного слеша") },
+            { wxT("Отмена MOVE"),             FileOpTest_UndoMove,
+                wxT("Отмена перемещения возвращает файлы и папки в исходный каталог") },
         }
     };
 

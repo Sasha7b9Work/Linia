@@ -381,3 +381,54 @@ char *SU::GetWord(pchar data, int num, char *out, size_t out_size, pchar delimit
 
 **Проверка:** добавлен тест «GetWord: границы» в группу «Юнит-тесты» (слово из 40 символов в буфер 32 байта с контрольной областью после него и вызов с номером 0). До исправления тест падал, после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
 
+## 26. ✅ `GUI/PageSettings/MyComputer/FilePanelOperations.cpp:607-632` — Undo для MOVE удаляет перемещённые файлы (было 6/10)
+
+Исправлено: 24.12.2026
+
+```cpp
+FileOperationResult FilePanelOperations::UndoMove(const FileOperation &op, wxWindow *parent)
+{
+    int filesMoved = 0;
+    int dirsMoved = 0;
+
+    for (const wxString &filename : op.files)
+    {
+        const wxString currentPath = op.destPath + wxFileName::GetPathSeparator() + filename;
+        const wxString originalPath = op.sourcePath + wxFileName::GetPathSeparator() + filename;
+
+        FileOperationResult result;
+
+        if (wxDirExists(currentPath))
+        {
+            result = FileOperations::MoveDirectory(currentPath, originalPath, parent);
+        }
+        else if (wxFileExists(currentPath))
+        {
+            result = FileOperations::MoveFile(currentPath, originalPath, true);
+        }
+        else
+        {
+            return FileOperationResult::Error(L("Не найден перемещённый объект: ") + currentPath);
+        }
+
+        if (!result.success)
+        {
+            return result;
+        }
+
+        filesMoved += result.filesProcessed;
+        dirsMoved += result.dirsProcessed;
+    }
+
+    return FileOperationResult::Success(filesMoved, dirsMoved);
+}
+```
+
+**Файлы:** `GUI/PageSettings/MyComputer/FilePanelOperations.h` (`UndoMove`), `GUI/PageSettings/MyComputer/FilePanelOperations.cpp` (`UndoMove`, `HandleUndo`), `Tests/FileOperations/FileOperationsTests.cpp` (тест `FileOpTest_UndoMove`).
+
+**Причина:** `HandleUndo()` для `OperationType::COPY` и `OperationType::MOVE` выполнял одну и ту же ветку — удалял файлы из `destPath`. Для `MOVE` источник при вставке уже удалён (`MoveFile`/`MoveDirectory`), поэтому отмена удаляла файлы из нового места и не возвращала их в исходный каталог: файл терялся безвозвратно.
+
+**Исправление:** ветка `MOVE` вынесена в `FilePanelOperations::UndoMove()`, которая переносит каждый файл или папку обратно из `destPath` в `sourcePath` через `FileOperations::MoveFile`/`MoveDirectory`, накапливает счётчики и возвращает ошибку, если перемещённый объект не найден или перенос не удался. `HandleUndo()` выводит «Перемещение отменено» или текст ошибки.
+
+**Проверка:** добавлен тест «Отмена MOVE» в группу «Тесты файловых операций»: создаёт временные каталоги, перемещает файл и вложенную папку, вызывает `UndoMove` и проверяет, что оба объекта вернулись в исходный каталог и отсутствуют в целевом. До исправления тест падал, после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
+
