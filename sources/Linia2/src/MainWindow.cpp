@@ -50,8 +50,7 @@ MainWindow::MainWindow(const wxString &title)
     sizer->Add(notebook, 1, wxEXPAND | wxALL);
     SetSizer(sizer);
 
-    notebook->SetCurrentPanel(1);       // \todo Если этого не сделать, то артефакты в отображении страниц
-    notebook->SetCurrentPanel(2);
+    notebook->SetCurrentPanel((size_t)0);
 
     SetPosition();
 

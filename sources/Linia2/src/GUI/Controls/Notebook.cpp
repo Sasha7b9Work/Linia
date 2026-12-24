@@ -88,14 +88,28 @@ void Notebook::OnEventButtonToggle(wxCommandEvent &event)
 
 void Notebook::SetCurrentPanel(PageNotebook *panel)
 {
-    if (current_page)
+    if (!panel)
     {
-        current_page->Hide();
-        sizer_container->Detach(current_page);
+        return;
     }
 
     current_page = panel;
-    current_page->Show();
+
+    for (ToggleButton *btn : buttons)
+    {
+        PageNotebook *page = (PageNotebook *)btn->GetClientData();
+
+        if (page == panel)
+        {
+            page->Show();
+        }
+        else if (page)
+        {
+            page->Hide();
+        }
+
+        btn->SetValue(page == panel);
+    }
 
     current_page->Layout();
 
@@ -108,11 +122,6 @@ void Notebook::SetCurrentPanel(PageNotebook *panel)
     container->Layout();
     Layout();
 
-    for (auto btn : buttons)
-    {
-        btn->SetValue(btn->GetClientData() == current_page);
-    }
-
     current_page->Refresh();
     current_page->Update();
 }
@@ -122,11 +131,6 @@ void Notebook::SetCurrentPanel(PageNotebook *panel)
 void Notebook::AddPanel(PageNotebook *panel)
 {
     panel->Hide();
-
-    if (current_page)
-    {
-        sizer_container->Detach(current_page);
-    }
 
     sizer_container->Add(panel, 1, wxEXPAND | wxALL, 0);
 

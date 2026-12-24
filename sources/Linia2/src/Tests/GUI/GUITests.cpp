@@ -3,11 +3,45 @@
 #include "Tests/GUI/GUITests.h"
 #include "Windows/ConsoleRS232.h"
 #include "GUI/PageTests/PanelViewTest.h"
+#include "GUI/PageSettings/PageSettings.h"
+#include "GUI/PageMeasures/PageMeasures.h"
+#include "GUI/PageTests/PageTests.h"
+#include "GUI/PageDebug/PageDebug.h"
+#pragma warning(push, 0)
+    #include <wx/app.h>
+#pragma warning(pop)
 #include <thread>
 
 
 namespace
 {
+    bool GUITest_StartupSinglePage()
+    {
+        if (!PageSettings::self || !PageMeasures::self || !PageTests::self || !PageDebug::self)
+        {
+            LOG_ERROR("Тест стартовой страницы: страницы не созданы");
+
+            return false;
+        }
+
+        wxTheApp->ProcessPendingEvents();
+
+        const bool passed = PageSettings::self->IsShown() &&
+                            !PageMeasures::self->IsShown() &&
+                            !PageTests::self->IsShown() &&
+                            !PageDebug::self->IsShown();
+
+        if (!passed)
+        {
+            LOG_ERROR("Тест стартовой страницы: показаны страницы: Настройки=%d Измерения=%d Тесты=%d Отладка=%d",
+                PageSettings::self->IsShown(), PageMeasures::self->IsShown(),
+                PageTests::self->IsShown(), PageDebug::self->IsShown());
+        }
+
+        return passed;
+    }
+
+
     bool GUITest_AddLineFromThread()
     {
         if (!ConsoleRS232::self)
@@ -91,6 +125,8 @@ const Tests::TestGroup &GUITests::Group()
     {
         wxT("Тесты GUI"),
         {
+            { wxT("Стартовая страница"), GUITest_StartupSinglePage,
+                wxT("На старте видна только страница «Настройки», остальные скрыты") },
             { wxT("AddLine из потока"), GUITest_AddLineFromThread,
                 wxT("AddLine из рабочего потока не изменяет консоль напрямую") },
             { wxT("Тест с неизвестным УГО"), GUITest_UnsupportedUGO,
