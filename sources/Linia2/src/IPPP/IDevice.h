@@ -15,6 +15,8 @@ public:
 
     static IDevice *Create();
 
+    static void Destroy();
+
     virtual bool Init() = 0;
 
     virtual void DeInit() = 0;

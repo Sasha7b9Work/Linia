@@ -249,7 +249,12 @@ bool Application::OnInit()
 //        });
 #endif
 
-    IDevice::impl->Init();
+    const bool initialized = IDevice::impl->Init();
+
+    if (!initialized)
+    {
+        LOG_WRITE("Устройство не инициализировано");
+    }
 
 #ifdef ARM64
 
@@ -257,7 +262,10 @@ bool Application::OnInit()
 
 #endif
 
-    IDevice::impl->SendCommand(":INFO");
+    if (initialized)
+    {
+        IDevice::impl->SendCommand(":INFO");
+    }
 
     return true;
 }
@@ -315,8 +323,7 @@ int Application::OnExit()
 
     if (IDevice::impl)
     {
-        IDevice::impl->DeInit();
-        IDevice::impl = nullptr;
+        IDevice::Destroy();
     }
 
     if (MainWindow::self)

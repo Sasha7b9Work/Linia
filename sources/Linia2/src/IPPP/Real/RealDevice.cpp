@@ -38,6 +38,16 @@ IDevice *IDevice::Create()
 }
 
 
+void IDevice::Destroy()
+{
+    if (impl)
+    {
+        delete impl;
+        impl = nullptr;
+    }
+}
+
+
 bool RealDevice::Init()
 {
     GPIO::Init();

@@ -8,6 +8,7 @@
 #include "Utils/Math.h"
 #include "Utils/GlobalFunctions.h"
 #include "IPPP/Real/RealDevice.h"
+#include "IPPP/IDevice.h"
 #include "Communicator/SPI/SPI.h"
 #include "Settings/Tests/Library/Library.h"
 #include "Settings/FileJSON.h"
@@ -638,6 +639,59 @@ namespace
     }
 
 
+    class TestIDevice : public IDevice
+    {
+    public:
+
+        ~TestIDevice() override
+        {
+            destroyed++;
+        }
+
+        bool Init() override { return true; }
+
+        void DeInit() override { }
+
+        void ApplicationTask() override { }
+
+        bool IsConnected() const override { return false; }
+
+        void SendCommand(pchar, ...) const override { }
+
+        void SendBinaryData(void *, int) const override { }
+
+        bool ReadData(int[NUMBER_ADC][POINTS_IN_SAMPLE_ADC], int[POINTS_IN_SAMPLE_ADC]) override { return false; }
+
+        static int destroyed;
+    };
+
+
+    int TestIDevice::destroyed = 0;
+
+
+    bool UnitsTest_IDeviceDestroy()
+    {
+        IDevice *saved = IDevice::impl;
+
+        TestIDevice::destroyed = 0;
+
+        IDevice::impl = new TestIDevice();
+
+        IDevice::Destroy();
+
+        const bool passed = (TestIDevice::destroyed == 1) && (IDevice::impl == nullptr);
+
+        if (!passed)
+        {
+            LOG_ERROR("IDevice::Destroy не удалил устройство");
+        }
+
+        IDevice::impl = saved;
+
+        return passed;
+    }
+
+
     bool UnitsTest_StringWords()
     {
         String text("one two three");
@@ -960,6 +1014,8 @@ const Tests::TestGroup &UnitsTests::Group()
                 wxT("При отказе SPI кадр не считается прочитанным и буфер не меняется") },
             { wxT("Библиотека: без утечек"),          UnitsTest_LibraryNoLeaksOnRem,
                 wxT("Загрузка библиотеки с REM-блоками не оставляет утечек памяти") },
+            { wxT("IDevice: удаление"),               UnitsTest_IDeviceDestroy,
+                wxT("IDevice::Destroy удаляет устройство и обнуляет указатель") },
         }
     };
 

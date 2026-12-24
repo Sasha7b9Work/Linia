@@ -73,6 +73,7 @@
 | 34 | Нет проверки, что корень JSON — объект | `Settings/FileJSON.cpp:67-73`; `Settings/Tests/Library/Library.cpp:19-26` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`FileOpTest_JSONRootNotObject`) |
 | 35 | Неверные максимальные значения в таблицах диапазонов | `Settings/Tests/Ranges.cpp:21,43` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`DataTest_RangeMaxValues`) |
 | 36 | Настройки шрифта из конфигурации не применялись | `MainWindow.cpp:141,157,165-166` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_FontFromConfig`) |
+| 37 | Результат `IDevice::Init()` игнорировался, `IDevice::impl` не удалялся | `Application.cpp:252,318-319` | 27.11.2026 | LOW | 24.12.2026 | ДА (`UnitsTest_IDeviceDestroy`) |
 | 39 | Кириллица в логе и консоли сохранялась в двойной кодировке | `Utils/Log.cpp:20-31,100-257` | 27.11.2026 | MIDDLE | 11.12.2026 | НЕТ |
 
 ---
@@ -92,14 +93,13 @@
 | 13 | `Utils/GlobalFunctions.cpp:296` | `interfaces[0]` без проверки на пустоту; при успешном `GetAdaptersAddresses` с пустым списком — UB, проверять `!interfaces.empty()` и возвращать `""` | 27.11.2026 | LOW | НЕТ |
 | 22 | `IPPP/SCPI/SCPI.cpp:179` | `memmove` копирует на 2 байта больше (`pointer - pos + 1` вместо `pointer - pos - 1`), возможный выход за границу; исправить длину и убрать `//-V201` | 27.11.2026 | LOW | НЕТ |
 | 31 | `GUI/PageDebug/Notebook/Register.cpp:647,659` | `1 << i` при `i == 31` — сдвиг в знаковый бит (UB); реально используется 32 разряда, нужно `1u << i` | 27.11.2026 | LOW | НЕТ |
-| 37 | `Application.cpp:252,318-319` | результат `IDevice::Init()` игнорируется, работа идёт с неинициализированным устройством; `IDevice::impl` обнуляется без `delete` | 27.11.2026 | LOW | НЕТ |
 | 38 | `Settings/Color.h:10` | `brightness << 24` переполняет `int` (UB); конструктор с явным `brightness` сейчас не вызывается, нужно `((uint)brightness << 24)` | 27.11.2026 | LOW | НЕТ |
 
 ---
 
 ## Порядок исправления
 
-1. Открытые мелочи (LOW): 13, 22, 31, 37, 38.
+1. Открытые мелочи (LOW): 13, 22, 31, 38.
 
 ---
 
