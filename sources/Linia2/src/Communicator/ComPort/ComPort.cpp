@@ -159,7 +159,7 @@ void ComPort::UpdateConnected()
 
         int n = ComPort::Receive(buffer + bytes_in_buffer, SIZE_BUFFER - bytes_in_buffer);
 
-        if (n)
+        if (n > 0)
         {
             bytes_in_buffer += n;
 

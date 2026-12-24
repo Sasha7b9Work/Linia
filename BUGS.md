@@ -58,6 +58,7 @@
 | 19 | Неинициализированные данные при отказе SPI | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 19 | ДА (`UnitsTest_SPIReadFrame`) |
 | 20 | Мьютекс очереди удерживается во время `sleep(1 с)` | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 20 | ДА (`CommTest_QueueMutexNotHeldDuringBackoff`) |
 | 21 | `connect()` не ограничен таймаутом | 27.11.2026 | LOW | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 21 | ДА (`CommTest_ConnectTimeout`) |
+| 23 | Ошибка чтения (`-1`) воспринимается как принятые данные | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 23 | НЕТ |
 | 24 | «Вырезать и вставить» на FTP в том же каталоге удаляет файл | 27.11.2026 | HIGH | 11.12.2026 | [`FIXES.md`](FIXES.md), запись 24 | ДА (`FileOpTest_SameFTPSourceAndDestination`) |
 | 25 | Разыменование `OStT::current == nullptr` | 27.11.2026 | HIGH | 11.12.2026 | [`FIXES.md`](FIXES.md), запись 25 | ДА (`GUITest_UnsupportedUGO`) |
 | 26 | Undo для MOVE удаляет перемещённые файлы | 27.11.2026 | HIGH | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 26 | ДА (`FileOpTest_UndoMove`) |
@@ -75,21 +76,7 @@
 
 ### MIDDLE
 
-| № | Название | Файл:строка | Обнаружен | Опасность | Тест |
-|---|---|---|---|---|---|
-| 23 | Ошибка чтения (`-1`) воспринимается как принятые данные (латентный) | `Communicator/ComPort/ComPort.cpp:160-198` | 27.11.2026 | MIDDLE | НЕТ |
-
-#### 23. Ошибка чтения (`-1`) воспринимается как принятые данные (латентный)
-
-В `ComPort.cpp:160-198` `int n = ComPort::Receive(...)`; проверка `if (n)` истинна и для `-1`.
-`RS232_PollComport` на Windows возвращает `-1` при ошибке `ReadFile`
-(`Communicator/ComPort/rs232.cpp:738-740`): `bytes_in_buffer` становится `-1`, следующий вызов
-передаёт `buffer - 1` с размером `SIZE_BUFFER + 1` — запись до начала и за конец статического
-буфера, а `std::memset(..., (uint)(SIZE_BUFFER - bytes_in_buffer))` (`:197`) затирает на байт
-больше. Сейчас недостижимо: `ComPort::Connect` закомментирован (`Application.cpp:173`), а
-`UpdateConnected` вызывается только из `WaitWord` (`:251-269`), у которого нет вызовов.
-
-Предлагаемое исправление: `if (n > 0)` вместо `if (n)`.
+Открытых багов этой категории нет.
 
 ---
 
@@ -113,8 +100,7 @@
 
 ## Порядок исправления
 
-1. MIDDLE: 23.
-2. Открытые мелочи (LOW): 13, 14, 15, 16, 22, 29, 30, 31, 36, 37, 38.
+1. Открытые мелочи (LOW): 13, 14, 15, 16, 22, 29, 30, 31, 36, 37, 38.
 
 ---
 
@@ -133,9 +119,8 @@
 ```
 Application.cpp                     точка входа, IDevice::Init/OnExit
 MainWindow.cpp                      настройки шрифта, главное окно
-Communicator/ComPort/ComPort.cpp    приём/передача, статический буфер, n = -1, ConsoleRS232::self
+Communicator/ComPort/ComPort.cpp    приём/передача, ConsoleRS232::self
 Communicator/UART/UART.cpp          поток чтения UART
-Communicator/SPI/SPI.cpp            SPI::ReadFPGA, отказ устройства
 IPPP/SCPI/SCPI.cpp                  разбор SCPI-команд, memmove
 GUI/Controls/ControlDataFPGA.cpp    авто-масштаб графика
 GUI/Controls/Knob.cpp               общая статическая delta
