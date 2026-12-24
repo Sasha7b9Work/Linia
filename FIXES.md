@@ -715,3 +715,26 @@ if (!document.IsObject())
 
 **Проверка:** добавлен тест «Максимумы диапазонов» в группу «Тесты данных»: проверяет `MaxValueAbs(RowRange::_125)` для диапазонов 400/500 nA (5e-7) и 10 A (10). До исправления тест падал, после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
 
+## 9. ✅ `IPPP/Real/RealDevice.cpp:254-315` — жёстко заданный Linux-путь для бинарного файла данных (было 5/10)
+
+Исправлено: 24.12.2026
+
+```cpp
+wxString RealDevice::DataDirectory()
+{
+#ifdef _WIN32
+    return "D:\\";
+#else
+    return "/mnt/nvme/data/";
+#endif
+}
+```
+
+**Файлы:** `IPPP/Real/RealDevice.h` (`DataDirectory`), `IPPP/Real/RealDevice.cpp` (`DataDirectory`, `OpenNewBinaryFile`, `OpenNewTextFile`), `Tests/FileOperations/FileOperationsTests.cpp` (тест `FileOpTest_DataDirectory`).
+
+**Причина:** `OpenNewBinaryFile()` всегда использовал `basePath = "/mnt/nvme/data/"`, тогда как `OpenNewTextFile()` выбирал путь по `#ifdef _WIN32` (`D:\`). На Windows бинарный дамп молча не открывался, ошибка не логировалась.
+
+**Исправление:** добавлен `RealDevice::DataDirectory()` с платформенной веткой (`D:\` на Windows, `/mnt/nvme/data/` на Linux); оба метода используют его. При неудачном открытии бинарного и текстового файлов пишется `LOG_ERROR` с путём.
+
+**Проверка:** добавлен тест «Каталог данных» в группу «Тесты файловых операций»: на Windows ожидает префикс `D:\`, на Linux — `/mnt/nvme/data/`. До исправления тест падал, после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
+

@@ -6,6 +6,7 @@
 #include "GUI/PageSettings/MyComputer/FilePanelController.h"
 #include "Utils/GlobalFunctions.h"
 #include "Settings/FileJSON.h"
+#include "IPPP/Real/RealDevice.h"
 #pragma warning(push, 0)
     #include <wx/file.h>
     #include <wx/filename.h>
@@ -217,7 +218,15 @@ namespace
         const wxString name = wxT("linia_json_root_test.json");
         const wxString path = wxString::FromUTF8(GF::GetFullPath(name.ToUTF8().data()).c_str());
 
-        wxRemoveFile(path);
+        auto RemoveFile = [&path]()
+        {
+            if (wxFileExists(path))
+            {
+                wxRemoveFile(path);
+            }
+        };
+
+        RemoveFile();
 
         {
             wxFile file;
@@ -227,7 +236,7 @@ namespace
             if (!file.Create(path) || (file.Write(content, sizeof(content) - 1) != (ssize_t)(sizeof(content) - 1)))
             {
                 file.Close();
-                wxRemoveFile(path);
+                RemoveFile();
 
                 return false;
             }
@@ -236,7 +245,7 @@ namespace
         FileJSON json;
         const bool loaded = json.Load(name.ToUTF8().data());
 
-        wxRemoveFile(path);
+        RemoveFile();
 
         if (loaded)
         {
@@ -244,6 +253,31 @@ namespace
 
             return false;
         }
+
+        return true;
+    }
+
+
+    bool FileOpTest_DataDirectory()
+    {
+        const wxString dir = RealDevice::DataDirectory();
+
+#ifdef _WIN32
+        if (!dir.StartsWith(wxT("D:\\")))
+        {
+            LOG_ERROR("Каталог файлов данных на Windows: %s, ожидался D:\\",
+                dir.ToUTF8().data());
+
+            return false;
+        }
+#else
+        if (dir != wxT("/mnt/nvme/data/"))
+        {
+            LOG_ERROR("Каталог файлов данных на Linux: %s", dir.ToUTF8().data());
+
+            return false;
+        }
+#endif
 
         return true;
     }
@@ -270,6 +304,8 @@ const Tests::TestGroup &FileOperationsTests::Group()
                 wxT("Извлечение пути из FTP URL и замена пути сохраняют хост") },
             { wxT("JSON: корень не объект"),   FileOpTest_JSONRootNotObject,
                 wxT("FileJSON отклоняет JSON-файл, корень которого не является объектом") },
+            { wxT("Каталог данных"),           FileOpTest_DataDirectory,
+                wxT("Каталог файлов данных зависит от платформы") },
         }
     };
 

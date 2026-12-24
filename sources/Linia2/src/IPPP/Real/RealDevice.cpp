@@ -251,6 +251,16 @@ bool RealDevice::ReadData(int data_dac[NUMBER_ADC][POINTS_IN_SAMPLE_ADC], int da
 }
 
 
+wxString RealDevice::DataDirectory()
+{
+#ifdef _WIN32
+    return "D:\\";
+#else
+    return "/mnt/nvme/data/";
+#endif
+}
+
+
 void RealDevice::OpenNewBinaryFile()
 {
     if (binaryFile.is_open())
@@ -261,7 +271,7 @@ void RealDevice::OpenNewBinaryFile()
     wxDateTime now = wxDateTime::Now();
     wxString timestamp = now.Format("%Y%m%d_%H%M%S");
 
-    wxString basePath = "/mnt/nvme/data/";
+    wxString basePath = DataDirectory();
     currentBinaryFileName = basePath + timestamp + ".bin";
 
     binaryFile.open(currentBinaryFileName.ToStdString(), std::ios::binary);
@@ -269,6 +279,10 @@ void RealDevice::OpenNewBinaryFile()
     if (binaryFile.is_open())
     {
         LOG_WRITE("Created binary file: %s", currentBinaryFileName.ToUTF8().data());
+    }
+    else
+    {
+        LOG_ERROR("Не удалось открыть бинарный файл данных: %s", currentBinaryFileName.ToUTF8().data());
     }
 }
 
@@ -282,11 +296,7 @@ void RealDevice::OpenNewTextFile()
     wxDateTime now = wxDateTime::Now();
     wxString timestamp = now.Format("%Y%m%d_%H%M%S");
 
-#ifdef _WIN32
-    wxString basePath = "D:\\";
-#else
-    wxString basePath = "/mnt/nvme/data/";
-#endif
+    wxString basePath = DataDirectory();
 
     currentTextFileName = basePath + timestamp + ".txt";
 
@@ -296,6 +306,10 @@ void RealDevice::OpenNewTextFile()
     {
         textFile << "    CH0    CH1    CH2    CH3   CODE\n";
         LOG_WRITE("Created text file: %s", currentTextFileName.ToUTF8().data());
+    }
+    else
+    {
+        LOG_ERROR("Не удалось открыть текстовый файл данных: %s", currentTextFileName.ToUTF8().data());
     }
 }
 
