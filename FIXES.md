@@ -875,3 +875,51 @@ if (n > 0)
 
 **Проверка:** сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений; стартовые тесты проходят. Автоматический тест не добавлялся: ветка недостижима без реального COM-порта, а введение тестового API в рабочий `ComPort` нежелательно.
 
+## 15. ✅ `Utils/StringUtils.cpp:15-47` — `String2Int`: выход за терминатор на пустой строке и переполнение `int` (было 3/10)
+
+Исправлено: 24.12.2026
+
+```cpp
+bool String2Int(char *str, int *value)
+{
+    if ((str == nullptr) || (value == nullptr))
+    {
+        return false;
+    }
+
+    while ((*str == ' ') || (*str == '\t'))
+    {
+        str++;
+    }
+
+    if (*str == '\0')
+    {
+        return false;
+    }
+
+    errno = 0;
+
+    char *end = nullptr;
+    const long parsed = std::strtol(str, &end, 10);
+
+    if ((end == str) || (*end != '\0') || (errno == ERANGE) ||
+        (parsed < std::numeric_limits<int>::min()) ||
+        (parsed > std::numeric_limits<int>::max()))
+    {
+        return false;
+    }
+
+    *value = (int)parsed;
+
+    return true;
+}
+```
+
+**Файлы:** `Utils/StringUtils.cpp` (`String2Int`), `Tests/Units/UnitsTests.cpp` (тест `UnitsTest_String2Int`).
+
+**Причина:** на пустой строке `str++` сдвигал указатель за завершающий `'\0'`; на длинных числах `pow` и `*value` переполнялись как `int`. Функция сейчас нигде не вызывается.
+
+**Исправление:** разбор переведён на `std::strtol` с проверками: пустая строка и пробелы до неё, `end == str`, наличие хвоста после числа, `ERANGE` и диапазон `int`.
+
+**Проверка:** добавлен тест «String2Int» в группу «Юнит-тесты»: переполняющее число, пустая строка, обычное и отрицательное число, ведущий пробел и мусор после числа. До исправления тест падал на переполнении, после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
+

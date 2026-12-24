@@ -2,6 +2,9 @@
 #include "defines.h"
 #include "Utils/StringUtils.h"
 #include "Utils/Buffer.h"
+#include <cerrno>
+#include <cstdlib>
+#include <limits>
 
 #ifndef LANG
 #define LANG 0
@@ -11,36 +14,35 @@
 
 bool String2Int(char *str, int *value)
 {
-    int sign = str[0] == '-' ? -1 : 1;
-    if (str[0] < '0' || str[0] > '9')
-    {
-        str++;
-    }
-    uint64 length = std::strlen(str);
-    if (length == 0)
+    if ((str == nullptr) || (value == nullptr))
     {
         return false;
     }
 
-    *value = 0;
-    int pow = 1;
-    uint64 i = length;
-    do
+    while ((*str == ' ') || (*str == '\t'))
     {
-        --i;
-        int val = str[i] & (~(0x30));
-        if (val < 0 || val > 9)
-        {
-            return false;
-        }
-        *value += val * pow;
-        pow *= 10;
-    } while (i > 0);
-
-    if (sign == -1)
-    {
-        *value *= -1;
+        str++;
     }
+
+    if (*str == '\0')
+    {
+        return false;
+    }
+
+    errno = 0;
+
+    char *end = nullptr;
+    const long parsed = std::strtol(str, &end, 10);
+
+    if ((end == str) || (*end != '\0') || (errno == ERANGE) ||
+        (parsed < std::numeric_limits<int>::min()) ||
+        (parsed > std::numeric_limits<int>::max()))
+    {
+        return false;
+    }
+
+    *value = (int)parsed;
+
     return true;
 }
 

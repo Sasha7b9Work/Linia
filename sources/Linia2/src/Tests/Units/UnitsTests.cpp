@@ -26,8 +26,62 @@
 #include <thread>
 
 
+bool String2Int(char *, int *);
+
+
 namespace
 {
+    bool UnitsTest_String2Int()
+    {
+        int value = 0;
+
+        char overflow[] = "9999999999";
+
+        if (String2Int(overflow, &value))
+        {
+            LOG_ERROR("String2Int приняла переполняющее число: %d", value);
+
+            return false;
+        }
+
+        char empty[] = "";
+
+        if (String2Int(empty, &value))
+        {
+            LOG_ERROR("String2Int приняла пустую строку");
+
+            return false;
+        }
+
+        char normal[] = "123";
+        char negative[] = "-5";
+        char spaced[] = " 42";
+        char garbage[] = "123abc";
+
+        if (!String2Int(normal, &value) || (value != 123))
+        {
+            return false;
+        }
+
+        if (!String2Int(negative, &value) || (value != -5))
+        {
+            return false;
+        }
+
+        if (!String2Int(spaced, &value) || (value != 42))
+        {
+            return false;
+        }
+
+        if (String2Int(garbage, &value))
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+
     bool UnitsTest_BeginWith()
     {
         if (!SU::BeginWith("Hello, world", "Hello"))    return false;
@@ -828,6 +882,8 @@ const Tests::TestGroup &UnitsTests::Group()
         {
             { wxT("BeginWith"),                       UnitsTest_BeginWith,
                 wxT("Проверка префикса строки, включая пустые строки") },
+            { wxT("String2Int"),                      UnitsTest_String2Int,
+                wxT("Разбор int: переполнение, пустая строка, знак, пробелы и мусор") },
             { wxT("UIntFromString"),                  UnitsTest_UIntFromString,
                 wxT("Преобразование строки в uint: пробелы, мусор после числа, максимум") },
             { wxT("UInt64FromString"),                UnitsTest_UInt64FromString,

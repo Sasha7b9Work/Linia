@@ -53,6 +53,7 @@
 | 10 | Утечки памяти при загрузке библиотеки | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 10 | ДА (`UnitsTest_LibraryNoLeaksOnRem`) |
 | 11 | `BitSet128::FromASCII`: переполнение буфера и всегда нулевая старшая половина | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 11 | ДА (`UnitsTest_BitSet128FromASCII`) |
 | 12 | Нет обнаружения переполнения кольцевого буфера | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 12 | ДА (`UnitsTest_RingBufferOverflow`) |
+| 15 | `String2Int`: выход за `'\0'` на пустой строке и переполнение `int` | 27.11.2026 | LOW | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 15 | ДА (`UnitsTest_String2Int`) |
 | 17 | Потеря данных при частичной записи в UART | 27.11.2026 | HIGH | 10.12.2026 | [`FIXES.md`](FIXES.md), запись 17 | НЕТ |
 | 18 | Обращение к `wxTextCtrl` из рабочего потока | 27.11.2026 | HIGH | 11.12.2026 | [`FIXES.md`](FIXES.md), запись 18 | ДА (`GUITest_AddLineFromThread`) |
 | 19 | Неинициализированные данные при отказе SPI | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 19 | ДА (`UnitsTest_SPIReadFrame`) |
@@ -86,7 +87,6 @@
 |---|---|---|---|---|---|
 | 13 | `Utils/GlobalFunctions.cpp:296` | `interfaces[0]` без проверки на пустоту; при успешном `GetAdaptersAddresses` с пустым списком — UB, проверять `!interfaces.empty()` и возвращать `""` | 27.11.2026 | LOW | НЕТ |
 | 14 | `Communicator/ComPort/ComPort.cpp:178`; `Utils/Log.cpp:163,186` | разыменование `ConsoleRS232::self` без проверки (приём до создания/после закрытия консоли); добавить проверку как в `Log::Write()` | 27.11.2026 | LOW | НЕТ |
-| 15 | `Utils/StringUtils.cpp:12-45` | `String2Int`: на пустой строке `str++` уводит за `'\0'`, на длинных числах переполняет `int` (UB); проверять `*str` до сдвига и ограничить длину | 27.11.2026 | LOW | НЕТ |
 | 16 | `Utils/String.cpp:191-201` | `operator[]` при `i < 0` возвращает `buffer[i]` до начала буфера; условие `i < 0 || Size() < i` | 27.11.2026 | LOW | НЕТ |
 | 22 | `IPPP/SCPI/SCPI.cpp:179` | `memmove` копирует на 2 байта больше (`pointer - pos + 1` вместо `pointer - pos - 1`), возможный выход за границу; исправить длину и убрать `//-V201` | 27.11.2026 | LOW | НЕТ |
 | 29 | `GUI/Controls/ControlDataFPGA.cpp:106-110` | при авто-масштабе постоянного сигнала `max_value == min_value` — деление на ноль, `NaN` и UB при приведении к `int` | 27.11.2026 | LOW | НЕТ |
@@ -100,7 +100,7 @@
 
 ## Порядок исправления
 
-1. Открытые мелочи (LOW): 13, 14, 15, 16, 22, 29, 30, 31, 36, 37, 38.
+1. Открытые мелочи (LOW): 13, 14, 16, 22, 29, 30, 31, 36, 37, 38.
 
 ---
 
@@ -129,6 +129,5 @@ Settings/Color.h                    упаковка цвета
 Utils/GlobalFunctions.cpp           интерфейсы сети
 Utils/Log.cpp                       ConsoleRS232::self
 Utils/String.cpp                    String::operator[]
-Utils/StringUtils.cpp               String2Int
 ```
 
