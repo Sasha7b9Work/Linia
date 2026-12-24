@@ -7,20 +7,166 @@
 #include <chrono>
 #include <cstring>
 #include <map>
+#include <algorithm>
+#include <cerrno>
 
 #ifdef _WIN32
     #include <windows.h>
     #define close closesocket
 #else
     #include <sys/time.h>
+    #include <sys/select.h>
+    #include <fcntl.h>
 #endif
+
+
+namespace
+{
+#ifdef _WIN32
+    using SocketType = SOCKET;
+#else
+    using SocketType = int;
+#endif
+
+    bool SetNonBlocking(SocketType sock, bool nonblocking)
+    {
+#ifdef _WIN32
+        u_long mode = nonblocking ? 1 : 0;
+        return ioctlsocket(sock, FIONBIO, &mode) == 0;
+#else
+        int flags = fcntl(sock, F_GETFL, 0);
+
+        if (flags < 0)
+        {
+            return false;
+        }
+
+        flags = nonblocking ? (flags | O_NONBLOCK) : (flags & ~O_NONBLOCK);
+
+        return fcntl(sock, F_SETFL, flags) == 0;
+#endif
+    }
+
+    bool ConnectWithTimeout(SocketType sock, const struct sockaddr *addr, int addr_len,
+                            int timeout_ms, const std::atomic<bool> &running)
+    {
+        if (!SetNonBlocking(sock, true))
+        {
+            return false;
+        }
+
+        const int result = connect(sock, addr, addr_len);
+
+#ifdef _WIN32
+        if (result == SOCKET_ERROR)
+        {
+            const int error = WSAGetLastError();
+
+            if ((error != WSAEWOULDBLOCK) && (error != WSAEINPROGRESS))
+            {
+                return false;
+            }
+        }
+#else
+        if (result < 0)
+        {
+            if (errno != EINPROGRESS)
+            {
+                return false;
+            }
+        }
+#endif
+        else
+        {
+            return SetNonBlocking(sock, false);
+        }
+
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout_ms);
+
+        while (running.load())
+        {
+            const auto now = std::chrono::steady_clock::now();
+
+            if (now >= deadline)
+            {
+                return false;
+            }
+
+            const int remaining_ms = (int)std::chrono::duration_cast<std::chrono::milliseconds>(deadline - now).count();
+            const int wait_ms = std::min(remaining_ms, 100);
+
+            fd_set write_fds;
+            fd_set except_fds;
+
+            FD_ZERO(&write_fds);
+            FD_ZERO(&except_fds);
+            FD_SET(sock, &write_fds);
+            FD_SET(sock, &except_fds);
+
+            timeval timeout;
+            timeout.tv_sec = wait_ms / 1000;
+            timeout.tv_usec = (wait_ms % 1000) * 1000;
+
+#ifdef _WIN32
+            const int selected = select(0, nullptr, &write_fds, &except_fds, &timeout);
+#else
+            const int selected = select(sock + 1, nullptr, &write_fds, &except_fds, &timeout);
+#endif
+            if (selected < 0)
+            {
+#ifdef _WIN32
+                if (WSAGetLastError() == WSAEINTR)
+#else
+                if (errno == EINTR)
+#endif
+                {
+                    continue;
+                }
+
+                return false;
+            }
+
+            if (selected == 0)
+            {
+                continue;
+            }
+
+            if (FD_ISSET(sock, &except_fds) || !FD_ISSET(sock, &write_fds))
+            {
+                return false;
+            }
+
+            int error = 0;
+
+#ifdef _WIN32
+            int error_len = (int)sizeof(error);
+            if (getsockopt(sock, SOL_SOCKET, SO_ERROR, (char *)&error, &error_len) != 0)
+#else
+            socklen_t error_len = sizeof(error);
+            if (getsockopt(sock, SOL_SOCKET, SO_ERROR, &error, &error_len) != 0)
+#endif
+            {
+                return false;
+            }
+
+            if (error != 0)
+            {
+                return false;
+            }
+
+            return SetNonBlocking(sock, false);
+        }
+
+        return false;
+    }
+}
 
 // Инициализация статических членов
 bool ClientHTTP::winsock_initialized = false;
 std::mutex ClientHTTP::winsock_mutex;
 
-ClientHTTP::ClientHTTP(const std::string &server_host, int server_port) :
-    server_host(server_host), server_port(server_port)
+ClientHTTP::ClientHTTP(const std::string &server_host, int server_port, int _connect_timeout_ms) :
+    server_host(server_host), server_port(server_port), connect_timeout_ms(_connect_timeout_ms)
 {
     InitializeSockets();
 
@@ -246,7 +392,7 @@ void ClientHTTP::WorkerThread()
                 return !message_queue.empty() || !running;
             });
 
-        if (!running && message_queue.empty())
+        if (!running)
         {
             break;
         }
@@ -269,14 +415,20 @@ void ClientHTTP::WorkerThread()
                 failed_count++;
 
                 // В случае ошибки, возвращаем сообщение обратно в очередь
-                std::lock_guard<std::mutex> requeue_lock(queue_mutex);
-                if (max_queue_size == 0 || message_queue.size() < max_queue_size)
                 {
-                    message_queue.push(message);
+                    std::lock_guard<std::mutex> requeue_lock(queue_mutex);
+                    if (running && (max_queue_size == 0 || message_queue.size() < max_queue_size))
+                    {
+                        message_queue.push(message);
+                    }
                 }
 
-                // Небольшая задержка при ошибке
-                std::this_thread::sleep_for(std::chrono::seconds(1));
+                // Небольшая задержка при ошибке, не удерживая queue_mutex
+                std::unique_lock<std::mutex> wait_lock(queue_mutex);
+                queue_cv.wait_for(wait_lock, std::chrono::seconds(1), [this]()
+                    {
+                        return !running;
+                    });
             }
         }
     }
@@ -316,7 +468,7 @@ bool ClientHTTP::SendHttpRequest(const std::string &body)
         return false;
     }
 
-    // Установка таймаута
+    // Установка таймаутов send/recv
 #ifdef _WIN32
     DWORD timeout = 3000; // 3 секунды
     setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, (char *)&timeout, sizeof(timeout));
@@ -329,7 +481,7 @@ bool ClientHTTP::SendHttpRequest(const std::string &body)
     setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
 #endif
 
-    if (connect(sock, result->ai_addr, (int)result->ai_addrlen) < 0)
+    if (!ConnectWithTimeout(sock, result->ai_addr, (int)result->ai_addrlen, connect_timeout_ms, running))
     {
         freeaddrinfo(result);
 #ifdef _WIN32

@@ -54,6 +54,8 @@
 | 12 | Нет обнаружения переполнения кольцевого буфера | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 12 | ДА (`UnitsTest_RingBufferOverflow`) |
 | 17 | Потеря данных при частичной записи в UART | 27.11.2026 | HIGH | 10.12.2026 | [`FIXES.md`](FIXES.md), запись 17 | НЕТ |
 | 18 | Обращение к `wxTextCtrl` из рабочего потока | 27.11.2026 | HIGH | 11.12.2026 | [`FIXES.md`](FIXES.md), запись 18 | ДА (`GUITest_AddLineFromThread`) |
+| 20 | Мьютекс очереди удерживается во время `sleep(1 с)` | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 20 | ДА (`CommTest_QueueMutexNotHeldDuringBackoff`) |
+| 21 | `connect()` не ограничен таймаутом | 27.11.2026 | LOW | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 21 | ДА (`CommTest_ConnectTimeout`) |
 | 24 | «Вырезать и вставить» на FTP в том же каталоге удаляет файл | 27.11.2026 | HIGH | 11.12.2026 | [`FIXES.md`](FIXES.md), запись 24 | ДА (`FileOpTest_SameFTPSourceAndDestination`) |
 | 25 | Разыменование `OStT::current == nullptr` | 27.11.2026 | HIGH | 11.12.2026 | [`FIXES.md`](FIXES.md), запись 25 | ДА (`GUITest_UnsupportedUGO`) |
 | 26 | Undo для MOVE удаляет перемещённые файлы | 27.11.2026 | HIGH | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 26 | ДА (`FileOpTest_UndoMove`) |
@@ -73,7 +75,6 @@
 | 9 | Жёстко заданный Linux-путь для бинарного файла данных | `IPPP/Real/RealDevice.cpp:264` | 27.11.2026 | MIDDLE | НЕТ |
 | 10 | Утечки памяти при загрузке библиотеки | `Settings/Tests/Library/Library.cpp:23,69` | 27.11.2026 | MIDDLE | НЕТ |
 | 19 | Неинициализированные данные при отказе SPI | `IPPP/Real/RealDevice.cpp:220-240` | 27.11.2026 | MIDDLE | НЕТ |
-| 20 | Мьютекс очереди удерживается во время `sleep(1 с)` | `Communicator/ClientHTTP/ClientHTTP.cpp:272-280` | 27.11.2026 | MIDDLE | НЕТ |
 | 23 | Ошибка чтения (`-1`) воспринимается как принятые данные (латентный) | `Communicator/ComPort/ComPort.cpp:159-196` | 27.11.2026 | MIDDLE | НЕТ |
 | 33 | Гонка доступа к `RingBuffer` между потоком UART и главным потоком | `Utils/RingBuffer.h:13-16`; `IPPP/SCPI/SCPI.cpp:52,59` | 27.11.2026 | MIDDLE | НЕТ |
 | 34 | Нет проверки, что корень JSON — объект | `Settings/Tests/Library/Library.cpp:17-21` | 27.11.2026 | MIDDLE | НЕТ |
@@ -121,18 +122,6 @@
 
 Предлагаемое исправление: проверять результат `SPI::ReadFPGA` и прерывать итерацию (или
 заполнять `data` нулями перед вызовом).
-
-#### 20. Мьютекс очереди удерживается во время `sleep(1 с)`
-
-В `ClientHTTP.cpp:272-280` `std::lock_guard<std::mutex> requeue_lock(queue_mutex)` живёт до
-конца блока, то есть все 1000 мс паузы `sleep_for(seconds(1))` после неудачной отправки. Всё
-это время `SendLogWithData`, `SetMaxQueueSize` и `GetPendingMessagesCount` блокируются на
-`queue_mutex`. Через `SendLogWithData` из GUI-потока проходят `Connect()`/`Disconnect()`
-(`Application.cpp:222`, `:330`), поэтому при недоступном сервере старт, выход и записи в журнал
-подтормаживают до секунды на каждую неудачную отправку.
-
-Предлагаемое исправление: сократить область блокировки до операции `push` и спать уже после
-освобождения мьютекса.
 
 #### 23. Ошибка чтения (`-1`) воспринимается как принятые данные (латентный)
 
@@ -193,7 +182,6 @@ rapidjson: assert в Debug-сборке, неопределённое повед
 | 14 | `Communicator/ComPort/ComPort.cpp:177`; `Utils/Log.cpp:141,160` | разыменование `ConsoleRS232::self` без проверки (приём до создания/после закрытия консоли); добавить проверку как в `Log::Write()` | 27.11.2026 | LOW | НЕТ |
 | 15 | `Utils/StringUtils.cpp:12-45` | `String2Int`: на пустой строке `str++` уводит за `'\0'`, на длинных числах переполняет `int` (UB); проверять `*str` до сдвига и ограничить длину | 27.11.2026 | LOW | НЕТ |
 | 16 | `Utils/String.cpp:191-201` | `operator[]` при `i < 0` возвращает `buffer[i]` до начала буфера; условие `i < 0 || Size() < i` | 27.11.2026 | LOW | НЕТ |
-| 21 | `Communicator/ClientHTTP/ClientHTTP.cpp:320-332` | `connect()` не ограничен таймаутом (`SO_RCVTIMEO`/`SO_SNDTIMEO` не действуют на установку), поток висит до системного таймаута, деструктор блокируется в `join()` | 27.11.2026 | LOW | НЕТ |
 | 22 | `IPPP/SCPI/SCPI.cpp:167` | `memmove` копирует на 2 байта больше (`pointer - pos + 1` вместо `pointer - pos - 1`), возможный выход за границу; исправить длину и убрать `//-V201` | 27.11.2026 | LOW | НЕТ |
 | 28 | `GUI/PageMeasures/PageMeasures.cpp:55,112` | `GraphMeasure::CreateForEmulator` вызывается дважды (20 кривых вместо 10), элементы `entities` не освобождаются в деструкторе | 27.11.2026 | LOW | НЕТ |
 | 29 | `GUI/Controls/ControlDataFPGA.cpp:106-110` | при авто-масштабе постоянного сигнала `max_value == min_value` — деление на ноль, `NaN` и UB при приведении к `int` | 27.11.2026 | LOW | НЕТ |
@@ -207,8 +195,8 @@ rapidjson: assert в Debug-сборке, неопределённое повед
 
 ## Порядок исправления
 
-1. MIDDLE: 7, 9, 10, 19, 20, 23, 33, 34, 35.
-2. Открытые мелочи (LOW): 13, 14, 15, 16, 21, 22, 28, 29, 30, 31, 36, 37, 38.
+1. MIDDLE: 7, 9, 10, 19, 23, 33, 34, 35.
+2. Открытые мелочи (LOW): 13, 14, 15, 16, 22, 28, 29, 30, 31, 36, 37, 38.
 
 ---
 

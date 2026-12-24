@@ -103,6 +103,7 @@ file(GLOB SETTINGS                      src/Settings/*.*)
 file(GLOB SETTINGS_TESTS                src/Settings/Tests/*.*)
 file(GLOB SETTINGS_TESTS_LIBRARY        src/Settings/Tests/Library/*.*)
 file(GLOB TESTS                         src/Tests/*.*)
+file(GLOB TESTS_COMMUNICATION           src/Tests/Communication/*.*)
 file(GLOB TESTS_DATA                    src/Tests/Data/*.*)
 file(GLOB TESTS_FILE_OPERATIONS         src/Tests/FileOperations/*.*)
 file(GLOB TESTS_GUI                     src/Tests/GUI/*.*)
@@ -160,6 +161,7 @@ source_group(Settings                         FILES ${SETTINGS})
 source_group(Settings/Tests                   FILES ${SETTINGS_TESTS})
 source_group(Settings/Tests/Library           FILES ${SETTINGS_TESTS_LIBRARY})
 source_group(Tests                            FILES ${TESTS})
+source_group(Tests/Communication              FILES ${TESTS_COMMUNICATION})
 source_group(Tests/Data                       FILES ${TESTS_DATA})
 source_group(Tests/FileOperations             FILES ${TESTS_FILE_OPERATIONS})
 source_group(Tests/GUI                        FILES ${TESTS_GUI})
@@ -212,6 +214,7 @@ add_executable(${PROJECT_NAME}
     ${SETTINGS_TESTS}
     ${SETTINGS_TESTS_LIBRARY}
     ${TESTS}
+    ${TESTS_COMMUNICATION}
     ${TESTS_DATA}
     ${TESTS_FILE_OPERATIONS}
     ${TESTS_GUI}

@@ -574,3 +574,67 @@ void BitSet128::FromASCII(const wxString &input)
 
 **Проверка:** добавлен тест «BitSet128::FromASCII» в группу «Юнит-тесты»: проверяет обе половины 32-символьной строки, совпадение `ToASCII()`, ограничение длины входа 40 символов и короткую строку. До исправления тест падал, после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
 
+## 20. ✅ `Communicator/ClientHTTP/ClientHTTP.cpp:272-280` — мьютекс очереди удерживается во время `sleep(1 с)` (было 4/10)
+
+Исправлено: 24.12.2026
+
+```cpp
+{
+    std::lock_guard<std::mutex> requeue_lock(queue_mutex);
+    if (running && (max_queue_size == 0 || message_queue.size() < max_queue_size))
+    {
+        message_queue.push(message);
+    }
+}
+
+std::unique_lock<std::mutex> wait_lock(queue_mutex);
+queue_cv.wait_for(wait_lock, std::chrono::seconds(1), [this]()
+    {
+        return !running;
+    });
+```
+
+**Файлы:** `Communicator/ClientHTTP/ClientHTTP.cpp` (`WorkerThread`), `Tests/Communication/CommunicationTests.cpp` (тест `CommTest_QueueMutexNotHeldDuringBackoff`), `Tests/Communication/CommunicationTests.h`, `Tests/TestFramework.cpp`, `CMakeLists.txt`.
+
+**Причина:** `std::lock_guard<std::mutex> requeue_lock(queue_mutex)` жил до конца блока и удерживал `queue_mutex` все 1000 мс `sleep_for` после неудачной отправки. Всё это время `SendLogWithData`, `SetMaxQueueSize` и `GetPendingMessagesCount` блокировались, поэтому `Application::OnExit()` с `Disconnect()` и записи в журнал подтормаживали.
+
+**Исправление:** область блокировки сокращена до операции `push`; пауза выполняется через `queue_cv.wait_for` на отдельном `unique_lock`, который освобождает мьютекс во время ожидания и прерывается по `running == false` при остановке. При попытке повторной постановки сообщение добавляется только если поток ещё работает.
+
+**Проверка:** создана группа «Тесты коммуникаций»; тест «ClientHTTP: блокировка очереди» отправляет сообщение на закрытый локальный порт, ждёт ошибку и измеряет время `GetPendingMessagesCount()` на паузе. До исправления тест падал, после исправления проходит.
+
+## 21. ✅ `Communicator/ClientHTTP/ClientHTTP.cpp:320-332` — `connect()` не ограничен таймаутом (было 3/10)
+
+Исправлено: 24.12.2026
+
+```cpp
+bool ConnectWithTimeout(SocketType sock, const struct sockaddr *addr, int addr_len,
+                        int timeout_ms, const std::atomic<bool> &running)
+{
+    if (!SetNonBlocking(sock, true))
+    {
+        return false;
+    }
+
+    const int result = connect(sock, addr, addr_len);
+    ...
+    while (running.load())
+    {
+        ...
+        const int wait_ms = std::min(remaining_ms, 100);
+        fd_set write_fds, except_fds;
+        ...
+        const int selected = select(..., &write_fds, &except_fds, &timeout);
+        ...
+    }
+    return false;
+}
+```
+
+**Файлы:** `Communicator/ClientHTTP/ClientHTTP.h` (параметр `connect_timeout_ms`), `Communicator/ClientHTTP/ClientHTTP.cpp` (`SetNonBlocking`, `ConnectWithTimeout`, `SendHttpRequest`, `WorkerThread`), новый тест `CommTest_ConnectTimeout`.
+
+**Причина:** `SO_RCVTIMEO`/`SO_SNDTIMEO` не действуют на установку соединения, а `connect()` к недоступному хосту ждал системный TCP-таймаут Windows (~20 с). `~ClientHTTP()` делает `running = false` и `worker.join()`, поэтому закрытие приложения висело до таймаута; worker также не прерывал паузу после ошибки.
+
+**Исправление:** сокет переводится в неблокирующий режим, `connect()` выполняется с ожиданием через `select` порциями до 100 мс и проверкой `running`; после успеха сокет возвращается в блокирующий режим. Итоговый таймаут задаётся параметром конструктора (по умолчанию 3000 мс), общий лимит учитывается по `steady_clock`. Worker при остановке прерывает ожидание и не отправляет оставшиеся сообщения.
+
+**Проверка:** тест «ClientHTTP: таймаут connect» подключается к тестовому адресу `203.0.113.1` с таймаутом 200 мс и проверяет, что ошибка фиксируется быстрее 1,5 с. До исправления тест падал (connect висел до системного таймаута), после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
+

@@ -1,6 +1,7 @@
 ﻿// 2026/12/10 17:05:01 (c) Aleksandr Shevchenko e-mail : Sasha7b9@gmail.com
 #include "defines.h"
 #include "Tests/TestFramework.h"
+#include "Tests/Communication/CommunicationTests.h"
 #include "Tests/Data/DataTests.h"
 #include "Tests/FileOperations/FileOperationsTests.h"
 #include "Tests/GUI/GUITests.h"
@@ -15,6 +16,7 @@ const std::vector<const Tests::TestGroup *> &Tests::AllGroups()
         &UnitsTests::Group(),
         &DataTests::Group(),
         &SCPITests::Group(),
+        &CommunicationTests::Group(),
         &GUITests::Group(),
         &FileOperationsTests::Group(),
     };
@@ -48,6 +50,7 @@ bool Tests::RunAtStartup()
     {
         &DataTests::Group(),
         &SCPITests::Group(),
+        &CommunicationTests::Group(),
         &GUITests::Group(),
         &FileOperationsTests::Group(),
     };

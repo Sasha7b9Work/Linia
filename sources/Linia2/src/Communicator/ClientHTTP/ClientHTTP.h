@@ -26,7 +26,7 @@
 class ClientHTTP
 {
 public:
-    ClientHTTP(const std::string &server_host, int server_port);
+    ClientHTTP(const std::string &server_host, int server_port, int _connect_timeout_ms = 3000);
     ~ClientHTTP();
 
     void Connect();
@@ -71,6 +71,7 @@ private:
 
     std::string server_host;
     int server_port;
+    int connect_timeout_ms;
     std::atomic<bool> enabled = true;
     std::atomic<bool> running = true;
 
