@@ -61,6 +61,7 @@
 | 27 | Повторный `Find('/')` с начала строки ломает разбор FTP-пути | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 27 | ДА (`FileOpTest_FTPPathParsing`) |
 | 32 | `SU::GetWord` копирует слово без контроля длины | 27.11.2026 | HIGH | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 32 | ДА (`UnitsTest_GetWordBounds`) |
 | 33 | Гонка доступа к `RingBuffer` между потоком UART и главным потоком | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 33 | ДА (`UnitsTest_RingBufferThreadSafe`) |
+| 34 | Нет проверки, что корень JSON — объект | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 34 | ДА (`FileOpTest_JSONRootNotObject`) |
 | 39 | Кириллица в логе и консоли сохранялась в двойной кодировке | 11.12.2026 | MIDDLE | 11.12.2026 | [`FIXES.md`](FIXES.md), запись 39 | НЕТ |
 
 ---
@@ -75,7 +76,6 @@
 | 10 | Утечки памяти при загрузке библиотеки | `Settings/Tests/Library/Library.cpp:23,69` | 27.11.2026 | MIDDLE | НЕТ |
 | 19 | Неинициализированные данные при отказе SPI | `IPPP/Real/RealDevice.cpp:220-240` | 27.11.2026 | MIDDLE | НЕТ |
 | 23 | Ошибка чтения (`-1`) воспринимается как принятые данные (латентный) | `Communicator/ComPort/ComPort.cpp:160-198` | 27.11.2026 | MIDDLE | НЕТ |
-| 34 | Нет проверки, что корень JSON — объект | `Settings/Tests/Library/Library.cpp:17-21` | 27.11.2026 | MIDDLE | НЕТ |
 | 35 | Неверные максимальные значения в таблицах диапазонов (латентный) | `Settings/Tests/Ranges.cpp:21,43` | 27.11.2026 | MIDDLE | НЕТ |
 
 #### 9. Жёстко заданный Linux-путь для бинарного файла данных
@@ -124,18 +124,6 @@
 
 Предлагаемое исправление: `if (n > 0)` вместо `if (n)`.
 
-#### 34. Нет проверки, что корень JSON — объект
-
-`Library.cpp:17-21` обходит корень документа через `doc.MemberBegin()/MemberEnd()` без
-проверки типа. `FileJSON::Load` (`Settings/FileJSON.cpp:52-65`) проверяет только
-`HasParseError()`, но не тип корневого значения. Если `library_std.json` содержит в корне
-массив или скаляр, вызовы `MemberBegin()`/`MemberEnd()` у не-объекта нарушают предусловие
-rapidjson: assert в Debug-сборке, неопределённое поведение в Release. Файл внешний и
-редактируется вручную.
-
-Предлагаемое исправление: перед обходом проверять `doc.IsObject()` и при неверном корне
-логировать ошибку и возвращать `false`.
-
 #### 35. Неверные максимальные значения в таблицах диапазонов (латентный)
 
 В `Settings/Tests/Ranges.cpp:21` строка `{ { "400", "500" }, { "nA", "нА" }, { 4e-7, 4e-7 } }`
@@ -171,7 +159,7 @@ rapidjson: assert в Debug-сборке, неопределённое повед
 
 ## Порядок исправления
 
-1. MIDDLE: 9, 10, 19, 23, 34, 35.
+1. MIDDLE: 9, 10, 19, 23, 35.
 2. Открытые мелочи (LOW): 13, 14, 15, 16, 22, 28, 29, 30, 31, 36, 37, 38.
 
 ---
@@ -201,7 +189,7 @@ GUI/Controls/Knob.cpp               общая статическая delta
 GUI/PageDebug/Notebook/Register.cpp побитовые сдвиги регистров
 GUI/PageMeasures/PageMeasures.cpp   кривые эмулятора
 Settings/Color.h                    упаковка цвета
-Settings/Tests/Library/Library.cpp  загрузка библиотеки, утечки, корень JSON
+Settings/Tests/Library/Library.cpp  загрузка библиотеки, утечки памяти
 Settings/Tests/Ranges.cpp           таблицы диапазонов
 Tests/Data/DataTests.cpp            тест конвертеров (только RowRange::_124)
 Utils/GlobalFunctions.cpp           интерфейсы сети

@@ -4,6 +4,8 @@
 #include "GUI/PageSettings/MyComputer/FilePanelOperations.h"
 #include "GUI/PageSettings/MyComputer/FileOperations.h"
 #include "GUI/PageSettings/MyComputer/FilePanelController.h"
+#include "Utils/GlobalFunctions.h"
+#include "Settings/FileJSON.h"
 #pragma warning(push, 0)
     #include <wx/file.h>
     #include <wx/filename.h>
@@ -208,6 +210,43 @@ namespace
 
         return true;
     }
+
+
+    bool FileOpTest_JSONRootNotObject()
+    {
+        const wxString name = wxT("linia_json_root_test.json");
+        const wxString path = wxString::FromUTF8(GF::GetFullPath(name.ToUTF8().data()).c_str());
+
+        wxRemoveFile(path);
+
+        {
+            wxFile file;
+
+            const char content[] = "[1, 2, 3]";
+
+            if (!file.Create(path) || (file.Write(content, sizeof(content) - 1) != (ssize_t)(sizeof(content) - 1)))
+            {
+                file.Close();
+                wxRemoveFile(path);
+
+                return false;
+            }
+        }
+
+        FileJSON json;
+        const bool loaded = json.Load(name.ToUTF8().data());
+
+        wxRemoveFile(path);
+
+        if (loaded)
+        {
+            LOG_ERROR("FileJSON принял JSON с массивом в корне");
+
+            return false;
+        }
+
+        return true;
+    }
 }
 
 
@@ -229,6 +268,8 @@ const Tests::TestGroup &FileOperationsTests::Group()
                 wxT("Отмена перемещения возвращает файлы и папки в исходный каталог") },
             { wxT("FTP: разбор URL"),         FileOpTest_FTPPathParsing,
                 wxT("Извлечение пути из FTP URL и замена пути сохраняют хост") },
+            { wxT("JSON: корень не объект"),   FileOpTest_JSONRootNotObject,
+                wxT("FileJSON отклоняет JSON-файл, корень которого не является объектом") },
         }
     };
 

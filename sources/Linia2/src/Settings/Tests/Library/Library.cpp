@@ -16,6 +16,13 @@ bool Library::Read(FileJSON *_file)
 
     const Document &doc = file->Document();
 
+    if (!doc.IsObject())
+    {
+        LOG_ERROR("Корень библиотеки не является объектом: %s", _file->GetFullPath().c_str());
+
+        return false;
+    }
+
     for (auto it = doc.MemberBegin(); it != doc.MemberEnd(); ++it)
     {
         if (it->value.IsObject())

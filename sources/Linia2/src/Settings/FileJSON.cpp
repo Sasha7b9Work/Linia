@@ -64,6 +64,13 @@ bool FileJSON::Load(pchar rel_path)
         return false;
     }
 
+    if (!document.IsObject())
+    {
+        LOG_ERROR("Корень файла \"%s\" не является объектом", full_path.c_str());
+
+        return false;
+    }
+
     LOG_WRITE("Loading file %s is OK!", full_path.c_str());
 
     is_valid = true;

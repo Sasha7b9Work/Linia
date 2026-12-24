@@ -676,3 +676,24 @@ bool RingBuffer::IsEmpty() const
 
 **Проверка:** добавлен тест «RingBuffer: потокобезопасность» в группу «Юнит-тесты»: поток-производитель и главный поток одновременно выполняют по 100 000 `Push`/`Pop` с проверкой последовательности байтов. До исправления тест падал, после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
 
+## 34. ✅ `Settings/FileJSON.cpp:67-73`, `Settings/Tests/Library/Library.cpp:19-26` — нет проверки, что корень JSON — объект (было 4/10)
+
+Исправлено: 24.12.2026
+
+```cpp
+if (!document.IsObject())
+{
+    LOG_ERROR("Корень файла \"%s\" не является объектом", full_path.c_str());
+
+    return false;
+}
+```
+
+**Файлы:** `Settings/FileJSON.cpp` (`FileJSON::Load`), `Settings/Tests/Library/Library.cpp` (`Library::Read`), `Tests/FileOperations/FileOperationsTests.cpp` (тест `FileOpTest_JSONRootNotObject`).
+
+**Причина:** `FileJSON::Load` проверял только `HasParseError()`, но не тип корневого значения, а `Library::Read` сразу обходил `doc.MemberBegin()`/`MemberEnd()`. Для JSON с массивом или скаляром в корне вызовы нарушали предусловие rapidjson: assert в Debug и неопределённое поведение в Release.
+
+**Исправление:** в `FileJSON::Load` после успешного разбора добавлена проверка `document.IsObject()`; при неверном корне файл отклоняется с сообщением в лог, `is_valid` остаётся `false`. В `Library::Read` добавлена такая же защитная проверка `doc.IsObject()` с возвратом `false`.
+
+**Проверка:** добавлен тест «JSON: корень не объект» в группу «Тесты файловых операций»: создаёт временный JSON `[1, 2, 3]` и проверяет, что `FileJSON::Load` возвращает `false`. До исправления тест падал, после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
+
