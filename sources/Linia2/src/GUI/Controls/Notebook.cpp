@@ -6,6 +6,7 @@
 #pragma warning(push, 0)
     #include <wx/sizer.h>
 #pragma warning(pop)
+#include <algorithm>
 
 
 PageNotebook::PageNotebook(Notebook *board, const wxString &_name) :
@@ -48,14 +49,16 @@ Notebook::Notebook(wxWindow *parent) :
 }
 
 
-void Notebook::SetCurrentPanel(size_t num_panel)
+void Notebook::SetCurrentPanel(int num_panel)
 {
-    if (num_panel > buttons.size() - 1)
+    if (buttons.empty())
     {
-        num_panel = buttons.size() - 1;
+        return;
     }
 
-    ToggleButton *btn = buttons[num_panel];
+    num_panel = std::clamp(num_panel, 0, (int)buttons.size() - 1);
+
+    ToggleButton *btn = buttons[(size_t)num_panel];
 
     GF::SendCommandEvent(btn, wxEVT_TOGGLEBUTTON, 1);
 }

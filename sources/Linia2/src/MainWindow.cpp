@@ -50,7 +50,7 @@ MainWindow::MainWindow(const wxString &title)
     sizer->Add(notebook, 1, wxEXPAND | wxALL);
     SetSizer(sizer);
 
-    notebook->SetCurrentPanel((size_t)0);
+    notebook->SetCurrentPanel(SET_GUI_CURRENT_PANEL->GetInt());
 
     SetPosition();
 

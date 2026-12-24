@@ -7,6 +7,7 @@
 #include "GUI/PageMeasures/PageMeasures.h"
 #include "GUI/PageTests/PageTests.h"
 #include "GUI/PageDebug/PageDebug.h"
+#include "Settings/Settings.h"
 #pragma warning(push, 0)
     #include <wx/app.h>
 #pragma warning(pop)
@@ -26,16 +27,46 @@ namespace
 
         wxTheApp->ProcessPendingEvents();
 
-        const bool passed = PageSettings::self->IsShown() &&
-                            !PageMeasures::self->IsShown() &&
-                            !PageTests::self->IsShown() &&
-                            !PageDebug::self->IsShown();
+        PageNotebook *pages[] =
+        {
+            PageSettings::self,
+            PageMeasures::self,
+            PageTests::self,
+            PageDebug::self
+        };
+
+        const int count = (int)(sizeof(pages) / sizeof(pages[0]));
+
+        int expected = SET_GUI_CURRENT_PANEL->GetInt();
+
+        if (expected < 0)
+        {
+            expected = 0;
+        }
+        else if (expected >= count)
+        {
+            expected = count - 1;
+        }
+
+        int shown_count = 0;
+        int shown_index = -1;
+
+        for (int i = 0; i < count; i++)
+        {
+            if (pages[i]->IsShown())
+            {
+                shown_count++;
+
+                shown_index = i;
+            }
+        }
+
+        const bool passed = (shown_count == 1) && (shown_index == expected);
 
         if (!passed)
         {
-            LOG_ERROR("Тест стартовой страницы: показаны страницы: Настройки=%d Измерения=%d Тесты=%d Отладка=%d",
-                PageSettings::self->IsShown(), PageMeasures::self->IsShown(),
-                PageTests::self->IsShown(), PageDebug::self->IsShown());
+            LOG_ERROR("Тест стартовой страницы: показано страниц %d, индекс %d, ожидался %d",
+                shown_count, shown_index, expected);
         }
 
         return passed;
@@ -126,7 +157,7 @@ const Tests::TestGroup &GUITests::Group()
         wxT("Тесты GUI"),
         {
             { wxT("Стартовая страница"), GUITest_StartupSinglePage,
-                wxT("На старте видна только страница «Настройки», остальные скрыты") },
+                wxT("На старте показана только страница, выбранная в конфигурации") },
             { wxT("AddLine из потока"), GUITest_AddLineFromThread,
                 wxT("AddLine из рабочего потока не изменяет консоль напрямую") },
             { wxT("Тест с неизвестным УГО"), GUITest_UnsupportedUGO,
