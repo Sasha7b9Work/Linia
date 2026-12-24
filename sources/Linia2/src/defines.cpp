@@ -19,25 +19,18 @@ wxString BitSet128::ToASCII() const
 
 void BitSet128::FromASCII(const wxString &input)
 {
-    if (input.length() <= 16)
+    const wxString value = input.Right(32);
+
+    if (value.length() <= 16)
     {
         word64[1] = 0;
 
-        word64[0] = SU::UInt64FromHex(input);
+        word64[0] = SU::UInt64FromHex(value);
     }
     else
     {
-        char str_value[128];
-        std::strcpy(str_value, input.c_str());
-
-        char *end = str_value + std::strlen(str_value);
-
-        word64[0] = SU::UInt64FromHex(end - 16);
-
-//        end -= 15;
-        *end = '\0';
-
-        word64[1] = SU::UInt64FromHex(str_value);
+        word64[1] = SU::UInt64FromHex(value.Left(value.length() - 16));
+        word64[0] = SU::UInt64FromHex(value.Right(16));
     }
 }
 

@@ -560,6 +560,57 @@ namespace
 
         return true;
     }
+
+
+    bool UnitsTest_BitSet128FromASCII()
+    {
+        const wxString text = wxT("0123456789ABCDEFFEDCBA9876543210");
+
+        BitSet128 value;
+        value.FromASCII(text);
+
+        if (value.word64[1] != 0x0123456789ABCDEFull)
+        {
+            LOG_ERROR("BitSet128::FromASCII потеряла старшую половину: %016llX", value.word64[1]);
+
+            return false;
+        }
+
+        if (value.word64[0] != 0xFEDCBA9876543210ull)
+        {
+            LOG_ERROR("BitSet128::FromASCII неверно разобрала младшую половину: %016llX", value.word64[0]);
+
+            return false;
+        }
+
+        if (value.ToASCII() != text)
+        {
+            return false;
+        }
+
+        const wxString long_input = wxT("FFFFFFFF0123456789ABCDEFFEDCBA9876543210");
+
+        BitSet128 limited;
+        limited.FromASCII(long_input);
+
+        if (limited.ToASCII() != text)
+        {
+            LOG_ERROR("BitSet128::FromASCII не ограничивает длину входа: %s",
+                limited.ToASCII().ToUTF8().data());
+
+            return false;
+        }
+
+        BitSet128 short_value;
+        short_value.FromASCII(wxT("ABC"));
+
+        if ((short_value.word64[1] != 0) || (short_value.word64[0] != 0xABC))
+        {
+            return false;
+        }
+
+        return true;
+    }
 }
 
 
@@ -613,6 +664,8 @@ const Tests::TestGroup &UnitsTests::Group()
                 wxT("Пересечение ломаной с вертикальной и горизонтальной линией") },
             { wxT("GF::CalculateCRC32"),              UnitsTest_CalculateCRC32,
                 wxT("Расчёт CRC32 для известных строк и пустых данных") },
+            { wxT("BitSet128::FromASCII"),            UnitsTest_BitSet128FromASCII,
+                wxT("Разбор 128-битного hex: обе половины, ограничение длины и короткая строка") },
         }
     };
 
