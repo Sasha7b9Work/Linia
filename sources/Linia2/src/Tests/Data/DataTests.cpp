@@ -70,6 +70,32 @@ namespace
 
         return correct;
     }
+
+
+    bool DataTest_RangeMaxValues()
+    {
+        const RangeI range_500nA(RangeI::_400_500nA);
+
+        if (!GF::ApproxEqual(range_500nA.MaxValueAbs(RowRange::_125), 5e-7))
+        {
+            LOG_ERROR("Диапазон 500 nA: max_abs = %.10e, ожидалось 5e-7",
+                range_500nA.MaxValueAbs(RowRange::_125));
+
+            return false;
+        }
+
+        const RangeI range_10A(RangeI::_10A);
+
+        if (!GF::ApproxEqual(range_10A.MaxValueAbs(RowRange::_125), 1e1))
+        {
+            LOG_ERROR("Диапазон 10 A: max_abs = %.10e, ожидалось 10",
+                range_10A.MaxValueAbs(RowRange::_125));
+
+            return false;
+        }
+
+        return true;
+    }
 }
 
 
@@ -83,6 +109,8 @@ const Tests::TestGroup &DataTests::Group()
                 wxT("Обратное и прямое преобразование тока для всех типов и диапазонов (строка 124)") },
             { wxT("DataConverterU"), DataTest_ConverterU,
                 wxT("Обратное и прямое преобразование напряжения для всех типов и диапазонов (строка 124)") },
+            { wxT("Максимумы диапазонов"), DataTest_RangeMaxValues,
+                wxT("Максимальные значения диапазонов тока 500 nA и 10 A в строке 125") },
         }
     };
 
