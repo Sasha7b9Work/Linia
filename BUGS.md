@@ -9,9 +9,8 @@
 - строка метаданных у каждой ошибки: опасность | файл | дата обнаружения;
 - у каждой ошибки — метка Тест: ДА (имя теста) или Тест: НЕТ; ДА ставится только при наличии прямого регресс-теста на баг;
 - открытые баги описаны здесь полностью, с предлагаемым исправлением;
-- после исправления в этом файле остаются номер, название, дата обнаружения, степень
-  опасности и дата фикса, а описание ошибки вместе с описанием исправления
-  дописывается в конец [`FIXES.md`](FIXES.md).
+- после исправления подробное описание удаляется; в таблице «Исправленные» остаётся
+  строка с кратким содержанием бага, датой обнаружения, опасностью, датой фикса и меткой теста.
 
 Степень опасности: `HIGH` — падение, порча/потеря данных или use-after-free;
 `MIDDLE` — функциональная ошибка или несинхронизированный доступ без гарантированного
@@ -40,37 +39,38 @@
 
 ## Исправленные
 
-| № | Название | Обнаружен | Опасность | Исправлен | Детали | Тест |
+| № | Название | Файл:строка | Обнаружен | Опасность | Исправлен | Тест |
 |---|---|---|---|---|---|---|
-| 1 | `vsprintf` без проверки размера буфера | 27.11.2026 | HIGH | 10.12.2026 | [`FIXES.md`](FIXES.md), запись 1 | НЕТ |
-| 2 | `Push` без контроля границ, переполнение буфера приёма | 27.11.2026 | HIGH | 10.12.2026 | [`FIXES.md`](FIXES.md), запись 2 | НЕТ |
-| 3 | Результат `FindMember()` разыменовывался без проверки на `MemberEnd()` | 27.11.2026 | HIGH | 10.12.2026 | [`FIXES.md`](FIXES.md), запись 3 | НЕТ |
-| 4 | `WaitWord()` зацикливается навсегда, если слово не пришло | 27.11.2026 | HIGH | 10.12.2026 | [`FIXES.md`](FIXES.md), запись 4 | НЕТ |
-| 5 | `SplitToWords` копирует строку в стековый буфер без контроля длины | 27.11.2026 | HIGH | 10.12.2026 | [`FIXES.md`](FIXES.md), запись 5 | НЕТ |
-| 6 | Динамические данные передаются как строка формата | 27.11.2026 | HIGH | 10.12.2026 | [`FIXES.md`](FIXES.md), запись 6 | НЕТ |
-| 8 | Чтение за концом строки при разборе параметров `UPGRADE` | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 8 | ДА (`SCPITest_UpgradeInvalidRejected`) |
-| 9 | Жёстко заданный Linux-путь для бинарного файла данных | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 9 | ДА (`FileOpTest_DataDirectory`) |
-| 10 | Утечки памяти при загрузке библиотеки | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 10 | ДА (`UnitsTest_LibraryNoLeaksOnRem`) |
-| 11 | `BitSet128::FromASCII`: переполнение буфера и всегда нулевая старшая половина | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 11 | ДА (`UnitsTest_BitSet128FromASCII`) |
-| 12 | Нет обнаружения переполнения кольцевого буфера | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 12 | ДА (`UnitsTest_RingBufferOverflow`) |
-| 15 | `String2Int`: выход за `'\0'` на пустой строке и переполнение `int` | 27.11.2026 | LOW | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 15 | ДА (`UnitsTest_String2Int`) |
-| 17 | Потеря данных при частичной записи в UART | 27.11.2026 | HIGH | 10.12.2026 | [`FIXES.md`](FIXES.md), запись 17 | НЕТ |
-| 18 | Обращение к `wxTextCtrl` из рабочего потока | 27.11.2026 | HIGH | 11.12.2026 | [`FIXES.md`](FIXES.md), запись 18 | ДА (`GUITest_AddLineFromThread`) |
-| 19 | Неинициализированные данные при отказе SPI | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 19 | ДА (`UnitsTest_SPIReadFrame`) |
-| 20 | Мьютекс очереди удерживается во время `sleep(1 с)` | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 20 | ДА (`CommTest_QueueMutexNotHeldDuringBackoff`) |
-| 21 | `connect()` не ограничен таймаутом | 27.11.2026 | LOW | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 21 | ДА (`CommTest_ConnectTimeout`) |
-| 23 | Ошибка чтения (`-1`) воспринимается как принятые данные | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 23 | НЕТ |
-| 24 | «Вырезать и вставить» на FTP в том же каталоге удаляет файл | 27.11.2026 | HIGH | 11.12.2026 | [`FIXES.md`](FIXES.md), запись 24 | ДА (`FileOpTest_SameFTPSourceAndDestination`) |
-| 25 | Разыменование `OStT::current == nullptr` | 27.11.2026 | HIGH | 11.12.2026 | [`FIXES.md`](FIXES.md), запись 25 | ДА (`GUITest_UnsupportedUGO`) |
-| 26 | Undo для MOVE удаляет перемещённые файлы | 27.11.2026 | HIGH | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 26 | ДА (`FileOpTest_UndoMove`) |
-| 27 | Повторный `Find('/')` с начала строки ломает разбор FTP-пути | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 27 | ДА (`FileOpTest_FTPPathParsing`) |
-| 28 | `GraphMeasure::CreateForEmulator` создаёт кривые дважды и не освобождает их | 27.11.2026 | LOW | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 28 | ДА (`GUITest_PageMeasuresEntities`) |
-| 30 | Общая статическая `delta` в `KnobWidget` | 27.11.2026 | LOW | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 30 | ДА (`GUITest_KnobDeltaReset`) |
-| 32 | `SU::GetWord` копирует слово без контроля длины | 27.11.2026 | HIGH | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 32 | ДА (`UnitsTest_GetWordBounds`) |
-| 33 | Гонка доступа к `RingBuffer` между потоком UART и главным потоком | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 33 | ДА (`UnitsTest_RingBufferThreadSafe`) |
-| 34 | Нет проверки, что корень JSON — объект | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 34 | ДА (`FileOpTest_JSONRootNotObject`) |
-| 35 | Неверные максимальные значения в таблицах диапазонов | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 35 | ДА (`DataTest_RangeMaxValues`) |
-| 39 | Кириллица в логе и консоли сохранялась в двойной кодировке | 11.12.2026 | MIDDLE | 11.12.2026 | [`FIXES.md`](FIXES.md), запись 39 | НЕТ |
+| 1 | `vsprintf` без проверки размера буфера | `Utils/Log.cpp:154,177,200,238`; `IPPP/Real/RealDevice.cpp:95`; `IPPP/Emulator/EmulatorDevice.cpp:60` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
+| 2 | `Push` без контроля границ, переполнение буфера приёма | `IPPP/SCPI/SCPI.cpp:81-90` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
+| 3 | Результат `FindMember()` разыменовывался без проверки на `MemberEnd()` | `Settings/FileJSON.cpp:145,184,206` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
+| 4 | `WaitWord()` зацикливается навсегда, если слово не пришло | `Communicator/ComPort/ComPort.cpp:251-269` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
+| 5 | `SplitToWords` копирует строку в стековый буфер без контроля длины | `Utils/StringUtils.cpp:120-129` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
+| 6 | Динамические данные передаются как строка формата | `Utils/Log.cpp:157,180,203,241`; `Windows/ConsoleRS232.cpp:81` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
+| 8 | Чтение за концом строки при разборе параметров `UPGRADE` | `IPPP/SCPI/HeadSCPI.cpp:15-55,133-193` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`SCPITest_UpgradeInvalidRejected`) |
+| 9 | Жёстко заданный Linux-путь для бинарного файла данных | `IPPP/Real/RealDevice.cpp:254-315` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`FileOpTest_DataDirectory`) |
+| 10 | Утечки памяти при загрузке библиотеки | `Settings/Tests/Library/Library.cpp:9-72,85-116` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_LibraryNoLeaksOnRem`) |
+| 11 | `BitSet128::FromASCII`: переполнение буфера и всегда нулевая старшая половина | `defines.cpp:20-36` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_BitSet128FromASCII`) |
+| 12 | Нет обнаружения переполнения кольцевого буфера | `Utils/RingBuffer.cpp:6-49` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_RingBufferOverflow`) |
+| 15 | `String2Int`: выход за `'\0'` на пустой строке и переполнение `int` | `Utils/StringUtils.cpp:15-47` | 27.11.2026 | LOW | 24.12.2026 | ДА (`UnitsTest_String2Int`) |
+| 17 | Потеря данных при частичной записи в UART | `Communicator/UART/UART.cpp:177-210` | 27.11.2026 | HIGH | 10.12.2026 | НЕТ |
+| 18 | Обращение к `wxTextCtrl` из рабочего потока | `Windows/ConsoleRS232.cpp:142-150` | 27.11.2026 | HIGH | 11.12.2026 | ДА (`GUITest_AddLineFromThread`) |
+| 19 | Неинициализированные данные при отказе SPI | `IPPP/Real/RealDevice.cpp:173-253,264-281` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_SPIReadFrame`) |
+| 20 | Мьютекс очереди удерживается во время `sleep(1 с)` | `Communicator/ClientHTTP/ClientHTTP.cpp:383-435` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`CommTest_QueueMutexNotHeldDuringBackoff`) |
+| 21 | `connect()` не ограничен таймаутом | `Communicator/ClientHTTP/ClientHTTP.cpp:50-158,484` | 27.11.2026 | LOW | 24.12.2026 | ДА (`CommTest_ConnectTimeout`) |
+| 23 | Ошибка чтения (`-1`) воспринимается как принятые данные | `Communicator/ComPort/ComPort.cpp:160-198` | 27.11.2026 | MIDDLE | 24.12.2026 | НЕТ |
+| 24 | «Вырезать и вставить» на FTP в том же каталоге удаляет файл | `GUI/PageSettings/MyComputer/FilePanelOperations.cpp:45-60,375-399` | 27.11.2026 | HIGH | 11.12.2026 | ДА (`FileOpTest_SameFTPSourceAndDestination`) |
+| 25 | Разыменование `OStT::current == nullptr` | `GUI/PageTests/PanelViewTest.cpp:61-150`; `GUI/PageTests/MeasurersSourcers.cpp:41-65`; `GUI/PageTests/SpecificControls.cpp:25-95` | 27.11.2026 | HIGH | 11.12.2026 | ДА (`GUITest_UnsupportedUGO`) |
+| 26 | Undo для MOVE удаляет перемещённые файлы | `GUI/PageSettings/MyComputer/FilePanelOperations.cpp:63-98,675-725` | 27.11.2026 | HIGH | 24.12.2026 | ДА (`FileOpTest_UndoMove`) |
+| 27 | Повторный `Find('/')` с начала строки ломает разбор FTP-пути | `GUI/PageSettings/MyComputer/FilePanelController.cpp:18-56,200,410` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`FileOpTest_FTPPathParsing`) |
+| 28 | `GraphMeasure::CreateForEmulator` создаёт кривые дважды и не освобождает их | `GUI/PageMeasures/PageMeasures.cpp:55,112` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_PageMeasuresEntities`) |
+| 30 | Общая статическая `delta` в `KnobWidget` | `GUI/Controls/Knob.cpp:16` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_KnobDeltaReset`) |
+| 32 | `SU::GetWord` копирует слово без контроля длины | `Utils/StringUtils.cpp:85-105`; `Utils/String.cpp:204-219` | 27.11.2026 | HIGH | 24.12.2026 | ДА (`UnitsTest_GetWordBounds`) |
+| 33 | Гонка доступа к `RingBuffer` между потоком UART и главным потоком | `Utils/RingBuffer.h:10-19`; `Utils/RingBuffer.cpp:6-55` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_RingBufferThreadSafe`) |
+| 34 | Нет проверки, что корень JSON — объект | `Settings/FileJSON.cpp:67-73`; `Settings/Tests/Library/Library.cpp:19-26` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`FileOpTest_JSONRootNotObject`) |
+| 35 | Неверные максимальные значения в таблицах диапазонов | `Settings/Tests/Ranges.cpp:21,43` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`DataTest_RangeMaxValues`) |
+| 36 | Настройки шрифта из конфигурации не применялись | `MainWindow.cpp:141,157,165-166` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_FontFromConfig`) |
+| 39 | Кириллица в логе и консоли сохранялась в двойной кодировке | `Utils/Log.cpp:20-31,100-257` | 27.11.2026 | MIDDLE | 11.12.2026 | НЕТ |
 
 ---
 
@@ -92,7 +92,6 @@
 | 22 | `IPPP/SCPI/SCPI.cpp:179` | `memmove` копирует на 2 байта больше (`pointer - pos + 1` вместо `pointer - pos - 1`), возможный выход за границу; исправить длину и убрать `//-V201` | 27.11.2026 | LOW | НЕТ |
 | 29 | `GUI/Controls/ControlDataFPGA.cpp:106-110` | при авто-масштабе постоянного сигнала `max_value == min_value` — деление на ноль, `NaN` и UB при приведении к `int` | 27.11.2026 | LOW | НЕТ |
 | 31 | `GUI/PageDebug/Notebook/Register.cpp:647,659` | `1 << i` при `i == 31` — сдвиг в знаковый бит (UB); реально используется 32 разряда, нужно `1u << i` | 27.11.2026 | LOW | НЕТ |
-| 36 | `MainWindow.cpp:141,157,165-166` | результаты `Config::ReadString`/`ReadInt`/`Read` не присваиваются, настройки шрифта из конфигурации не применяются | 27.11.2026 | LOW | НЕТ |
 | 37 | `Application.cpp:252,318-319` | результат `IDevice::Init()` игнорируется, работа идёт с неинициализированным устройством; `IDevice::impl` обнуляется без `delete` | 27.11.2026 | LOW | НЕТ |
 | 38 | `Settings/Color.h:10` | `brightness << 24` переполняет `int` (UB); конструктор с явным `brightness` сейчас не вызывается, нужно `((uint)brightness << 24)` | 27.11.2026 | LOW | НЕТ |
 
@@ -100,7 +99,7 @@
 
 ## Порядок исправления
 
-1. Открытые мелочи (LOW): 13, 14, 16, 22, 29, 31, 36, 37, 38.
+1. Открытые мелочи (LOW): 13, 14, 16, 22, 29, 31, 37, 38.
 
 ---
 

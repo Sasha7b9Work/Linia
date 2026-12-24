@@ -8,10 +8,14 @@
 #include "GUI/PageTests/PageTests.h"
 #include "GUI/PageDebug/PageDebug.h"
 #include "GUI/Controls/Knob.h"
+#include "MainWindow.h"
 #include "Settings/Settings.h"
+#include "Settings/Configurator.h"
+#include "Utils/GlobalFunctions.h"
 #pragma warning(push, 0)
     #include <wx/app.h>
     #include <wx/frame.h>
+    #include <wx/filefn.h>
 #pragma warning(pop)
 #include <thread>
 
@@ -228,6 +232,55 @@ namespace
 
         return passed;
     }
+
+
+    bool GUITest_FontFromConfig()
+    {
+        if (!MainWindow::self)
+        {
+            LOG_ERROR("Тест шрифта: главное окно не создано");
+
+            return false;
+        }
+
+        const wxFont savedFont = MainWindow::self->GetFont();
+
+        const wxString path = wxString::FromUTF8(GF::GetFullPath("linia_font_test.conf").c_str());
+
+        if (wxFileExists(path))
+        {
+            wxRemoveFile(path);
+        }
+
+        Config::SetFile(path);
+        Config::WriteInt("font_point_size", 17);
+
+        MainWindow::self->TuneFont();
+
+        const wxSize actual = MainWindow::self->GetFont().GetPixelSize();
+
+        wxFont probe;
+        probe.SetPointSize(17);
+        const wxSize expected = probe.GetPixelSize();
+
+        Config::SetFile("");
+        MainWindow::self->SetFont(savedFont);
+
+        if (wxFileExists(path))
+        {
+            wxRemoveFile(path);
+        }
+
+        if (actual != expected)
+        {
+            LOG_ERROR("Тест шрифта: размер %dx%d, ожидался %dx%d",
+                actual.x, actual.y, expected.x, expected.y);
+
+            return false;
+        }
+
+        return true;
+    }
 }
 
 
@@ -247,6 +300,8 @@ const Tests::TestGroup &GUITests::Group()
                 wxT("Неизвестный тип УГО не создаёт объект OStT и не вызывает падения") },
             { wxT("Сброс delta ручки"), GUITest_KnobDeltaReset,
                 wxT("Перетаскивание разных ручек не накапливает общую delta") },
+            { wxT("Шрифт из конфигурации"), GUITest_FontFromConfig,
+                wxT("Размер шрифта главного окна берётся из конфигурации") },
         }
     };
 

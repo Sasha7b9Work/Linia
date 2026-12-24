@@ -54,6 +54,9 @@ public:
     // Спрятать системную панель задач. Нужно вызывать после создания диалоговых окон чтобы спрятать системную панель.
     void HideSystemPanel();
 
+    // Настроить шрифт
+    void TuneFont();
+
 private:
 
     wxToolBar *toolBar = nullptr;
@@ -64,9 +67,6 @@ private:
 
     void OnEventKeyHook(wxKeyEvent &);
     void OnEventMaximize(wxMaximizeEvent &);
-
-    // Настроить шрифт
-    void TuneFont();
 
     void SetPosition();
 };

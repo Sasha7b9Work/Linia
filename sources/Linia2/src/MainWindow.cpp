@@ -138,7 +138,7 @@ void MainWindow::TuneFont()
 
     wxString face_name = "Segoe UI";
 
-    Config::ReadString("font_face_name", face_name);
+    face_name = Config::ReadString("font_face_name", face_name);
 
     font.SetFaceName(face_name);
 
@@ -154,7 +154,7 @@ void MainWindow::TuneFont()
 
     int point_size = 9;
 
-    Config::ReadInt("font_point_size", point_size);
+    point_size = Config::ReadInt("font_point_size", point_size);
 
     font.SetPointSize(point_size);
 
@@ -162,8 +162,8 @@ void MainWindow::TuneFont()
 
     wxPoint pixel_size{ font.GetPixelSize().x, font.GetPixelSize().y };
 
-    Config::Read("font_pixel_size_x", pixel_size.x);
-    Config::Read("font_pixel_size_y", pixel_size.y);
+    pixel_size.x = Config::ReadInt("font_pixel_size_x", pixel_size.x);
+    pixel_size.y = Config::ReadInt("font_pixel_size_y", pixel_size.y);
 
     font.SetPixelSize({ pixel_size.x, pixel_size.y });
 
