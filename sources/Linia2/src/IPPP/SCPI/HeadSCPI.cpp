@@ -5,6 +5,56 @@
 #include "IPPP/Real/PinsDevice.h"
 #include "GUI/PageDebug/Notebook/PageSTM32.h"
 #include "GUI/PageDebug/PageDebug.h"
+#include <cerrno>
+#include <cstdlib>
+#include <limits>
+
+
+namespace
+{
+    bool ParseNumber(pchar &cursor, int base, unsigned long &value)
+    {
+        char *end = nullptr;
+
+        errno = 0;
+
+        const unsigned long result = std::strtoul(cursor, &end, base);
+
+        if ((end == cursor) || (errno == ERANGE))
+        {
+            return false;
+        }
+
+        cursor = end;
+        value = result;
+
+        return true;
+    }
+
+
+    bool ParseSeparatedNumber(pchar &cursor, int base, unsigned long &value)
+    {
+        if (*cursor != ' ')
+        {
+            return false;
+        }
+
+        cursor++;
+
+        return ParseNumber(cursor, base, value);
+    }
+
+
+    bool AtEnd(pchar cursor)
+    {
+        while (*cursor == ' ')
+        {
+            cursor++;
+        }
+
+        return *cursor == '\0';
+    }
+}
 
 
 namespace SCPI
@@ -87,23 +137,57 @@ bool SCPI::FuncUpgrade(pchar command)
     return true;
 }
     else SU_BEGIN_WITH("HEAD ")
-        int num_block = (int)std::strtoul(command, &pos, 10);
-        int size = (int)std::strtoul(pos + 1, &pos, 10);
-        uint crc32 = std::strtoul(pos + 1, &pos, 16);
-        PageSTM32::self->OnConfirmHeadBlock(num_block, size, crc32);
+        unsigned long num_block = 0;
+        unsigned long size = 0;
+        unsigned long crc32 = 0;
+
+        if (!ParseNumber(command, 10, num_block) ||
+            !ParseSeparatedNumber(command, 10, size) ||
+            !ParseSeparatedNumber(command, 16, crc32) ||
+            !AtEnd(command) ||
+            (num_block > (unsigned long)std::numeric_limits<int>::max()) ||
+            (size > (unsigned long)std::numeric_limits<int>::max()) ||
+            (crc32 > (unsigned long)std::numeric_limits<uint>::max()))
+        {
+            return false;
+        }
+
+        PageSTM32::self->OnConfirmHeadBlock((int)num_block, (int)size, (uint)crc32);
         return true;
     }
     else SU_BEGIN_WITH("CONTENT ")
-        int num_block = (int)std::strtoul(command, &pos, 10);
-        int size = (int)std::strtoul(pos + 1, &pos, 10);
-        uint crc32 = std::strtoul(pos + 1, &pos, 16);
-        PageSTM32::self->OnConfirmContentBlock(num_block, size, crc32);
+        unsigned long num_block = 0;
+        unsigned long size = 0;
+        unsigned long crc32 = 0;
+
+        if (!ParseNumber(command, 10, num_block) ||
+            !ParseSeparatedNumber(command, 10, size) ||
+            !ParseSeparatedNumber(command, 16, crc32) ||
+            !AtEnd(command) ||
+            (num_block > (unsigned long)std::numeric_limits<int>::max()) ||
+            (size > (unsigned long)std::numeric_limits<int>::max()) ||
+            (crc32 > (unsigned long)std::numeric_limits<uint>::max()))
+        {
+            return false;
+        }
+
+        PageSTM32::self->OnConfirmContentBlock((int)num_block, (int)size, (uint)crc32);
         return true;
     }
     else SU_BEGIN_WITH("END ")
-        int size = (int)std::strtoul(command, &pos, 10);
-        uint crc32 = std::strtoul(pos + 1, &pos, 16);
-        PageSTM32::self->OnConfirmUpgradeEnd(size, crc32);
+        unsigned long size = 0;
+        unsigned long crc32 = 0;
+
+        if (!ParseNumber(command, 10, size) ||
+            !ParseSeparatedNumber(command, 16, crc32) ||
+            !AtEnd(command) ||
+            (size > (unsigned long)std::numeric_limits<int>::max()) ||
+            (crc32 > (unsigned long)std::numeric_limits<uint>::max()))
+        {
+            return false;
+        }
+
+        PageSTM32::self->OnConfirmUpgradeEnd((int)size, (uint)crc32);
         return true;
     }
     else SU_BEGIN_WITH("ERROR")

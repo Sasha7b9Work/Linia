@@ -470,3 +470,47 @@ bool RingBuffer::IsEmpty() const
 
 **Проверка:** добавлен тест «RingBuffer: переполнение» в группу «Юнит-тесты»: заполняет буфер 1024 байтами, проверяет, что он не пуст, что 1025-й `Push` отклонён и что все 1024 исходных байта извлекаются без искажений. До исправления тест падал, после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
 
+## 8. ✅ `IPPP/SCPI/HeadSCPI.cpp:90-105` — чтение за концом строки при разборе параметров `UPGRADE` (было 5/10)
+
+Исправлено: 24.12.2026
+
+```cpp
+bool ParseNumber(pchar &cursor, int base, unsigned long &value)
+{
+    char *end = nullptr;
+
+    errno = 0;
+
+    const unsigned long result = std::strtoul(cursor, &end, base);
+
+    if ((end == cursor) || (errno == ERANGE))
+    {
+        return false;
+    }
+
+    cursor = end;
+    value = result;
+
+    return true;
+}
+...
+if (!ParseNumber(command, 10, num_block) ||
+    !ParseSeparatedNumber(command, 10, size) ||
+    !ParseSeparatedNumber(command, 16, crc32) ||
+    !AtEnd(command) ||
+    (num_block > (unsigned long)std::numeric_limits<int>::max()) ||
+    (size > (unsigned long)std::numeric_limits<int>::max()) ||
+    (crc32 > (unsigned long)std::numeric_limits<uint>::max()))
+{
+    return false;
+}
+```
+
+**Файлы:** `IPPP/SCPI/HeadSCPI.cpp` (`ParseNumber`, `ParseSeparatedNumber`, `AtEnd`, ветки `HEAD`/`CONTENT`/`END` в `FuncUpgrade`), `Tests/SCPI/SCPITests.cpp` (тест `SCPITest_UpgradeInvalidRejected`).
+
+**Причина:** разбор параметров `UPGRADE` через `std::strtoul` сразу читал следующее поле по `pos + 1`. Если команда заканчивалась после числа (`HEAD 1`), `pos` указывал на завершающий `'\0'`, и чтение `pos + 1` выходило за пределы строки. Значения `size`/`crc32` не проверялись и передавались в `PageSTM32`.
+
+**Исправление:** добавлены строгие helpers разбора: число разбирается с проверкой `end != cursor` и `ERANGE`, следующие поля отделяются пробелом, после последнего поля допускаются только пробелы до `'\0'`. Проверяются диапазоны `int`/`uint`. При ошибке команда отклоняется, `PageSTM32` не вызывается.
+
+**Проверка:** добавлен тест «UPGRADE invalid rejected» в группу «Тесты SCPI»: неполные `HEAD`/`CONTENT`/`END` и команда с лишними параметрами должны отклоняться. До исправления тест падал, после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
+

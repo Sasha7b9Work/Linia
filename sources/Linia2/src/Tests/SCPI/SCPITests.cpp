@@ -42,6 +42,18 @@ namespace
 
         return true;
     }
+
+
+    bool SCPITest_UpgradeInvalidRejected()
+    {
+        if (SCPI::ProcessMessage(":UPGRADE:HEAD 1"))                    return false;
+        if (SCPI::ProcessMessage(":UPGRADE:HEAD 1 100"))                return false;
+        if (SCPI::ProcessMessage(":UPGRADE:HEAD 1 100 AABB junk"))      return false;
+        if (SCPI::ProcessMessage(":UPGRADE:CONTENT 1"))                 return false;
+        if (SCPI::ProcessMessage(":UPGRADE:END 1"))                     return false;
+
+        return true;
+    }
 }
 
 
@@ -61,6 +73,8 @@ const Tests::TestGroup &SCPITests::Group()
                 wxT("Неизвестная SCPI-команда отклоняется") },
             { wxT("PININ invalid rejected"),  SCPITest_PinInInvalidRejected,
                 wxT("Некорректные команды PININ (мало слов, неизвестный вывод) отклоняются") },
+            { wxT("UPGRADE invalid rejected"), SCPITest_UpgradeInvalidRejected,
+                wxT("Команды UPGRADE с неполными или лишними параметрами отклоняются") },
         }
     };
 
