@@ -644,7 +644,7 @@ uint Register::GetValue() const
     {
         if (chboxes[i]->IsChecked())
         {
-            result |= (1 << i);
+            result |= (1u << i);
         }
     }
 
@@ -656,7 +656,7 @@ void Register::SetValue(uint new_value)
 {
     for (uint i = 0; i < chboxes.size(); i++)
     {
-        chboxes[i]->SetValue((new_value & (1 << i)) != 0);
+        chboxes[i]->SetValue((new_value & (1u << i)) != 0);
     }
 
     UpdateComboCommandsAndModes();

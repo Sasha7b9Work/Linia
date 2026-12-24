@@ -70,6 +70,7 @@
 | 28 | `GraphMeasure::CreateForEmulator` создаёт кривые дважды и не освобождает их | `GUI/PageMeasures/PageMeasures.cpp:55,112` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_PageMeasuresEntities`) |
 | 29 | Деление на ноль при авто-масштабе постоянного сигнала | `GUI/Controls/ControlDataFPGA.cpp:106-110` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_ControlDataFPGAAutoScale`) |
 | 30 | Общая статическая `delta` в `KnobWidget` | `GUI/Controls/Knob.cpp:16` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_KnobDeltaReset`) |
+| 31 | Сдвиг в знаковый бит при работе с 32-разрядным регистром | `GUI/PageDebug/Notebook/Register.cpp:647,659` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_Register32Bit`) |
 | 32 | `SU::GetWord` копирует слово без контроля длины | `Utils/StringUtils.cpp:85-105`; `Utils/String.cpp:204-219` | 27.11.2026 | HIGH | 24.12.2026 | ДА (`UnitsTest_GetWordBounds`) |
 | 33 | Гонка доступа к `RingBuffer` между потоком UART и главным потоком | `Utils/RingBuffer.h:10-19`; `Utils/RingBuffer.cpp:6-55` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_RingBufferThreadSafe`) |
 | 34 | Нет проверки, что корень JSON — объект | `Settings/FileJSON.cpp:67-73`; `Settings/Tests/Library/Library.cpp:19-26` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`FileOpTest_JSONRootNotObject`) |
@@ -92,14 +93,13 @@
 
 | № | Файл:строка | Суть | Обнаружен | Опасность | Тест |
 |---|---|---|---|---|---|
-| 31 | `GUI/PageDebug/Notebook/Register.cpp:647,659` | `1 << i` при `i == 31` — сдвиг в знаковый бит (UB); реально используется 32 разряда, нужно `1u << i` | 27.11.2026 | LOW | НЕТ |
 | 38 | `Settings/Color.h:10` | `brightness << 24` переполняет `int` (UB); конструктор с явным `brightness` сейчас не вызывается, нужно `((uint)brightness << 24)` | 27.11.2026 | LOW | НЕТ |
 
 ---
 
 ## Порядок исправления
 
-1. Открытые мелочи (LOW): 31, 38.
+1. Открытые мелочи (LOW): 38.
 
 ---
 

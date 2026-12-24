@@ -7,6 +7,7 @@
 #include "GUI/PageMeasures/PageMeasures.h"
 #include "GUI/PageTests/PageTests.h"
 #include "GUI/PageDebug/PageDebug.h"
+#include "GUI/PageDebug/Notebook/PageChannelS.h"
 #include "GUI/Controls/ControlDataFPGA.h"
 #include "GUI/Controls/Knob.h"
 #include "MainWindow.h"
@@ -393,6 +394,56 @@ namespace
 
         return true;
     }
+
+
+    bool GUITest_Register32Bit()
+    {
+        if (!PageChannelS::self)
+        {
+            LOG_ERROR("Тест 32-разрядного регистра: страница не создана");
+
+            return false;
+        }
+
+        Register *reg32 = nullptr;
+
+        for (wxWindow *child : PageChannelS::self->GetChildren())
+        {
+            if (Register *reg = dynamic_cast<Register *>(child))
+            {
+                if (reg->GetBitDepth() == 32)
+                {
+                    reg32 = reg;
+
+                    break;
+                }
+            }
+        }
+
+        if (!reg32)
+        {
+            LOG_ERROR("Тест 32-разрядного регистра: регистр не найден");
+
+            return false;
+        }
+
+        const uint old_value = reg32->GetValueFromBits(0, 32);
+
+        reg32->SetValue(0x80000001u);
+
+        const uint actual = reg32->GetValueFromBits(0, 32);
+
+        reg32->SetValue(old_value);
+
+        if (actual != 0x80000001u)
+        {
+            LOG_ERROR("Тест 32-разрядного регистра: получено 0x%08X", actual);
+
+            return false;
+        }
+
+        return true;
+    }
 }
 
 
@@ -418,6 +469,8 @@ const Tests::TestGroup &GUITests::Group()
                 wxT("Логирование ошибок не падает без окна консоли") },
             { wxT("Авто-масштаб графика"), GUITest_ControlDataFPGAAutoScale,
                 wxT("Авто-масштаб постоянного сигнала не делит на ноль") },
+            { wxT("Регистр 32 бита"), GUITest_Register32Bit,
+                wxT("Установка и чтение старшего бита 32-разрядного регистра") },
         }
     };
 
