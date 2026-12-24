@@ -1,6 +1,6 @@
 # Баги — Linia2
 
-Дата аудита: 27.11.2026.
+Дата аудита: 27.11.2026, дополнен 24.12.2026.
 Область: `sources/Linia2/src` (C++, wxWidgets, pthreads).
 Платформы: Linux / Windows.
 
@@ -33,7 +33,69 @@
 
 Главные открытые риски текущей редакции:
 
-- ошибки разбора/путей, утечки памяти и латентные дефекты, перечисленные ниже.
+- падения, чтение/запись за границами буферов, UAF, обходы путей FTP/SFTP, ошибки отмены файловых операций, гонки при завершении и зависания UI, перечисленные ниже.
+
+---
+
+## Открытые
+
+### HIGH
+
+| № | Файл:строка | Суть | Обнаружен | Опасность | Тест |
+|---|---|---|---|---|---|
+| 40 | `GUI/PageSettings/MyComputer/FilePanelOperations.cpp:68-71,130-135,148-154,192,197-199,235,691-702,765-795` | «..» попадает в `ClipboardData` и `FileOperation`, а Undo/Redo COPY/MOVE не фильтруют его: путь `destPath/..` указывает на родительский каталог, и отмена копирования/перемещения (`DeleteDirectory`/`MoveDirectory`) удаляет или переносит содержимое родителя; фильтровать «..», пустые и недопустимые имена при копировании и перед Undo/Redo, не создавать операцию без обработанных элементов | 24.12.2026 | HIGH | НЕТ |
+| 41 | `GUI/PageSettings/MyComputer/ClipboardManager.h:25-31`; `GUI/PageSettings/MyComputer/FilePanelOperations.cpp:130-135,148-154,279-306,367-400` | Поле `sourceController` не заполняется, а `HandleFTPPasteOperation` берёт исходную панель как `panel` (панель-приёмник): FTP→Local после переключения на локальную панель не работает, FTP→FTP скачивает через сессию приёмника с чужим `sourcePath`, а при cut удаляет файл не на том сервере; сохранять исходную панель/контроллер и `sourcePath`, строить удалённые пути от исходного каталога, проверять реальные host/port/path | 24.12.2026 | HIGH | НЕТ |
+| 42 | `GUI/PageSettings/MyComputer/FTPController.cpp:328-342`; `GUI/PageSettings/MyComputer/FilePanelController.cpp:200-202` | Проверка `ChangeDirectory` ограничена только `StartsWith(initialPath)` и длиной: проходят `/home/user/../..` и соседний префикс `/home/user2`, поэтому просмотр, создание, удаление и загрузка выполняются вне разрешённого каталога; нормализовать/канонизировать путь (`sftp_realpath`) и проверять `path == initialPath || path.StartsWith(initialPath + "/")` | 24.12.2026 | HIGH | НЕТ |
+| 43 | `GUI/PageSettings/MyComputer/FilePanelOperations.cpp:201-216`; `GUI/PageSettings/MyComputer/FileOperations.cpp:237-266` | Локальная вставка не проверяет совпадение источника и приёмника: при Ctrl+C/Ctrl+V в том же каталоге `CopyFile(src, src, true)` может обнулить исходный файл (Unix wx), а `MoveFile` с `overwrite=true` удаляет/портит файл при `src == dst`; сравнивать нормализованные абсолютные пути и для COPY создавать копию с уникальным именем, а для MOVE считать no-op | 24.12.2026 | HIGH | НЕТ |
+| 44 | `GUI/Controls/ButtonCombo.cpp:116-124`; `GUI/Controls/BmpButtonsCombo.cpp:79-87,108-112`; `GUI/Controls/SliderHidden.cpp:44-52`; `GUI/Controls/Windows.h:25-40` | Всплывающее меню биндит `wxEVT_KEY_DOWN` на родителя лямбдой с `this` попапа и не отвязывает её после `Destroy()`; следующее нажатие клавиши на родителе вызывает `Dismiss()` на удалённом объекте (UAF), а `BmpButtonPopup::OnDismiss` не сбрасывает `active_popup` (остаётся висячий указатель); биндить обработчик на попап с отвязкой при закрытии или использовать слабую ссылку, в `OnDismiss` вызывать базовый метод/сбрасывать `active_popup` | 24.12.2026 | HIGH | НЕТ |
+| 45 | `Communicator/ComPort/ComPort.cpp:149-160,212-247` | Буфер приёма `ComPort` заполняется `0xFF` без NUL-терминатора и явной границы: `ExtractMessage` вызывает `SU::BeginWith`/`SU::Consist` (`strlen`/`strstr`) и неограниченный цикл поиска `'\n'`, читая за пределами `buffer[4096]`; хранить длину `bytes_in_buffer`, оставлять NUL-терминатор и ограничивать поиск длиной | 24.12.2026 | HIGH | НЕТ |
+| 46 | `GUI/PageDebug/Notebook/PageSTM32.h:45`; `GUI/PageDebug/Notebook/PageSTM32.cpp:177-195,265-285`; `IPPP/SCPI/HeadSCPI.cpp:158-176` | `std::atomic<int> current_block` не инициализирован; `OnConfirmContentBlock` вызывает `CalculateParametersBlock(current_block, ...)` до проверки номера блока, при отрицательном/мусорном `current_block` вычисляется отрицательный `offset`, проверка `offset >= data.size()` не срабатывает для пустого `data`, и `CalculateCRC32(data.data() + offset, size)` читает до 2048 байт до начала буфера; инициализировать `current_block{-1}` и проверять номер блока, знак и переполнение `offset` до расчёта | 24.12.2026 | HIGH | НЕТ |
+| 47 | `MainWindow.cpp:190-215`; `Application.cpp:189-220,320-342`; `IPPP/Real/RealDevice.cpp:128-183`; `GUI/PageDebug/PageDebug.cpp:14`; `GUI/PageDebug/PanelRight.cpp:18` | При закрытии окна `OnEventCloseWindow` не останавливает таймер приложения и воркеры `RealDevice`/`Keyboard`, а статические `PageDebug::self`/`PanelRight::self` не обнуляются: `CallAfter`-лямбды и таймер обращаются к удалённым панелям и к `IDevice::impl == nullptr` (особенно при сигнальном завершении с `Close(true)` и `Yield()`); останавливать таймер и воркеры до разрушения окна, обнулять `self` в деструкторах и проверять указатели в лямбдах | 24.12.2026 | HIGH | НЕТ |
+
+### MIDDLE
+
+| № | Файл:строка | Суть | Обнаружен | Опасность | Тест |
+|---|---|---|---|---|---|
+| 48 | `GUI/PageSettings/MyComputer/FileOperations.cpp:21-24` | Проверка копирования папки «в себя» `destPath.StartsWith(srcPath)` без нормализации и границы компонента пути: запрещает копирование `C:\foo` в `C:\foobar` и пропускает на Windows `c:\data\a\sub` для `C:\Data\A`, что приводит к рекурсивному копированию в себя; нормализовать пути, сравнивать без учёта регистра на Windows и проверять `dest == src || dest.StartsWith(src + sep)` | 24.12.2026 | MIDDLE | НЕТ |
+| 49 | `GUI/PageSettings/MyComputer/FilePanelOperations.cpp:297-298,385-404` | Имя файла из SFTP без проверки подставляется в локальный и временный путь: на Windows имя с `\\` или `..` выходит за пределы `destPath`, на Linux предсказуемый `/tmp/<name>` допускает коллизию/перезапись чужого файла или симлинка; валидировать имя как базовое, проверять итог внутри каталога и создавать уникальный защищённый временный файл | 24.12.2026 | MIDDLE | НЕТ |
+| 50 | `GUI/PageSettings/MyComputer/FilePanelOperations.cpp:197-235,408-421` | При ошибке на одном элементе вставки функция выходит до `AddOperation` и очистки буфера: уже скопированные/перемещённые элементы не попадают в Undo, а cut-буфер остаётся с перенесёнными файлами; собирать список реально выполненных элементов, фиксировать/откатывать частичную операцию и очищать cut-буфер только при полном успехе или удалять успешные элементы | 24.12.2026 | MIDDLE | НЕТ |
+| 51 | `GUI/PageSettings/MyComputer/FilePanel.cpp:160-170` | Переименование (F2) проверяет только пустоту и совпадение имени: `../moved` выходит из каталога, `sub/file` создаёт вложенный путь, а для FTP путь `/base/../moved` обходит ограничение `initialPath`; запрещать `/`, `\\`, `.`, `..`, `:` и недопустимые символы, проверять, что итог — прямой дочерний элемент `basePath` | 24.12.2026 | MIDDLE | НЕТ |
+| 52 | `GUI/Controls/Knob.h:52-71` | `KnobWidget::SetValue` ограничивает значение в поле `value`, но затем условие `value != _value` присваивает исходное неограниченное `_value`: `SetValue(150)` при диапазоне 0..100 сохраняет 150 и отправляет событие с 150; вычислить `clamped = std::clamp(_value, minValue, maxValue)` и сравнивать/присваивать/отправлять его | 24.12.2026 | MIDDLE | НЕТ |
+| 53 | `GUI/Controls/TextControl.cpp:16-45`; `GUI/PageDebug/PanelRight.cpp:37` | `TextCtrlNumber` проверяет `GetValue() + цифра` без учёта курсора и выделения: после очистки поля при `min >= 10` первая цифра отклоняется (`2 < 10`), а вставка в середину проверяет не итоговое значение; валидировать итоговую строку с учётом позиции курсора и выделения или обрабатывать `wxEVT_TEXT`, допуская промежуточный ввод | 24.12.2026 | MIDDLE | НЕТ |
+| 54 | `GUI/PageSettings/PageSettings.cpp:19-28`; `GUI/PageSettings/PageSettings.h:17-18` | Кнопки «Мой компьютер» и «Калибровка» привязаны к пустым лямбдам, а объявленные обработчики не реализованы — клики ничего не делают; реализовать открытие соответствующих страниц или убрать кнопки | 24.12.2026 | MIDDLE | НЕТ |
+| 55 | `Communicator/UART/UART.cpp:135-139,370-416` | Внутренний `while (true)` в `ReaderThreadFunc` не проверяет `need_stop_reading`: при непрерывном потоке данных `read()` не возвращает `EAGAIN`, поток не выходит, а `UART::Close()` навсегда блокируется в `pthread_join`; проверять флаг остановки во внутреннем цикле и/или ограничивать число итераций | 24.12.2026 | MIDDLE | НЕТ |
+| 56 | `Communicator/ClientHTTP/ClientHTTP.cpp:311-342` | `EscapeJson` итерирует `char` (signed на Windows): байты UTF-8 ≥ 0x80 отрицательны, попадают в `c < 32`, а `snprintf("%04x", c)` печатает 8 hex-цифр и обрезается до `\uffff`; использовать `unsigned char`, проверять `c < 0x20` и передавать `(unsigned)c` | 24.12.2026 | MIDDLE | НЕТ |
+| 57 | `IPPP/Real/RealDevice.cpp:187-192,299-305,324-331` | Имена `.bin`/`.txt` формируются с точностью до секунды и открываются с усечением: повторное сохранение в ту же секунду перезаписывает предыдущие данные, а отдельные `wxDateTime::Now()` в двух функциях могут дать разные имена для пары файлов; вычислять timestamp один раз, добавлять миллисекунды/уникальный суффикс и передавать его в обе функции | 24.12.2026 | MIDDLE | НЕТ |
+| 58 | `IPPP/Keyboard/Antichatter.cpp:6-15`; `IPPP/Keyboard/Keyboard.cpp:63-72`; `Utils/Timer.cpp:34-39` | Антидребезг использует `system_clock`: при переводе часов назад `timeMS < prev_time_input` на каждом вызове возвращает `prev_state` без обновления времени, ввод блокируется, а лог заполняется ошибками; использовать монотонное `steady_clock` или сбрасывать `prev_time_input`/`prev_time_change` при обратном скачке | 24.12.2026 | MIDDLE | НЕТ |
+| 59 | `GUI/PageDebug/Notebook/PageChip.cpp:25-34,62-68`; `GUI/PageDebug/PanelRight.cpp:97-98` | `PageChip::AppendRegister` не добавляет регистр в `registers`, поэтому `SendAllRegisters()` перебирает пустой вектор и «Старт» не отправляет настройки ПЛИС/формирователя; добавить `registers.push_back(reg)` | 24.12.2026 | MIDDLE | НЕТ |
+| 60 | `GUI/PageDebug/Notebook/Register.cpp:559-567,617-636,766-803`; `GUI/PageDebug/Notebook/Register.h:209-240` | `RegDAC::NumBitsValue()` всегда возвращает `BitDepth() - 4` (модель AD5443), но у `RegAD5531` все биты являются данными (описания в `PageChannelB/S` задают полную разрядность): ручка и слайдер управляют только младшими 10/8/12 битами, верхние биты не меняются; сделать число значащих бит/геометрию слайдера зависимыми от типа ЦАП (для AD5531 — полная `BitDepth()`) | 24.12.2026 | MIDDLE | НЕТ |
+| 61 | `GUI/PageMeasures/PageMeasures.cpp:76-84,87-120`; `MainWindow.cpp:220-230` | `PageMeasures::FullScreen()` только меняет флаг, но не вызывает `Init()`: размер/позиция панели и bitmap остаются прежними (обычный размер), а `GridNew` переключает сетку на 16/12 — полноэкранный режим не работает; при изменении флага вызывать `Init()` и пересчитывать центр | 24.12.2026 | MIDDLE | НЕТ |
+| 62 | `GUI/PageDebug/Notebook/Register.cpp:427-435,451-478,820-823` | `Register::SaveValueToConfig()` вызывает только `SET::GetValue(...)->Save()`, не записывая в настройку текущее значение из `chboxes`: при каждом клике/выборе в конфиг пишется старое загруженное значение, и изменения теряются при аварийном завершении; перед `Save()` вызывать `Set(GetValue())` | 24.12.2026 | MIDDLE | НЕТ |
+| 63 | `GUI/PageMeasures/Grid/GridNew.cpp:79-108,306-309,393-446,709-740` | `GridNew::MoveCenterOn` не ограничивает `offset`, а `Draw` запускает циклы пунктирных линий от `coord_zero` до краёв окна без отсечения невидимых линий: после серии перетаскиваний центр уходит на десятки тысяч пикселей и `wxEVT_PAINT` выполняет сотни тысяч отрисовок, зависая; ограничивать смещение и отсекать циклы по видимой области | 24.12.2026 | MIDDLE | НЕТ |
+| 64 | `GUI/PageTests/Entities/GroupParameters.cpp:1047-1066,1092-1104,1136-1163,1187-1213`; `GUI/PageTests/MeasurersSourcers.cpp:113-124` | `FindByName()` возвращает `nullptr`, если контролы ещё не созданы (`CreateControls` вызывается только в `Draw`), но `OnChangedScanMode`, `Ampermeter/SourceVoltage/Scanner::FillAllControls` сразу разыменовывают результат: нажатие кнопки коммутатора до первой отрисовки `PanelViewTest` приводит к падению в `->SetChoices()`; проверять `nullptr` или создавать контролы до обработки событий | 24.12.2026 | MIDDLE | НЕТ |
+| 65 | `GUI/PageDebug/Notebook/PageChip.cpp:37-59`; `GUI/PageDebug/Notebook/PageChip.h:25` | `OnRightClick` сохраняет в член `itemReturn` указатель на элемент локального `wxMenu`, который уничтожается после `PopupMenu`, и при каждом правом клике добавляет ещё один обработчик `wxEVT_MENU`: обработчики накапливаются, а `itemReturn` остаётся висячим; хранить id пункта локально и привязывать обработчик к меню/отвязывать после показа | 24.12.2026 | MIDDLE | НЕТ |
+| 66 | `GUI/PageDebug/Notebook/PainterRegister.cpp:234-270` | `DrawTextInCenter` уменьшает `size--` в цикле `while (textWidth >= width)` без нижней границы; при `size == -1` `GetDefaultFont` не меняет базовый шрифт 7 pt, и если длинный текст не помещается, цикл не завершается (зависание paint); ограничить цикл минимальным размером и корректно выходить при достижении границы | 24.12.2026 | MIDDLE | НЕТ |
+
+---
+
+## Открытые мелочи (LOW)
+
+| № | Файл:строка | Суть | Обнаружен | Опасность | Тест |
+|---|---|---|---|---|---|
+| 67 | `Utils/String.cpp:116-134,144-160` | `String::RemoveFromBegin` не проверяет `0 <= numSymbols <= Size()` (отрицательный размер `Allocate`/`strcpy(nullptr)`), а `Append(str, numSymbols)` не сверяет `numSymbols` с `strlen(str)` и может читать за пределами `str`; проверять границы и очищать строку при удалении всей длины | 24.12.2026 | LOW | НЕТ |
+| 68 | `GUI/Controls/Painter.cpp:10-26,39-44`; `GUI/Controls/Painter.h:15-40` | `Painter` выделяет `wxBitmap` через `new` в конструкторе, но не имеет деструктора и никогда его не удаляет (утечка растровых/GDI-ресурсов у `ControlDataFPGA` и каждого `CheckBoxBit`); добавить деструктор с удалением `gc` и `bitmap`, в `EndPaint` удалять `gc` до отвязки bitmap | 24.12.2026 | LOW | НЕТ |
+| 69 | `GUI/Controls/ControlDataFPGA.cpp:115-120` | Цикл отрисовки идёт до `painter->GetSize().x` (183), а буфер содержит `POINTS_IN_SAMPLE_ADC` (200) отсчётов: последние 17 отсчётов не отображаются, среднее считается по всем 200; при увеличении ширины возможен выход за границу `data`; итерировать по `POINTS_IN_SAMPLE_ADC` с масштабированием по X или явно ограничивать выборку | 24.12.2026 | LOW | НЕТ |
+| 70 | `Communicator/ComPort/rs232.cpp:213-266,325-359` | Ошибки Linux `RS232_OpenComport` оставляют дескриптор открытым и/или вызывают `flock(LOCK_UN)` после `close`, а в ветках `TIOCMGET`/`TIOCMSET` `close()` вообще отсутствует; `RS232_CloseComport` ограничен `MAX_PORTS=32` при `RS232_PORTNR=38`; свести все ветки к `flock(LOCK_UN)` до `close`, закрывать fd и сбрасывать `Cport` в -1, использовать `RS232_PORTNR` | 24.12.2026 | LOW | НЕТ |
+
+---
+
+## Проверено и НЕ является багом (не переоткрывать)
+
+- **Обнуление лога при каждом запуске (п. 7)** (`Utils/Log.cpp:55-81`) — не воспроизводится:
+  в используемой версии wxWidgets `wxTextFile::Create()` для существующего файла возвращает
+  `false` и не усекает его; проверка `wxFile::Exists(file_name)` истинна, и `log_file.Open()`
+  открывает существующий лог с сохранённым содержимым. Проверено тестом с временным файлом;
+  `CutSize()` работает.
 
 ---
 
@@ -79,53 +141,4 @@
 | 37 | Результат `IDevice::Init()` игнорировался, `IDevice::impl` не удалялся | `Application.cpp:252-267,324-327`; `IPPP/IDevice.h:18`; `IPPP/Real/RealDevice.cpp:41-47` | 27.11.2026 | LOW | 24.12.2026 | ДА (`UnitsTest_IDeviceDestroy`) |
 | 38 | Переполнение `int` при сдвиге яркости цвета | `Settings/Color.h:10` | 27.11.2026 | LOW | 24.12.2026 | ДА (`UnitsTest_ColorPacking`) |
 | 39 | Кириллица в логе и консоли сохранялась в двойной кодировке | `Utils/Log.cpp:20-30,100-259` | 27.11.2026 | MIDDLE | 11.12.2026 | НЕТ |
-
----
-
-## Открытые
-
-### MIDDLE
-
-Открытых багов этой категории нет.
-
----
-
-## Открытые мелочи (LOW)
-
-Открытых багов этой категории нет.
-
----
-
-## Порядок исправления
-
-Открытых багов нет.
-
----
-
-## Проверено и НЕ является багом (не переоткрывать)
-
-- **Обнуление лога при каждом запуске (п. 7)** (`Utils/Log.cpp:55-81`) — не воспроизводится:
-  в используемой версии wxWidgets `wxTextFile::Create()` для существующего файла возвращает
-  `false` и не усекает его; проверка `wxFile::Exists(file_name)` истинна, и `log_file.Open()`
-  открывает существующий лог с сохранённым содержимым. Проверено тестом с временным файлом;
-  `CutSize()` работает.
-
----
-
-## Карта файлов, где искать
-
-```
-Application.cpp                     точка входа, IDevice::Init/OnExit
-MainWindow.cpp                      настройки шрифта, главное окно
-Communicator/ComPort/ComPort.cpp    приём/передача, ConsoleRS232::self
-Communicator/UART/UART.cpp          поток чтения UART
-IPPP/SCPI/SCPI.cpp                  разбор SCPI-команд, memmove
-GUI/Controls/ControlDataFPGA.cpp    авто-масштаб графика
-GUI/Controls/Knob.h                 поле delta ручки
-GUI/PageDebug/Notebook/Register.cpp побитовые сдвиги регистров
-Settings/Color.h                    упаковка цвета
-Utils/GlobalFunctions.cpp           интерфейсы сети
-Utils/Log.cpp                       ConsoleRS232::self
-Utils/String.cpp                    String::operator[]
-```
 

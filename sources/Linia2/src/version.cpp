@@ -1,4 +1,4 @@
 ﻿// 2025/10/03 21:36:38 (c) Aleksandr Shevchenko e-mail : Sasha7b9@gmail.com
 
-unsigned int VERSION_BUILD = 3137 ;
-const char *DATE_BUILD = "2026-12-24 16:55:16" ;
+unsigned int VERSION_BUILD = 3138 ;
+const char *DATE_BUILD = "2026-12-24 17:23:23" ;
