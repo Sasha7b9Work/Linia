@@ -7,6 +7,7 @@
 #include "GUI/PageMeasures/PageMeasures.h"
 #include "GUI/PageTests/PageTests.h"
 #include "GUI/PageDebug/PageDebug.h"
+#include "GUI/Controls/ControlDataFPGA.h"
 #include "GUI/Controls/Knob.h"
 #include "MainWindow.h"
 #include "Settings/Settings.h"
@@ -18,6 +19,9 @@
     #include <wx/frame.h>
     #include <wx/filefn.h>
 #pragma warning(pop)
+#ifdef _WIN32
+    #include <float.h>
+#endif
 #include <thread>
 
 
@@ -297,6 +301,98 @@ namespace
 
         return true;
     }
+
+
+#if defined(_WIN32)
+
+    bool DrawRaisesException(ControlDataFPGA *control)
+    {
+        bool raised = false;
+
+        __try
+        {
+            control->Draw();
+        }
+        __except (EXCEPTION_EXECUTE_HANDLER)
+        {
+            raised = true;
+        }
+
+        return raised;
+    }
+
+#endif
+
+
+    ToggleButton *FindToggleButton(wxWindow *root)
+    {
+        for (wxWindow *child : root->GetChildren())
+        {
+            if (ToggleButton *button = dynamic_cast<ToggleButton *>(child))
+            {
+                return button;
+            }
+
+            if (ToggleButton *button = FindToggleButton(child))
+            {
+                return button;
+            }
+        }
+
+        return nullptr;
+    }
+
+
+    bool GUITest_ControlDataFPGAAutoScale()
+    {
+        wxFrame *frame = new wxFrame(nullptr, wxID_ANY, wxT("Тест графика"));
+        wxStaticText *label = new wxStaticText(frame, wxID_ANY, wxEmptyString);
+        ControlDataFPGA *control = new ControlDataFPGA(frame, label);
+
+        ToggleButton *scale = FindToggleButton(control);
+
+        if (!scale)
+        {
+            frame->Destroy();
+
+            LOG_ERROR("Тест графика: кнопка авто-масштаба не найдена");
+
+            return false;
+        }
+
+        int data[POINTS_IN_SAMPLE_ADC] = {};
+
+        control->SetData(data);
+
+        scale->SetValue(true);
+
+        wxCommandEvent event(wxEVT_TOGGLEBUTTON, scale->GetId());
+        event.SetEventObject(scale);
+        scale->ProcessWindowEvent(event);
+
+        bool raised = false;
+
+#if defined(_WIN32)
+        unsigned int old_control = 0;
+
+        _controlfp_s(&old_control, 0, _EM_INVALID);
+
+        raised = DrawRaisesException(control);
+
+        _controlfp_s(&old_control, old_control, _EM_INVALID);
+#endif
+
+        frame->Destroy();
+
+        if (raised)
+        {
+            LOG_ERROR("Тест графика: авто-масштаб постоянного сигнала вызвал исключение");
+
+            return false;
+        }
+
+        return true;
+    }
 }
 
 
@@ -320,6 +416,8 @@ const Tests::TestGroup &GUITests::Group()
                 wxT("Размер шрифта главного окна берётся из конфигурации") },
             { wxT("Лог без консоли"), GUITest_LogWithoutConsole,
                 wxT("Логирование ошибок не падает без окна консоли") },
+            { wxT("Авто-масштаб графика"), GUITest_ControlDataFPGAAutoScale,
+                wxT("Авто-масштаб постоянного сигнала не делит на ноль") },
         }
     };
 

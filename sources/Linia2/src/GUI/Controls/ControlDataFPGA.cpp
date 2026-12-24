@@ -103,6 +103,13 @@ void ControlDataFPGA::Draw()
     painter->gc->SetPen(*wxBLACK_PEN);
     painter->gc->SetBrush(*wxBLACK_BRUSH);
 
+    if (max_value == min_value)
+    {
+        // Постоянный сигнал: расширяем диапазон, чтобы избежать деления на ноль
+        --min_value;
+        ++max_value;
+    }
+
     float scale_y = (float)(painter->GetSize().y - 4) / (float)(max_value - min_value);
 
     for (int i = 0; i < painter->GetSize().x; i++)

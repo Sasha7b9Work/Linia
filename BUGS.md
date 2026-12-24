@@ -66,6 +66,7 @@
 | 26 | Undo для MOVE удаляет перемещённые файлы | `GUI/PageSettings/MyComputer/FilePanelOperations.cpp:63-98,675-725` | 27.11.2026 | HIGH | 24.12.2026 | ДА (`FileOpTest_UndoMove`) |
 | 27 | Повторный `Find('/')` с начала строки ломает разбор FTP-пути | `GUI/PageSettings/MyComputer/FilePanelController.cpp:18-56,200,410` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`FileOpTest_FTPPathParsing`) |
 | 28 | `GraphMeasure::CreateForEmulator` создаёт кривые дважды и не освобождает их | `GUI/PageMeasures/PageMeasures.cpp:55,112` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_PageMeasuresEntities`) |
+| 29 | Деление на ноль при авто-масштабе постоянного сигнала | `GUI/Controls/ControlDataFPGA.cpp:106-110` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_ControlDataFPGAAutoScale`) |
 | 30 | Общая статическая `delta` в `KnobWidget` | `GUI/Controls/Knob.cpp:16` | 27.11.2026 | LOW | 24.12.2026 | ДА (`GUITest_KnobDeltaReset`) |
 | 32 | `SU::GetWord` копирует слово без контроля длины | `Utils/StringUtils.cpp:85-105`; `Utils/String.cpp:204-219` | 27.11.2026 | HIGH | 24.12.2026 | ДА (`UnitsTest_GetWordBounds`) |
 | 33 | Гонка доступа к `RingBuffer` между потоком UART и главным потоком | `Utils/RingBuffer.h:10-19`; `Utils/RingBuffer.cpp:6-55` | 27.11.2026 | MIDDLE | 24.12.2026 | ДА (`UnitsTest_RingBufferThreadSafe`) |
@@ -90,7 +91,6 @@
 |---|---|---|---|---|---|
 | 13 | `Utils/GlobalFunctions.cpp:296` | `interfaces[0]` без проверки на пустоту; при успешном `GetAdaptersAddresses` с пустым списком — UB, проверять `!interfaces.empty()` и возвращать `""` | 27.11.2026 | LOW | НЕТ |
 | 22 | `IPPP/SCPI/SCPI.cpp:179` | `memmove` копирует на 2 байта больше (`pointer - pos + 1` вместо `pointer - pos - 1`), возможный выход за границу; исправить длину и убрать `//-V201` | 27.11.2026 | LOW | НЕТ |
-| 29 | `GUI/Controls/ControlDataFPGA.cpp:106-110` | при авто-масштабе постоянного сигнала `max_value == min_value` — деление на ноль, `NaN` и UB при приведении к `int` | 27.11.2026 | LOW | НЕТ |
 | 31 | `GUI/PageDebug/Notebook/Register.cpp:647,659` | `1 << i` при `i == 31` — сдвиг в знаковый бит (UB); реально используется 32 разряда, нужно `1u << i` | 27.11.2026 | LOW | НЕТ |
 | 37 | `Application.cpp:252,318-319` | результат `IDevice::Init()` игнорируется, работа идёт с неинициализированным устройством; `IDevice::impl` обнуляется без `delete` | 27.11.2026 | LOW | НЕТ |
 | 38 | `Settings/Color.h:10` | `brightness << 24` переполняет `int` (UB); конструктор с явным `brightness` сейчас не вызывается, нужно `((uint)brightness << 24)` | 27.11.2026 | LOW | НЕТ |
@@ -99,7 +99,7 @@
 
 ## Порядок исправления
 
-1. Открытые мелочи (LOW): 13, 22, 29, 31, 37, 38.
+1. Открытые мелочи (LOW): 13, 22, 31, 37, 38.
 
 ---
 
