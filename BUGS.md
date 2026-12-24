@@ -56,6 +56,7 @@
 | 24 | «Вырезать и вставить» на FTP в том же каталоге удаляет файл | 27.11.2026 | HIGH | 11.12.2026 | [`FIXES.md`](FIXES.md), запись 24 | ДА (`FileOpTest_SameFTPSourceAndDestination`) |
 | 25 | Разыменование `OStT::current == nullptr` | 27.11.2026 | HIGH | 11.12.2026 | [`FIXES.md`](FIXES.md), запись 25 | ДА (`GUITest_UnsupportedUGO`) |
 | 26 | Undo для MOVE удаляет перемещённые файлы | 27.11.2026 | HIGH | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 26 | ДА (`FileOpTest_UndoMove`) |
+| 27 | Повторный `Find('/')` с начала строки ломает разбор FTP-пути | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 27 | ДА (`FileOpTest_FTPPathParsing`) |
 | 32 | `SU::GetWord` копирует слово без контроля длины | 27.11.2026 | HIGH | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 32 | ДА (`UnitsTest_GetWordBounds`) |
 | 39 | Кириллица в логе и консоли сохранялась в двойной кодировке | 11.12.2026 | MIDDLE | 11.12.2026 | [`FIXES.md`](FIXES.md), запись 39 | НЕТ |
 
@@ -74,7 +75,6 @@
 | 19 | Неинициализированные данные при отказе SPI | `IPPP/Real/RealDevice.cpp:220-240` | 27.11.2026 | MIDDLE | НЕТ |
 | 20 | Мьютекс очереди удерживается во время `sleep(1 с)` | `Communicator/ClientHTTP/ClientHTTP.cpp:272-280` | 27.11.2026 | MIDDLE | НЕТ |
 | 23 | Ошибка чтения (`-1`) воспринимается как принятые данные (латентный) | `Communicator/ComPort/ComPort.cpp:159-196` | 27.11.2026 | MIDDLE | НЕТ |
-| 27 | Повторный `Find('/')` с начала строки ломает разбор FTP-пути | `GUI/PageSettings/MyComputer/FilePanelController.cpp:166-174,397-405` | 27.11.2026 | MIDDLE | НЕТ |
 | 33 | Гонка доступа к `RingBuffer` между потоком UART и главным потоком | `Utils/RingBuffer.h:13-16`; `IPPP/SCPI/SCPI.cpp:52,59` | 27.11.2026 | MIDDLE | НЕТ |
 | 34 | Нет проверки, что корень JSON — объект | `Settings/Tests/Library/Library.cpp:17-21` | 27.11.2026 | MIDDLE | НЕТ |
 | 35 | Неверные максимальные значения в таблицах диапазонов (латентный) | `Settings/Tests/Ranges.cpp:21,43` | 27.11.2026 | MIDDLE | НЕТ |
@@ -159,19 +159,6 @@
 
 Предлагаемое исправление: `if (n > 0)` вместо `if (n)`.
 
-#### 27. Повторный `Find('/')` с начала строки ломает разбор FTP-пути
-
-В `FilePanelController.cpp:166-174` и `:397-405` оба вызова `ftpPath.Find('/', false)` ищут
-первый слэш с начала строки, поэтому для `ftp://host/dir` `slashPos` дважды равен 3, и
-`Mid(3)` даёт `://host/dir`, а не `/dir`. `FTPController::ChangeDirectory`
-(`FTPController.cpp:326`) отклоняет путь, не начинающийся с `initialPath`, поэтому ввод полного
-FTP-URL в поле пути не работает. Второй блок собран так же: `displayPath =
-displayPath.Left(pathStart) + newPath` даёт `ftp` + новый путь, и отображаемый путь искажается
-после навигации.
-
-Предлагаемое исправление: в обоих местах искать с позиции найденного слэша:
-`Find('/', slashPos + 1)` (или `Find("://") + 3`).
-
 #### 33. Гонка доступа между потоком UART и главным потоком
 
 `RingBuffer` (`Utils/RingBuffer.h:13-16`) не потокобезопасен: `Push` выполняется в потоке
@@ -233,7 +220,7 @@ rapidjson: assert в Debug-сборке, неопределённое повед
 
 ## Порядок исправления
 
-1. MIDDLE: 7, 9, 10, 11, 19, 20, 23, 27, 33, 34, 35.
+1. MIDDLE: 7, 9, 10, 11, 19, 20, 23, 33, 34, 35.
 2. Открытые мелочи (LOW): 13, 14, 15, 16, 21, 22, 28, 29, 30, 31, 36, 37, 38.
 
 ---

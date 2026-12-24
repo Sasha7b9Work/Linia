@@ -514,3 +514,32 @@ if (!ParseNumber(command, 10, num_block) ||
 
 **Проверка:** добавлен тест «UPGRADE invalid rejected» в группу «Тесты SCPI»: неполные `HEAD`/`CONTENT`/`END` и команда с лишними параметрами должны отклоняться. До исправления тест падал, после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
 
+## 27. ✅ `GUI/PageSettings/MyComputer/FilePanelController.cpp:166-174,397-405` — повторный `Find('/')` с начала строки ломает разбор FTP-пути (было 4/10)
+
+Исправлено: 24.12.2026
+
+```cpp
+wxString FilePanelController::ExtractFTPPath(const wxString &url)
+{
+    wxString ftpPath = url;
+
+    if (ftpPath.StartsWith("ftp://"))
+    {
+        const wxString afterScheme = ftpPath.Mid(6);
+        const int slashPos = afterScheme.Find('/');
+
+        ftpPath = (slashPos != wxNOT_FOUND) ? afterScheme.Mid((size_t)slashPos) : wxString("/");
+    }
+
+    return ftpPath;
+}
+```
+
+**Файлы:** `GUI/PageSettings/MyComputer/FilePanelController.h` (`ExtractFTPPath`, `ReplaceFTPPath`), `GUI/PageSettings/MyComputer/FilePanelController.cpp` (`ExtractFTPPath`, `ReplaceFTPPath`, `SetPath`, `OnItemActivated`), `Tests/FileOperations/FileOperationsTests.cpp` (тест `FileOpTest_FTPPathParsing`).
+
+**Причина:** оба места вызывали `Find('/', false)` дважды с начала строки, поэтому для `ftp://host/dir` оба раза находился слэш схемы, и в путь попадало `//host/dir` вместо `/dir`; `FTPController::ChangeDirectory` отклонял такой путь. При навигации `Left(pathStart) + newPath` давал `ftp` + новый путь вместо `ftp://host` + новый путь. Кроме того, второй аргумент `Find('/', 6)` в этой версии wxWidgets трактуется как `fromEnd`, а не как позиция старта.
+
+**Исправление:** разбор вынесен в `ExtractFTPPath()` и `ReplaceFTPPath()`. После `ftp://` поиск слэша выполняется в `url.Mid(6)` — от начала хоста; при отсутствии слэша возвращается `/`. При замене пути сохраняется префикс `ftp://host` до найденного слэша, а при отсутствии пути он дописывается к URL. `SetPath` и `OnItemActivated` используют эти методы.
+
+**Проверка:** добавлен тест «FTP: разбор URL» в группу «Тесты файловых операций»: проверяет извлечение `/home/pi/data`, корневой путь для URL без каталога и замену пути с сохранением хоста. До исправления тест падал, после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
+

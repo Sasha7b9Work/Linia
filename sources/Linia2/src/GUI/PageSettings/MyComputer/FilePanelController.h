@@ -13,6 +13,12 @@ class FilePanelController
 public:
     explicit FilePanelController(FilePanel *_view);
 
+    // Извлекает путь из FTP URL: "ftp://host/dir" -> "/dir", без пути -> "/"
+    static wxString ExtractFTPPath(const wxString &url);
+
+    // Подставляет новый путь в FTP URL, сохраняя "ftp://host"
+    static wxString ReplaceFTPPath(const wxString &url, const wxString &newPath);
+
     void RefreshFileList();
     void SetPath(const wxString &path);
     wxString GetCurrentPath() const

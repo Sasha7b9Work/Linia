@@ -14,6 +14,45 @@ FilePanelController::FilePanelController(FilePanel *_view) :
     currentPath(wxGetCwd())
 {}
 
+
+wxString FilePanelController::ExtractFTPPath(const wxString &url)
+{
+    wxString ftpPath = url;
+
+    if (ftpPath.StartsWith("ftp://"))
+    {
+        const wxString afterScheme = ftpPath.Mid(6);
+        const int slashPos = afterScheme.Find('/');
+
+        ftpPath = (slashPos != wxNOT_FOUND) ? afterScheme.Mid((size_t)slashPos) : wxString("/");
+    }
+
+    return ftpPath;
+}
+
+
+wxString FilePanelController::ReplaceFTPPath(const wxString &url, const wxString &newPath)
+{
+    wxString displayPath = url;
+
+    if (displayPath.StartsWith("ftp://"))
+    {
+        const wxString afterScheme = displayPath.Mid(6);
+        const int slashPos = afterScheme.Find('/');
+
+        if (slashPos != wxNOT_FOUND)
+        {
+            displayPath = displayPath.Left((size_t)(6 + slashPos)) + newPath;
+        }
+        else
+        {
+            displayPath += newPath;
+        }
+    }
+
+    return displayPath;
+}
+
 void FilePanelController::RefreshFileList()
 {
     PopulateFileList();
@@ -158,31 +197,7 @@ void FilePanelController::SetPath(const wxString &path)
             updatingPath = true;
 
             // Извлекаем путь из FTP URL
-            wxString ftpPath = path;
-            if (ftpPath.StartsWith("ftp://"))
-            {
-                // Находим путь после хоста
-                                                 // \todo Здесь ошибка. Нужно пропустить первые 6 символов
-                int slashPos = ftpPath.Find('/', false);            // Пропускаем "ftp://"
-                if (slashPos != wxNOT_FOUND)
-                {
-                    // \todo Здесь ошибка.
-                    slashPos = ftpPath.Find('/', false);     // Находим следующий слэш
-                    //                    slashPos = ftpPath.Find('/', slashPos + 1);     // Находим следующий слэш
-                    if (slashPos != wxNOT_FOUND)
-                    {
-                        ftpPath = ftpPath.Mid((size_t)slashPos);
-                    }
-                    else
-                    {
-                        ftpPath = "/";
-                    }
-                }
-                else
-                {
-                    ftpPath = "/";
-                }
-            }
+            wxString ftpPath = ExtractFTPPath(path);
 
             if (ftpCtrl->ChangeDirectory(ftpPath))
             {
@@ -392,20 +407,7 @@ void FilePanelController::OnItemActivated(long itemIndex)
                 if (pathCtrl)
                 {
                     // Формируем полный FTP URL для отображения
-                    wxString displayPath = pathCtrl->GetValue();
-                    // Извлекаем префикс ftp://host:port
-                    int pathStart = displayPath.Find('/', false);       // \todo Ошибка в последнем параметре
-                    //                    int pathStart = displayPath.Find('/', 6);  // Пропускаем "ftp://"
-                    if (pathStart != wxNOT_FOUND)
-                    {
-                        pathStart = displayPath.Find('/', false);       // \todo Ошибка в последнем параметре
-                        //                        pathStart = displayPath.Find('/', pathStart + 1);
-                        if (pathStart != wxNOT_FOUND)
-                        {
-                            displayPath = displayPath.Left((size_t)pathStart) + newPath;
-                        }
-                    }
-                    pathCtrl->ChangeValue(displayPath);
+                    pathCtrl->ChangeValue(ReplaceFTPPath(pathCtrl->GetValue(), newPath));
                 }
 
                 PopulateFileList();

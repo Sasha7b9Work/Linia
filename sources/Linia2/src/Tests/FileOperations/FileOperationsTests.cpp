@@ -3,6 +3,7 @@
 #include "Tests/FileOperations/FileOperationsTests.h"
 #include "GUI/PageSettings/MyComputer/FilePanelOperations.h"
 #include "GUI/PageSettings/MyComputer/FileOperations.h"
+#include "GUI/PageSettings/MyComputer/FilePanelController.h"
 #pragma warning(push, 0)
     #include <wx/file.h>
     #include <wx/filename.h>
@@ -176,6 +177,37 @@ namespace
 
         return passed;
     }
+
+
+    bool FileOpTest_FTPPathParsing()
+    {
+        const wxString url = wxT("ftp://192.168.1.10/home/pi/data");
+
+        if (FilePanelController::ExtractFTPPath(url) != wxT("/home/pi/data"))
+        {
+            LOG_ERROR("Из FTP URL извлечён неверный путь: %s",
+                FilePanelController::ExtractFTPPath(url).ToUTF8().data());
+
+            return false;
+        }
+
+        if (FilePanelController::ExtractFTPPath(wxT("ftp://192.168.1.10")) != wxT("/"))
+        {
+            LOG_ERROR("FTP URL без пути должен давать корневой каталог");
+
+            return false;
+        }
+
+        if (FilePanelController::ReplaceFTPPath(url, wxT("/home/pi/other")) != wxT("ftp://192.168.1.10/home/pi/other"))
+        {
+            LOG_ERROR("При замене FTP-пути искажён префикс URL: %s",
+                FilePanelController::ReplaceFTPPath(url, wxT("/home/pi/other")).ToUTF8().data());
+
+            return false;
+        }
+
+        return true;
+    }
 }
 
 
@@ -195,6 +227,8 @@ const Tests::TestGroup &FileOperationsTests::Group()
                 wxT("Корневой FTP-каталог даёт путь /file.bin без двойного слеша") },
             { wxT("Отмена MOVE"),             FileOpTest_UndoMove,
                 wxT("Отмена перемещения возвращает файлы и папки в исходный каталог") },
+            { wxT("FTP: разбор URL"),         FileOpTest_FTPPathParsing,
+                wxT("Извлечение пути из FTP URL и замена пути сохраняют хост") },
         }
     };
 
