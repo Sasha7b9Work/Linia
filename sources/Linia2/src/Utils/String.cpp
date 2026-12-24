@@ -192,7 +192,7 @@ char &String::operator[](int i) const
 {
     static char result = 0;
 
-    if (buffer == nullptr || Size() < i)
+    if (buffer == nullptr || i < 0 || Size() < i)
     {
         return result;
     }

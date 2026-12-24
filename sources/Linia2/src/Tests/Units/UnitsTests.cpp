@@ -2,6 +2,7 @@
 #include "defines.h"
 #include "Tests/Units/UnitsTests.h"
 #include "Utils/StringUtils.h"
+#include "Utils/String.h"
 #include "Utils/Buffer.h"
 #include "Utils/RingBuffer.h"
 #include "Utils/Math.h"
@@ -614,6 +615,29 @@ namespace
     }
 
 
+    bool UnitsTest_StringNegativeIndex()
+    {
+        String text("abc");
+
+        for (int i = -1; i >= -16; i--)
+        {
+            if (text[i] != '\0')
+            {
+                LOG_ERROR("String::operator[] при индексе %d вернул ненулевой символ", i);
+
+                return false;
+            }
+        }
+
+        if (text[0] != 'a')             return false;
+        if (text[2] != 'c')             return false;
+        if (text[3] != '\0')            return false;
+        if (text[100] != '\0')          return false;
+
+        return true;
+    }
+
+
     bool UnitsTest_StringWords()
     {
         String text("one two three");
@@ -922,6 +946,8 @@ const Tests::TestGroup &UnitsTests::Group()
                 wxT("Доступ к словам: первое, последнее, поиск, пустая строка") },
             { wxT("String: правка"),                  UnitsTest_StringEdit,
                 wxT("Добавление и удаление символов в String, копирование строк") },
+            { wxT("String: отрицательный индекс"),    UnitsTest_StringNegativeIndex,
+                wxT("operator[] при отрицательном индексе возвращает нулевой символ") },
             { wxT("String: слова/регистр"),           UnitsTest_StringWords,
                 wxT("Получение слов, смена регистра и сравнение строк String") },
             { wxT("Math::GetIntersectionX/Y"),        UnitsTest_MathIntersections,
