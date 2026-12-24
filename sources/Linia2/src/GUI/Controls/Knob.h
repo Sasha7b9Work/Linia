@@ -75,6 +75,7 @@ private:
     int maxValue;
     int value;
     bool dragging = false;
+    float delta = 0.0f;
     wxPoint capturePoint; // Точка, где был захвачен виджет
     wxPoint globalCapturePoint;
 
@@ -83,6 +84,7 @@ private:
         if (!dragging)
         {
             dragging = true;
+            delta = 0.0f;
             capturePoint = event.GetPosition(); // Запоминаем позицию захвата
             globalCapturePoint = ClientToScreen(capturePoint);
             CaptureMouse(); // Захватываем мышь для получения событий вне виджета
@@ -97,6 +99,7 @@ private:
         if (dragging)
         {
             dragging = false;
+            delta = 0.0f;
             if (HasCapture())
                 ReleaseMouse();
 
@@ -110,6 +113,7 @@ private:
     void OnMouseCaptureLost(wxMouseCaptureLostEvent &)
     {
         dragging = false;
+        delta = 0.0f;
     }
 
     void OnSetFocus(wxFocusEvent &event)

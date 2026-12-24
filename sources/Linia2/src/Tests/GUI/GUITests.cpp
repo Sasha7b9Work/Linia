@@ -7,15 +7,74 @@
 #include "GUI/PageMeasures/PageMeasures.h"
 #include "GUI/PageTests/PageTests.h"
 #include "GUI/PageDebug/PageDebug.h"
+#include "GUI/Controls/Knob.h"
 #include "Settings/Settings.h"
 #pragma warning(push, 0)
     #include <wx/app.h>
+    #include <wx/frame.h>
 #pragma warning(pop)
 #include <thread>
 
 
 namespace
 {
+    class TestKnob : public KnobWidget
+    {
+    public:
+
+        using KnobWidget::KnobWidget;
+
+        void WarpPointer(int, int) override { }
+    };
+
+
+    void KnobDrag(TestKnob &knob, int dy)
+    {
+        wxMouseEvent down(wxEVT_LEFT_DOWN);
+        down.SetPosition({ 10, 10 });
+        down.SetLeftDown(true);
+        knob.ProcessWindowEvent(down);
+
+        wxMouseEvent move(wxEVT_MOTION);
+        move.SetPosition({ 10, 10 + dy });
+        move.SetLeftDown(true);
+        knob.ProcessWindowEvent(move);
+
+        wxMouseEvent up(wxEVT_LEFT_UP);
+        up.SetPosition({ 10, 10 + dy });
+        knob.ProcessWindowEvent(up);
+    }
+
+
+    bool GUITest_KnobDeltaReset()
+    {
+        wxFrame *frame = new wxFrame(nullptr, wxID_ANY, wxT("Тест ручки"));
+
+        TestKnob *knob1 = new TestKnob(frame, 0, 100, 50);
+        TestKnob *knob2 = new TestKnob(frame, 0, 100, 50);
+
+        KnobDrag(*knob1, 25);
+
+        KnobDrag(*knob2, 30);
+
+        KnobDrag(*knob1, 30);
+
+        const int value1 = knob1->GetValue();
+        const int value2 = knob2->GetValue();
+
+        frame->Destroy();
+
+        if (value1 != 50 || value2 != 50)
+        {
+            LOG_ERROR("Тест ручки: значения %d и %d после перетаскивания, ожидалось 50 и 50",
+                value1, value2);
+
+            return false;
+        }
+
+        return true;
+    }
+
     bool GUITest_StartupSinglePage()
     {
         if (!PageSettings::self || !PageMeasures::self || !PageTests::self || !PageDebug::self)
@@ -186,6 +245,8 @@ const Tests::TestGroup &GUITests::Group()
                 wxT("AddLine из рабочего потока не изменяет консоль напрямую") },
             { wxT("Тест с неизвестным УГО"), GUITest_UnsupportedUGO,
                 wxT("Неизвестный тип УГО не создаёт объект OStT и не вызывает падения") },
+            { wxT("Сброс delta ручки"), GUITest_KnobDeltaReset,
+                wxT("Перетаскивание разных ручек не накапливает общую delta") },
         }
     };
 

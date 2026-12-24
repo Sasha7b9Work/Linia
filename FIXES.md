@@ -923,3 +923,39 @@ bool String2Int(char *str, int *value)
 
 **Проверка:** добавлен тест «String2Int» в группу «Юнит-тесты»: переполняющее число, пустая строка, обычное и отрицательное число, ведущий пробел и мусор после числа. До исправления тест падал на переполнении, после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
 
+## 30. ✅ `GUI/Controls/Knob.cpp:16` — общая статическая `delta` в `KnobWidget` (было 5/10)
+
+Исправлено: 24.12.2026
+
+```cpp
+float delta = 0.0f;
+
+void KnobWidget::OnEventMouseLeftDown(wxMouseEvent &event)
+{
+    if (!dragging)
+    {
+        dragging = true;
+        delta = 0.0f;
+        ...
+    }
+}
+
+void KnobWidget::OnMouseLeftUp(wxMouseEvent &event)
+{
+    if (dragging)
+    {
+        dragging = false;
+        delta = 0.0f;
+        ...
+    }
+}
+```
+
+**Файлы:** `GUI/Controls/Knob.h` (`KnobWidget::delta`, сброс в `OnEventMouseLeftDown`, `OnMouseLeftUp`, `OnMouseCaptureLost`), `GUI/Controls/Knob.cpp` (`OnMouseMove`), `Tests/GUI/GUITests.cpp` (тест `GUITest_KnobDeltaReset`).
+
+**Причина:** `static float delta` в `KnobWidget::OnMouseMove` была одна на все экземпляры и не сбрасывалась при отпускании мыши; дробный остаток от одного перетаскивания накапливался со следующим или с перетаскиванием другой ручки и преждевременно менял значение.
+
+**Исправление:** `delta` перенесена в поле экземпляра и обнуляется при захвате мыши, отпускании и потере захвата.
+
+**Проверка:** добавлен тест «Сброс delta ручки» в группу «Тесты GUI»: два `KnobWidget`, перетаскивания на 25 и 30 пикселей, значения должны остаться 50 и 50. До исправления тест падал (значения 50 и 49), после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений; стартовые тесты проходят.
+

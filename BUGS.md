@@ -65,6 +65,7 @@
 | 26 | Undo для MOVE удаляет перемещённые файлы | 27.11.2026 | HIGH | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 26 | ДА (`FileOpTest_UndoMove`) |
 | 27 | Повторный `Find('/')` с начала строки ломает разбор FTP-пути | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 27 | ДА (`FileOpTest_FTPPathParsing`) |
 | 28 | `GraphMeasure::CreateForEmulator` создаёт кривые дважды и не освобождает их | 27.11.2026 | LOW | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 28 | ДА (`GUITest_PageMeasuresEntities`) |
+| 30 | Общая статическая `delta` в `KnobWidget` | 27.11.2026 | LOW | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 30 | ДА (`GUITest_KnobDeltaReset`) |
 | 32 | `SU::GetWord` копирует слово без контроля длины | 27.11.2026 | HIGH | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 32 | ДА (`UnitsTest_GetWordBounds`) |
 | 33 | Гонка доступа к `RingBuffer` между потоком UART и главным потоком | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 33 | ДА (`UnitsTest_RingBufferThreadSafe`) |
 | 34 | Нет проверки, что корень JSON — объект | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 34 | ДА (`FileOpTest_JSONRootNotObject`) |
@@ -90,7 +91,6 @@
 | 16 | `Utils/String.cpp:191-201` | `operator[]` при `i < 0` возвращает `buffer[i]` до начала буфера; условие `i < 0 || Size() < i` | 27.11.2026 | LOW | НЕТ |
 | 22 | `IPPP/SCPI/SCPI.cpp:179` | `memmove` копирует на 2 байта больше (`pointer - pos + 1` вместо `pointer - pos - 1`), возможный выход за границу; исправить длину и убрать `//-V201` | 27.11.2026 | LOW | НЕТ |
 | 29 | `GUI/Controls/ControlDataFPGA.cpp:106-110` | при авто-масштабе постоянного сигнала `max_value == min_value` — деление на ноль, `NaN` и UB при приведении к `int` | 27.11.2026 | LOW | НЕТ |
-| 30 | `GUI/Controls/Knob.cpp:16` | `static float delta` одна на все `KnobWidget` и не сбрасывается; хранить в поле экземпляра и обнулять при захвате/отпускании | 27.11.2026 | LOW | НЕТ |
 | 31 | `GUI/PageDebug/Notebook/Register.cpp:647,659` | `1 << i` при `i == 31` — сдвиг в знаковый бит (UB); реально используется 32 разряда, нужно `1u << i` | 27.11.2026 | LOW | НЕТ |
 | 36 | `MainWindow.cpp:141,157,165-166` | результаты `Config::ReadString`/`ReadInt`/`Read` не присваиваются, настройки шрифта из конфигурации не применяются | 27.11.2026 | LOW | НЕТ |
 | 37 | `Application.cpp:252,318-319` | результат `IDevice::Init()` игнорируется, работа идёт с неинициализированным устройством; `IDevice::impl` обнуляется без `delete` | 27.11.2026 | LOW | НЕТ |
@@ -100,7 +100,7 @@
 
 ## Порядок исправления
 
-1. Открытые мелочи (LOW): 13, 14, 16, 22, 29, 30, 31, 36, 37, 38.
+1. Открытые мелочи (LOW): 13, 14, 16, 22, 29, 31, 36, 37, 38.
 
 ---
 

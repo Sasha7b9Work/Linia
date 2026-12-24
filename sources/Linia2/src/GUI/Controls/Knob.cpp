@@ -13,8 +13,6 @@ void KnobWidget::OnMouseMove(wxMouseEvent &event)
 
         wxPoint currentPos = event.GetPosition();
 
-        static float delta = 0.0f;
-
         // Вычисляем дельту относительно точки захвата
         float deltaY = (float)(currentPos.y - capturePoint.y) / 50.0f;
         float deltaX = (float)(-currentPos.x + capturePoint.x) / 50.0f;
