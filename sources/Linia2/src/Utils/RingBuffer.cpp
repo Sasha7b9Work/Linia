@@ -5,6 +5,8 @@
 
 bool RingBuffer::Push(char byte)
 {
+    std::lock_guard<std::mutex> lock(mutex);
+
     if (count == SIZE)
     {
         return false;
@@ -25,6 +27,8 @@ bool RingBuffer::Push(char byte)
 
 char RingBuffer::Pop()
 {
+    std::lock_guard<std::mutex> lock(mutex);
+
     if (count == 0)
     {
         return 0;
@@ -45,5 +49,7 @@ char RingBuffer::Pop()
 
 bool RingBuffer::IsEmpty() const
 {
+    std::lock_guard<std::mutex> lock(mutex);
+
     return count == 0;
 }

@@ -638,3 +638,41 @@ bool ConnectWithTimeout(SocketType sock, const struct sockaddr *addr, int addr_l
 
 **Проверка:** тест «ClientHTTP: таймаут connect» подключается к тестовому адресу `203.0.113.1` с таймаутом 200 мс и проверяет, что ошибка фиксируется быстрее 1,5 с. До исправления тест падал (connect висел до системного таймаута), после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
 
+## 33. ✅ `Utils/RingBuffer.h:10-19`, `Utils/RingBuffer.cpp:6-55` — гонка доступа к `RingBuffer` между потоком UART и главным потоком (было 5/10)
+
+Исправлено: 24.12.2026
+
+```cpp
+bool RingBuffer::Push(char byte)
+{
+    std::lock_guard<std::mutex> lock(mutex);
+
+    if (count == SIZE)
+    {
+        return false;
+    }
+    ...
+}
+
+char RingBuffer::Pop()
+{
+    std::lock_guard<std::mutex> lock(mutex);
+    ...
+}
+
+bool RingBuffer::IsEmpty() const
+{
+    std::lock_guard<std::mutex> lock(mutex);
+
+    return count == 0;
+}
+```
+
+**Файлы:** `Utils/RingBuffer.h` (поле `mutable std::mutex mutex`, `<mutex>`), `Utils/RingBuffer.cpp` (`Push`, `Pop`, `IsEmpty`), `Tests/Units/UnitsTests.cpp` (тест `UnitsTest_RingBufferThreadSafe`).
+
+**Причина:** `Push` вызывался из потока чтения UART (`UART::ReaderThreadFunc` → `SCPI::OnEventCallback`), а `Pop`/`IsEmpty` — из главного потока (`SCPI::ApplicationTask`). Поля `in`, `out` и `count` были обычными `int` без блокировки: одновременный доступ являлся data race (UB), что приводило к потере или искажению байтов SCPI-команд.
+
+**Исправление:** в `RingBuffer` добавлен `mutable std::mutex mutex`; `Push`, `Pop` и `IsEmpty` захватывают его на время работы с полями буфера. Публичный интерфейс не изменился.
+
+**Проверка:** добавлен тест «RingBuffer: потокобезопасность» в группу «Юнит-тесты»: поток-производитель и главный поток одновременно выполняют по 100 000 `Push`/`Pop` с проверкой последовательности байтов. До исправления тест падал, после исправления проходит; сборка Debug и Release под Windows — успешно, 0 ошибок и 0 предупреждений.
+

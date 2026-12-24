@@ -10,6 +10,8 @@
 #include <limits>
 #include <string>
 #include <vector>
+#include <atomic>
+#include <thread>
 
 
 namespace
@@ -293,6 +295,84 @@ namespace
 
                 return false;
             }
+        }
+
+        return ring.IsEmpty();
+    }
+
+
+    bool UnitsTest_RingBufferThreadSafe()
+    {
+        RingBuffer ring;
+
+        const int count = 100000;
+        std::atomic<bool> start{ false };
+        std::atomic<bool> failed{ false };
+
+        std::thread producer([&]()
+            {
+                while (!start)
+                {
+                    std::this_thread::yield();
+                }
+
+                for (int i = 0; i < count && !failed; i++)
+                {
+                    const char value = (char)(i & 0x7F);
+                    int attempts = 0;
+
+                    while (!ring.Push(value))
+                    {
+                        if (++attempts > 100000)
+                        {
+                            failed = true;
+
+                            break;
+                        }
+
+                        std::this_thread::yield();
+                    }
+                }
+            });
+
+        start = true;
+
+        for (int i = 0; i < count && !failed; i++)
+        {
+            int attempts = 0;
+
+            while (ring.IsEmpty())
+            {
+                if (++attempts > 100000)
+                {
+                    failed = true;
+
+                    break;
+                }
+
+                std::this_thread::yield();
+            }
+
+            if (failed)
+            {
+                break;
+            }
+
+            if (ring.Pop() != (char)(i & 0x7F))
+            {
+                failed = true;
+
+                break;
+            }
+        }
+
+        producer.join();
+
+        if (failed)
+        {
+            LOG_ERROR("RingBuffer: гонка доступа потеряла или исказила байты");
+
+            return false;
         }
 
         return ring.IsEmpty();
@@ -642,6 +722,8 @@ const Tests::TestGroup &UnitsTests::Group()
                 wxT("Буфер фиксированного размера и кольцевой буфер: добавление, поиск, переполнение") },
             { wxT("RingBuffer: переполнение"),        UnitsTest_RingBufferOverflow,
                 wxT("Заполненный RingBuffer не считается пустым и не затирает непрочитанные данные") },
+            { wxT("RingBuffer: потокобезопасность"),  UnitsTest_RingBufferThreadSafe,
+                wxT("Одновременные Push и Pop из разных потоков не теряют и не искажают байты") },
             { wxT("Math::InRange/GF::ApproxEqual"),   UnitsTest_MathAndApproxEqual,
                 wxT("Проверка попадания в диапазон и сравнение чисел с допуском") },
             { wxT("Consist"),                         UnitsTest_Consist,

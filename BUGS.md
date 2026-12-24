@@ -34,7 +34,6 @@
 
 Главные открытые риски текущей редакции:
 
-- гонка доступа к `RingBuffer` между потоком UART и главным потоком (п. 33);
 - ошибки разбора/путей, утечки памяти и латентные дефекты, перечисленные ниже.
 
 ---
@@ -61,6 +60,7 @@
 | 26 | Undo для MOVE удаляет перемещённые файлы | 27.11.2026 | HIGH | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 26 | ДА (`FileOpTest_UndoMove`) |
 | 27 | Повторный `Find('/')` с начала строки ломает разбор FTP-пути | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 27 | ДА (`FileOpTest_FTPPathParsing`) |
 | 32 | `SU::GetWord` копирует слово без контроля длины | 27.11.2026 | HIGH | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 32 | ДА (`UnitsTest_GetWordBounds`) |
+| 33 | Гонка доступа к `RingBuffer` между потоком UART и главным потоком | 27.11.2026 | MIDDLE | 24.12.2026 | [`FIXES.md`](FIXES.md), запись 33 | ДА (`UnitsTest_RingBufferThreadSafe`) |
 | 39 | Кириллица в логе и консоли сохранялась в двойной кодировке | 11.12.2026 | MIDDLE | 11.12.2026 | [`FIXES.md`](FIXES.md), запись 39 | НЕТ |
 
 ---
@@ -75,7 +75,6 @@
 | 10 | Утечки памяти при загрузке библиотеки | `Settings/Tests/Library/Library.cpp:23,69` | 27.11.2026 | MIDDLE | НЕТ |
 | 19 | Неинициализированные данные при отказе SPI | `IPPP/Real/RealDevice.cpp:220-240` | 27.11.2026 | MIDDLE | НЕТ |
 | 23 | Ошибка чтения (`-1`) воспринимается как принятые данные (латентный) | `Communicator/ComPort/ComPort.cpp:160-198` | 27.11.2026 | MIDDLE | НЕТ |
-| 33 | Гонка доступа к `RingBuffer` между потоком UART и главным потоком | `Utils/RingBuffer.h:13-17`; `IPPP/SCPI/SCPI.cpp:52,59` | 27.11.2026 | MIDDLE | НЕТ |
 | 34 | Нет проверки, что корень JSON — объект | `Settings/Tests/Library/Library.cpp:17-21` | 27.11.2026 | MIDDLE | НЕТ |
 | 35 | Неверные максимальные значения в таблицах диапазонов (латентный) | `Settings/Tests/Ranges.cpp:21,43` | 27.11.2026 | MIDDLE | НЕТ |
 
@@ -125,18 +124,6 @@
 
 Предлагаемое исправление: `if (n > 0)` вместо `if (n)`.
 
-#### 33. Гонка доступа между потоком UART и главным потоком
-
-`RingBuffer` (`Utils/RingBuffer.h:13-17`) не потокобезопасен: `Push` выполняется в потоке
-чтения UART (`UART::ReaderThreadFunc` → `recv_callback` → `SCPI::OnEventCallback`,
-`SCPI.cpp:35-53`, поток создаётся в `Communicator/UART/UART.cpp:114`), а `Pop`/`IsEmpty` — в
-главном потоке (`RealDevice::ApplicationTask` → `SCPI::ApplicationTask`, `SCPI.cpp:57-62`).
-Поля `in`, `out` и `count` — обычные `int` без атомарности и блокировки: одновременный доступ —
-data race (UB). Возможны потерянные или задвоенные байты и разбор мусора вместо SCPI-команд.
-
-Предлагаемое исправление: сделать поля атомарными (с ослабленным порядком) либо защитить
-`Push`/`Pop`/`IsEmpty` мьютексом.
-
 #### 34. Нет проверки, что корень JSON — объект
 
 `Library.cpp:17-21` обходит корень документа через `doc.MemberBegin()/MemberEnd()` без
@@ -184,7 +171,7 @@ rapidjson: assert в Debug-сборке, неопределённое повед
 
 ## Порядок исправления
 
-1. MIDDLE: 9, 10, 19, 23, 33, 34, 35.
+1. MIDDLE: 9, 10, 19, 23, 34, 35.
 2. Открытые мелочи (LOW): 13, 14, 15, 16, 22, 28, 29, 30, 31, 36, 37, 38.
 
 ---
@@ -208,7 +195,7 @@ Communicator/ComPort/ComPort.cpp    приём/передача, статиче�
 Communicator/UART/UART.cpp          поток чтения UART
 Communicator/SPI/SPI.cpp            SPI::ReadFPGA, отказ устройства
 IPPP/Real/RealDevice.cpp            SPI, пути бинарных/текстовых дампов
-IPPP/SCPI/SCPI.cpp                  RingBuffer, разбор SCPI-команд, memmove
+IPPP/SCPI/SCPI.cpp                  разбор SCPI-команд, memmove
 GUI/Controls/ControlDataFPGA.cpp    авто-масштаб графика
 GUI/Controls/Knob.cpp               общая статическая delta
 GUI/PageDebug/Notebook/Register.cpp побитовые сдвиги регистров
@@ -219,8 +206,6 @@ Settings/Tests/Ranges.cpp           таблицы диапазонов
 Tests/Data/DataTests.cpp            тест конвертеров (только RowRange::_124)
 Utils/GlobalFunctions.cpp           интерфейсы сети
 Utils/Log.cpp                       ConsoleRS232::self
-Utils/RingBuffer.h                  кольцевой буфер, in/out/count
-Utils/RingBuffer.cpp                кольцевой буфер, Push/Pop/IsEmpty
 Utils/String.cpp                    String::operator[]
 Utils/StringUtils.cpp               String2Int
 ```
